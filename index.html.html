@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diana Kwon Portfolio</title>
+<meta name="description" content="Diana Kwon builds practical AI-enabled workflows and tools, grounded in corporate finance experience.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a partner application portfolio, read by a reviewer in two minutes; calm, short, proof first
+   IDEA the finance desk's leader page, turned toward Main Street: one small business's profit, drawn as a driver tree
+   PICTURE a live profit waterfall for a sample small business; three sliders move monthly profit
+   COLOUR white ground, ink #121212, slate #2e6f8e, cool grey #5b6670 for costs, pale panel #eef3f6; night #10191e
+   TYPE Source Serif 4 display + Inter text
+   LAYOUT laptop: short title and facts, tree with sliders, then tools, approach, contact; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e6ecef);--mute:light-dark(#525d67,#9eadb6);--rule:light-dark(#dde4e9,#2b3c46);--panel:light-dark(#eef3f6,#17262f);--card:light-dark(#ffffff,#111e25);--slate:light-dark(#2e6f8e,#6db6dc);--red:light-dark(#5b6670,#a3afb8);--tab:light-dark(#1f2a33,#d5dde2);--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,48px);max-width:20ch}
+h2{font-size:clamp(26px,2.8vw,34px)}
+h3{font-size:20px;line-height:1.25}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,16px)}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.mark{width:9px;height:26px;background:var(--tab);display:block}
+.brand b{font-family:var(--serif);font-size:19px}
+nav{display:flex;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px;border-radius:6px}
+nav a:hover{color:var(--ink)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.hero{padding-top:clamp(36px,5vw,64px)}
+.lead{font-size:18px;color:var(--mute);max-width:58ch;margin-top:16px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;font-size:15px}
+.facts span{display:inline-flex;align-items:center;gap:8px}
+.facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--slate)}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;margin-top:36px}
+.wf{background:var(--panel);border-radius:10px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;justify-content:center;gap:6px}
+.wf h3{font-size:19px;margin-bottom:12px}
+.wr{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:14px;align-items:center;min-height:48px}
+.wr .n{font-size:15px}
+.wr .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr{position:relative;height:30px}
+.tr i{position:absolute;top:0;bottom:0;border-radius:3px;transition:left .2s,width .2s}
+@media(prefers-reduced-motion:reduce){.tr i{transition:none}}
+.tr .s{background:var(--slate)}
+.tr .c{background:color-mix(in srgb,var(--red) 55%,var(--panel))}
+.tr .p{background:var(--ink)}
+.tr .base{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--mute);transition:left .2s}
+.wr.tot{border-top:1px solid var(--ink);margin-top:4px;padding-top:6px}
+.wr.tot .n{font-weight:700}
+.wf .note{margin-top:8px}
+@media(max-width:520px){.wr{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;min-height:0;padding:4px 0}.wr .tr{grid-column:1/-1;grid-row:2;height:22px}}
+.ctl{display:flex;flex-direction:column;gap:14px;padding:4px 0}
+.ctl .q{font-weight:600}
+.big{font-family:var(--serif);font-size:clamp(34px,4vw,42px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chg{font-size:14px;font-weight:600;margin-top:4px}
+.up{color:var(--slate)}.dn{color:var(--red)}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.sl output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--slate);margin:0}
+.link{background:none;border:0;padding:0;min-height:44px;font:500 15px var(--sans);color:var(--slate);cursor:pointer;text-align:left}
+.note{font-size:13.5px;color:var(--mute)}
+.band{padding-block:clamp(56px,7vw,96px)}
+.sh{margin-bottom:28px}
+.sh p{max-width:60ch;color:var(--mute);margin-top:10px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tool{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--rule);border-radius:12px;text-decoration:none;transition:border-color .2s,transform .2s}
+.tool:hover{border-color:var(--slate);transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}.tool:hover{transform:none}}
+.tool p{color:var(--mute);font-size:15.5px}
+.tool .ask{color:var(--ink);font-style:italic;font-family:var(--serif);font-size:17px;border-left:2px solid var(--slate);padding-left:12px}
+.tool .go{margin-top:auto;padding-top:6px;font-weight:600;color:var(--slate);font-size:15px}
+.more{margin-top:32px;border-top:1px solid var(--rule)}
+.more a{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.more a:hover b{color:var(--slate)}
+.more span{color:var(--mute);font-size:15px}
+.more i{font-style:normal;color:var(--slate);font-weight:600}
+.alt{background:var(--panel)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-bottom:40px}
+.steps div{border-top:2px solid var(--ink);padding-top:14px}
+.steps b{display:block;font-family:var(--serif);font-size:19px}
+.steps span{font-size:15px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.two h3{margin-bottom:10px}
+.two p{color:var(--mute)}
+.ws{list-style:none;margin:0;padding:0}
+.ws li{padding:9px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px}
+.ws li:first-child{padding-top:0}
+.ws span{color:var(--mute);font-size:15px;text-align:right}
+.bg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
+.bg>p{font-size:17px;color:var(--mute)}
+.bg>p b{color:var(--ink);font-weight:600}
+.pr{display:grid;gap:14px}
+.pr div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px}
+.pr b{font-family:var(--serif);font-size:18px}
+.pr span{color:var(--mute);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 40px;padding:clamp(28px,4vw,44px);border-radius:14px;background:var(--ink);color:var(--bg)}
+.cta h2{color:var(--bg);max-width:22ch}
+.cta p{color:color-mix(in srgb,var(--bg) 75%,var(--ink));margin-top:8px;max-width:52ch}
+footer{padding:24px 0 36px;font-size:14px;color:var(--mute)}
+.ai-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.ai-l h3{margin:0 0 6px}
+.ai-l p{color:var(--mute);font-size:15.5px}
+@media(max-width:760px){.ai-l{grid-template-columns:minmax(0,1fr)}}
+.chk{list-style:none;margin:8px 0 0;padding:0}
+.chk li{padding:5px 0 5px 26px;position:relative;font-size:15.5px}
+.chk li::before{content:"✓";position:absolute;left:0;color:var(--slate);font-weight:700}
+.pk{display:grid;gap:14px}
+.pm{border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.pm .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.pm .hd b{font-family:var(--serif);font-size:18px}
+.pm .hd span{font-size:14px;color:var(--mute)}
+.pm pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel);border-radius:8px;padding:12px 14px}
+.cp{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--card);font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.cp:hover{border-color:var(--slate)}
+.plan{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px;align-items:start}
+.plan>div>p{color:var(--mute);margin-top:8px}
+.ag{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.ag li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.ag time{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ag span{color:var(--mute);font-size:15px;display:block}
+.win{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.win div{background:var(--bg);border-radius:12px;padding:18px 20px}
+.win b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:4px}
+.win span{color:var(--mute);font-size:15px}
+.res{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:22px}
+.res>span b{display:block;font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--ink)}
+.res>span>span{font-size:14px;color:var(--mute)}
+.th{background:var(--panel);border-radius:8px;padding:14px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.th .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.th .t b{font-family:var(--serif);font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stk{display:flex;height:30px;border-radius:4px;overflow:hidden}
+.stk i{display:block;height:100%;border-right:2px solid var(--panel)}
+.kl{display:flex;flex-wrap:wrap;gap:2px 12px}
+.kl span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--c)}
+.cols12{display:flex;align-items:flex-end;gap:3px;height:76px}
+.cols12 div{flex:1;position:relative;height:100%}
+.cols12 i{position:absolute;bottom:0;left:0;right:0;border-radius:2px 2px 0 0;background:color-mix(in srgb,var(--slate) 30%,var(--panel))}
+.cols12 i.a{left:25%;right:25%;background:var(--slate)}
+.gauges{display:grid;gap:7px}
+.gg{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center}
+.gg .tr2{position:relative;height:12px;background:color-mix(in srgb,var(--mute) 18%,var(--panel));border-radius:99px}
+.gg .tr2 i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--slate)}
+.gg .tr2 u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.gg b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.dash{border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;padding:16px 22px;border-bottom:1px solid var(--rule)}
+.dh b{font-family:var(--serif);font-size:20px}
+.dh span{font-size:14px;color:var(--mute)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.kp div{padding:14px 22px;border-left:1px solid var(--rule)}
+.kp div:first-child{border-left:0}
+.kp .l{font-size:14px;color:var(--mute)}
+.kp .v{font-family:var(--serif);font-weight:700;font-size:clamp(24px,2.6vw,30px);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp .d{font-size:13.5px;font-weight:600;white-space:nowrap}
+.dg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.pn{padding:18px 22px;border-top:1px solid var(--rule)}
+.dg>.pn:first-child{border-right:1px solid var(--rule)}
+.pn h3{font-size:17px;margin-bottom:2px}
+.pn .s{font-size:13.5px;color:var(--mute);margin-bottom:10px}
+.fig{position:relative;height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px var(--sans);fill:var(--mute)}
+.vr{display:grid;grid-template-columns:6.4em minmax(0,1fr) 8.4em;gap:10px;align-items:center;padding:6px 0;font-size:14.5px}
+.vr .tk{position:relative;height:18px}
+.vr .tk::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--mute)}
+.vr .tk i{position:absolute;top:0;bottom:0;border-radius:3px}
+.vr .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk{display:flex;align-items:flex-end;gap:4px;height:150px;position:relative;margin-top:6px}
+.wk div{flex:1;border-radius:3px 3px 0 0;background:var(--slate)}
+.wk div.lo{background:var(--red)}
+.wk .fl{position:absolute;left:0;right:0;border-top:2px dashed var(--red)}
+.wk .fl span{position:absolute;right:0;top:-20px;font-size:13px;color:var(--red);background:var(--bg);padding:0 4px}
+.wkx{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.dnote{padding:10px 22px;font-size:13.5px;color:var(--mute);border-top:1px solid var(--rule)}
+.vis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:32px}
+.vis a{display:flex;flex-direction:column;gap:8px;text-decoration:none;padding:14px;border:1px solid var(--rule);border-radius:12px}
+.vis a:hover{border-color:var(--slate)}
+.vis .th{height:120px}
+.vis span{color:var(--mute);font-size:14.5px}
+.vis i{font-style:normal;color:var(--slate);font-weight:600;font-size:14.5px}
+.tor2{display:grid;gap:5px}
+.tor2 div{position:relative;height:13px}
+.tor2 div::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
+.tor2 i{position:absolute;top:0;bottom:0;border-radius:2px}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;height:44px}
+.sw i{border-radius:4px}
+.ty{font-family:Georgia,serif;font-size:26px;color:var(--ink);line-height:1}
+@media(max-width:860px){.dg,.vis{grid-template-columns:minmax(0,1fr)}.dg>.pn:first-child{border-right:0}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.kp div:nth-child(3){border-left:0}.kp div:nth-child(n+3){border-top:1px solid var(--rule)}}
+@media(max-width:860px){.ai,.plan{grid-template-columns:minmax(0,1fr)}.win{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.tools{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.demo,.two,.bg{grid-template-columns:minmax(0,1fr)}.more a{grid-template-columns:minmax(0,1fr) auto}.more span{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){.top{position:static}nav a{padding:0 8px;font-size:14px}.steps{grid-template-columns:minmax(0,1fr)}.lead{font-size:17px}.ws li{flex-direction:column;gap:0}.ws span{text-align:left}}
+/* roadmap */
+.road{margin-top:48px}
+.road>p{color:var(--mute);margin-top:6px}
+.road ol{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 0}
+.road li{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--ink);padding:18px 14px 0 0;position:relative}
+.road li::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--slate);border:3px solid var(--panel)}
+.road time{font-size:14px;font-weight:600;color:var(--slate);white-space:nowrap}
+.road b{font-family:var(--serif);font-size:18px;line-height:1.2}
+.road span{font-size:14.5px;color:var(--mute)}
+.road em{margin-top:auto;font-style:normal;font-size:14px;font-weight:600;background:var(--bg);padding:8px 10px;border-radius:8px}
+@media(max-width:900px){.road ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}}
+@media(max-width:600px){.road ol{grid-template-columns:minmax(0,1fr);gap:0}.road li{border-top:0;border-left:3px solid var(--ink);padding:0 0 22px 20px}.road li::before{top:3px;left:-9px}}
+/* bolder hero */
+.hero{background:var(--panel);box-shadow:0 0 0 100vmax var(--panel);clip-path:inset(0 -100vmax);padding-bottom:clamp(36px,5vw,64px)}
+.hero h1{font-size:clamp(38px,5.6vw,64px);line-height:1.04;max-width:16ch;letter-spacing:-.025em}
+.hero .lead{font-size:18.5px}
+.hero .facts{gap:8px}
+.hero .facts span{border:1px solid var(--rule);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:500}
+.hero .facts span::before{display:none}
+.demo{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px;box-shadow:0 20px 44px -30px rgba(18,30,40,.4)}
+.hero .wf{background:var(--panel)}
+.ctl{padding:8px}
+.big{font-size:clamp(44px,5.4vw,60px)}
+.moves{display:flex;flex-wrap:wrap;gap:6px}
+.moves button{min-height:44px;padding:0 12px;border:1.5px solid var(--ink);border-radius:99px;background:transparent;color:var(--ink);font:600 14px var(--sans);cursor:pointer}
+.moves button:hover,.moves button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hero.intro .tr i{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.hero.intro .wr:nth-child(2) i{animation-delay:.15s}.hero.intro .wr:nth-child(3) i{animation-delay:.3s}.hero.intro .wr:nth-child(4) i{animation-delay:.45s}.hero.intro .wr:nth-child(5) i{animation-delay:.6s}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.hero.intro .tr i{animation:none}}
+/* refined look: warm paper, sage accents, Georgia headings */
+:root{--bg:light-dark(#fbfaf6,#141a16);--ink:light-dark(#29332d,#e7ebe5);--mute:light-dark(#646e66,#a5afa6);--rule:light-dark(#e4e5dc,#2c3730);--panel:light-dark(#e8eee7,#1b241e);--card:light-dark(#fffefa,#18201b);--slate:light-dark(#5b725f,#9fb9a2);--red:light-dark(#a8936a,#c8b48c);--tab:light-dark(#6f8672,#9fb9a2);--sand:light-dark(#f0eade,#221f19);--mist:light-dark(#e9eef0,#1a2124);--serif:Georgia,"Times New Roman",serif}
+h1,h2,h3{font-weight:normal;letter-spacing:-.03em}
+h2{font-size:clamp(32px,3.6vw,46px);line-height:1.12}
+.top{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.top .wrap{padding-block:12px}
+.mark{display:none}
+.brand{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.brand b{font-size:24px;font-weight:normal;letter-spacing:-.03em;line-height:1.15}
+.brand small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--slate)}
+nav a{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:500}
+nav a:hover{color:var(--slate)}
+.eyebrow,.label,.tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--slate);font-weight:700}
+.hero{background:var(--bg);box-shadow:none;clip-path:none;padding-block:clamp(64px,8vw,104px)}
+.hero h1{font-size:clamp(44px,6vw,76px);line-height:1.04;letter-spacing:-.05em;max-width:15ch;margin-top:20px;font-weight:normal}
+.hero .lead{font:19px/1.65 var(--serif);color:var(--mute);max-width:62ch;margin-top:22px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:var(--slate);color:var(--bg);border-radius:3px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--ink)}
+.tlink{display:inline-flex;align-items:center;min-height:44px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;text-decoration:none}
+.tlink span{border-bottom:1px solid var(--red);padding-bottom:4px}
+main>section~section{border-top:1px solid var(--rule)}
+.band{padding-block:clamp(64px,8vw,96px)}
+.head{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:20px 50px;margin-bottom:40px}
+.head .label{padding-top:14px}
+.head h2{margin:0}
+.head p{color:var(--mute);margin-top:12px;max-width:60ch}
+.tools{gap:18px}
+.tool{padding:0;gap:0;overflow:hidden;background:var(--card);border-radius:6px}
+.tool:hover{box-shadow:0 14px 32px -18px rgba(41,51,45,.35)}
+.tool .th{border-radius:0;min-height:180px;padding:24px;background:var(--panel)}
+.tool:nth-child(2) .th{background:var(--sand)}
+.tool:nth-child(3) .th{background:var(--mist)}
+.tool .stk i{border-right-color:transparent}
+.tool>.tag{margin:22px 24px 0}
+.tool>h3{margin:8px 24px 0;font-size:24px}
+.tool>p{margin:10px 24px 0}
+.tool>p.ask{margin-top:14px;font-size:16.5px}
+.tool .go{margin:auto 24px 0;padding:18px 0 22px;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+.dash{background:var(--card);border-radius:6px}
+.dh span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--slate);font-weight:700}
+.pn h3{font-size:20px}
+.demo{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px;box-shadow:none}
+.wf{border-radius:4px}
+.wf h3{font-size:22px}
+.big{font-family:var(--serif);font-weight:normal}
+.moves button{border:1px solid var(--rule);border-radius:3px;background:var(--card);font-size:13px}
+.moves button:hover,.moves button[aria-pressed=true]{background:var(--slate);border-color:var(--slate);color:var(--bg)}
+.sub{font-size:clamp(24px,2.4vw,30px);margin-top:56px}
+.vis a{background:var(--card);border-radius:6px;padding:0;overflow:hidden;gap:6px}
+.vis a:hover{box-shadow:0 14px 32px -18px rgba(41,51,45,.35)}
+.vis .th{border-radius:0;height:150px;padding:22px;background:var(--panel)}
+.vis a:nth-of-type(2) .th{background:var(--sand)}
+.vis a>b{font:normal 22px var(--serif);letter-spacing:-.02em;margin:14px 20px 0}
+.vis a>span,.vis a>i{margin:0 20px}
+.vis a>i{padding:8px 0 18px;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+.road li::before{background:var(--slate)}
+.road b{font-weight:normal;font-size:19px}
+.road em{background:var(--card);border-radius:4px}
+.about{background:var(--panel);border-radius:6px;padding:clamp(28px,4vw,46px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 55px;align-items:center}
+.about p{color:var(--mute);font-size:17px}
+.creds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.creds div{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:18px}
+.creds strong{display:block;font:normal 24px var(--serif);letter-spacing:-.02em}
+.creds span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+footer{border-top:1px solid var(--rule);font-size:12px;letter-spacing:.08em}
+@media(max-width:760px){.head,.about{grid-template-columns:minmax(0,1fr)}.head{gap:8px}.head .label{padding-top:0}}
+@media(max-width:480px){.creds{grid-template-columns:1fr}}
+/* showcase */
+.hg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(42px,5.2vw,70px)}
+.hero h1 em{font-style:italic;color:var(--slate)}
+.arch{position:relative;background:var(--panel);border-radius:999px 999px 8px 8px;min-height:480px;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:96px 30px 30px;overflow:hidden}
+.arch::before,.arch::after{content:"";position:absolute;left:50%;top:42%;translate:-50% -50%;border:1px solid color-mix(in srgb,var(--slate) 28%,transparent);border-radius:50%;width:440px;height:440px;pointer-events:none}
+.arch::after{width:310px;height:310px}
+.fc{position:relative;z-index:1;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;box-shadow:0 18px 40px -24px rgba(41,51,45,.5);display:grid;gap:2px;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.fc span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.fc b{font:normal 30px/1.15 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fc em{font-style:normal;font-size:13.5px;color:var(--slate);font-weight:600}
+.fc.f1{margin-right:16%}
+.fc.f2{margin-left:14%;animation-delay:.15s}
+.fc.f3{margin-right:6%;animation-delay:.3s}
+.fc .bars{display:flex;gap:3px;height:8px;margin:6px 0 2px;border-radius:2px;overflow:hidden}
+.fc .bars i{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.fc{animation:none}}
+@media(max-width:860px){.hg{grid-template-columns:minmax(0,1fr);gap:36px}.arch{min-height:0;padding:64px 20px 20px;border-radius:220px 220px 8px 8px}.fc.f1,.fc.f2,.fc.f3{margin-inline:0}}
+.head .label::before{content:"";display:block;width:28px;height:1px;background:var(--slate);margin-bottom:14px}
+.tool{background:linear-gradient(var(--panel) 0 150px,var(--card) 150px)}
+.tool:nth-child(2){background:linear-gradient(var(--sand) 0 150px,var(--card) 150px)}
+.tool:nth-child(3){background:linear-gradient(var(--mist) 0 150px,var(--card) 150px)}
+.tool .th,.tool:nth-child(2) .th,.tool:nth-child(3) .th{background:var(--card);margin:20px 20px 0;min-height:170px;padding:18px;border:1px solid var(--rule);border-radius:6px;box-shadow:0 14px 30px -22px rgba(41,51,45,.45)}
+.tool .stk i{border-right:2px solid var(--card)}
+.vis a{background:linear-gradient(var(--panel) 0 110px,var(--card) 110px)}
+.vis a:nth-of-type(2){background:linear-gradient(var(--sand) 0 110px,var(--card) 110px)}
+.vis .th,.vis a:nth-of-type(2) .th{background:var(--card);margin:16px 16px 0;height:140px;padding:16px;border:1px solid var(--rule);border-radius:6px;box-shadow:0 14px 30px -22px rgba(41,51,45,.45)}
+.vis .gg .tr2{background:color-mix(in srgb,var(--mute) 16%,var(--card))}
+.dash{box-shadow:0 30px 60px -44px rgba(41,51,45,.5)}
+.demo{box-shadow:0 30px 60px -44px rgba(41,51,45,.5)}
+.road li::before{width:17px;height:17px;top:-10px}
+.head{display:block;text-align:center}
+.head p{margin-inline:auto}
+.rvon .rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.rvon .rv.in{opacity:1;transform:none}
+@media print{.rvon .rv{opacity:1;transform:none}}
+
+/* finance charts on the main page */
+.fxn{margin:8px 0 18px}
+.fxd{margin-top:20px}
+.fxk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.fxk>div{padding:14px 22px;border-left:1px solid var(--rule)}
+.fxk>div:first-child{border-left:0}
+.fx-l{font-size:14px;color:var(--mute)}
+.fx-v{font-family:var(--serif);font-weight:700;font-size:clamp(24px,2.6vw,30px);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx-d{font-size:13.5px;font-weight:600}
+.fx-d.u,.fx-u{color:var(--slate)}
+.fx-d.o,.fx-o{color:color-mix(in srgb,var(--red) 62%,var(--ink))}
+.fx-d.m{color:var(--mute);font-weight:500}
+.fxlg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:0 0 10px}
+.fxlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.fxlg i.mk{width:2px;height:12px;border-radius:0;vertical-align:-2px}
+.fxr{display:grid;grid-template-columns:9.4em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}
+.fxr.c4{grid-template-columns:9.4em minmax(0,1fr) 2.8em 4.6em}
+.fxr.wd{grid-template-columns:13.6em minmax(0,1fr) 2.4em}
+.fxr .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxr .t{position:relative;height:16px}
+.fxr .t i{position:absolute;top:0;bottom:0;border-radius:3px}
+.fxr .t .bm{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.fxr .x{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fxr.tot{border-top:1px solid var(--rule)}
+.fxr.tot:first-child{border-top:0}
+.fxr.tot .n{font-weight:700}
+.fxr.dp .t{height:24px}
+.fxr.dp .t::before{content:"";position:absolute;left:var(--z);top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.fxr.dp .t i{height:10px;bottom:auto}
+.fxr.dp .t i.a{top:0}
+.fxr.dp .t i.b{top:13px}
+.fxcw,.fxmx{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.fxcw{height:190px;margin-top:6px;border-bottom:1px solid var(--rule)}
+#fxTr{height:290px}
+.fxcw>div{position:relative}
+.fxcw i{position:absolute;left:16%;right:16%;border-radius:0}
+.fxcw .vl{position:absolute;left:0;right:0;text-align:center;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.fxcw .bt{position:absolute;left:6%;right:6%;height:2px;background:var(--ink)}
+.fxmx{font-size:12.5px;color:var(--mute);text-align:center;margin-top:6px}
+@media(max-width:860px){.fxk{grid-template-columns:repeat(2,minmax(0,1fr))}.fxk>div:nth-child(3){border-left:0}.fxk>div:nth-child(n+3){border-top:1px solid var(--rule)}}
+@media(max-width:520px){.fxr,.fxr.c4,.fxr.wd{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.fxr.c4{grid-template-columns:minmax(0,1fr) auto auto}.fxr .t{grid-column:1/-1;grid-row:2}.fxk>div{padding:12px 16px}}
+.fxl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:7px 0;border-top:1px solid var(--rule);font-size:14.5px}.fxl:first-of-type{border-top:0}.fxl span:first-child{flex:1 1 9em}.fxl b{font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+.about p+p{margin-top:14px}.inl{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px;color:var(--slate);text-decoration:underline;text-underline-offset:4px}.inl:hover{color:var(--ink)}
+/* OpenWorks application refinements */
+.case-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.65fr);gap:28px;align-items:start;margin-top:26px}
+.case-copy,.case-result{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:clamp(14px,1.6vw,18px)}
+.case-copy h3{margin:0 0 8px}.case-copy h3:not(:first-child){margin-top:22px}
+.case-copy p,.case-copy li,.case-result p{color:var(--mute);font-size:15.5px}
+.case-copy ul{padding-left:20px;margin:8px 0 0}.case-copy li{padding:4px 0}
+.case-stat{display:flex;flex-direction:column;gap:0}.case-stat strong{font:normal clamp(36px,4vw,44px)/1 var(--serif);color:var(--slate)}
+.case-stat span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.case-flow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;margin:10px 0 8px;padding-top:8px;border-top:1px solid var(--rule)}
+.case-flow span{font-size:13px;color:var(--mute)}.case-flow b{font:normal 21px var(--serif)}.case-result p{border-top:1px solid var(--rule);padding-top:9px}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:24px}.ai-grid h3{margin-bottom:8px}.ai-grid p{color:var(--mute);font-size:15.5px}
+.prompt-title{margin:36px 0 6px}.pk{margin-top:16px}
+@media(max-width:760px){.case-grid,.ai-grid{grid-template-columns:1fr}}
+.ai-grid{grid-template-columns:minmax(0,62ch);justify-content:center}
+.about{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}.about p+p{margin-top:10px}
+.kp .d{white-space:normal}
+.about{gap:24px}.bgp{max-width:64ch}.about .creds{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:760px;text-align:left}@media(max-width:600px){.about .creds{grid-template-columns:minmax(0,1fr)}}
+.hsub{font:normal clamp(19px,2vw,23px)/1.35 var(--serif);color:var(--slate);margin-top:18px;max-width:34ch}.hsub+.lead{margin-top:14px}
+.lbox{display:flex;justify-content:center;padding:clamp(32px,5vw,56px) 20px;background:var(--panel);border-radius:6px}
+#connect{padding-block:clamp(40px,5vw,64px)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#top"><i class="mark" aria-hidden="true"></i><b>Diana Kwon</b></a>
+ <nav aria-label="Sections"><a href="#tools">Tools</a><a href="#dashboards">Dashboard</a><a href="#case-study">Case study</a><a href="#ai-method">AI approach</a><a href="#roadmap">Roadmap</a></nav>
+</div></header>
+
+<main id="top">
+<section class="wrap hero"><div class="hg"><div>
+ <div class="eyebrow">Finance · AI implementation · Small business</div>
+ <h1>Making finance easier for small businesses, <em>with AI.</em></h1>
+ <p class="lead">I’m excited by the opportunity to help small businesses use AI to simplify everyday tasks and make better business decisions. I’ve seen firsthand how AI can make financial management, cash flow planning, and budgeting easier and more effective. I bring a finance professional’s perspective to identifying opportunities where AI can make a practical difference—from reporting and financial planning to pricing and hiring. My approach is hands-on: identify the problem, build and test a useful AI-enabled solution, refine the results, and teach owners and their teams how to use and adapt it independently.</p>
+ <div class="actions"><a class="tlink" href="#tools"><span>Explore the tools</span></a><a class="btn" href="#case-study">Applied experience</a></div>
+ </div>
+ <div class="arch" aria-hidden="true">
+  <div class="fc f1"><span>Monthly profit</span><b>$5,250</b><em>▲ $1,950 with a $5 price rise</em></div>
+  <div class="fc f2"><span>Office manager, first-year cost</span><b>$78,580</b><div class="bars"><i style="flex:58;background:var(--slate)"></i><i style="flex:4.9;background:color-mix(in srgb,var(--slate) 45%,var(--card))"></i><i style="flex:9.8;background:var(--red)"></i><i style="flex:5.8;background:color-mix(in srgb,var(--red) 45%,var(--card))"></i></div></div>
+  <div class="fc f3"><span>Bank ratios after the loan</span><b>3 of 3 pass</b><em>Coverage 2.21× · Current 1.70× · Quick 1.38×</em></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="tools"><div class="wrap">
+  <div class="head"><div><div class="label">Interactive demonstrations</div><h2>Tools for everyday money decisions</h2><p>Practical prototypes for common owner decisions. Explore the sample inputs, then open each tool to try it.</p></div></div>
+ <div class="tools">
+  <a class="tool" href="https://claude.ai/artifact/KbcMPA5GKaU2iSQxab3Aef">
+   <div class="th" id="thHire" aria-hidden="true"></div>
+   <span class="tag">Hiring · Payroll</span>
+   <h3>Hiring Cost Calculator</h3>
+   <p>The true cost of a new hire, including taxes, insurance, benefits and training time, and the sales needed to cover it.</p>
+   <p class="ask">"Can I afford a second technician?"</p>
+   <span class="go">Open →</span>
+  </a>
+  <a class="tool" href="https://claude.ai/artifact/QqJr21SrY5eVF1UB4VHnS4">
+   <div class="th" id="thBud" aria-hidden="true"></div>
+   <span class="tag">Planning · Budget</span>
+   <h3>Budget Builder</h3>
+   <p>Builds next year's budget from last year's results, adjusts for busy and slow months, and tracks actuals as you go.</p>
+   <p class="ask">"Are we on track, and which months will be tight?"</p>
+   <span class="go">Open →</span>
+  </a>
+  <a class="tool" href="https://claude.ai/artifact/7BB1s5cJwT41oRvi5LnsLA">
+   <div class="th" id="thLend" aria-hidden="true"></div>
+   <span class="tag">Lending · Ratios</span>
+   <h3>Lender-Ready Package</h3>
+   <p>A one-page summary of two years of results and the ratios banks check, ready before the loan meeting.</p>
+   <p class="ask">"Will the bank say yes?"</p>
+   <span class="go">Open →</span>
+  </a>
+ </div>
+</div></section>
+
+<section class="band" id="dashboards"><div class="wrap">
+ <div class="head"><div><h2>The business at a glance</h2><p>Turning business numbers into better decisions, with AI.</p></div></div>
+ <div class="dash">
+  <div class="dh"><b>Illustrative small-business dashboard</b><span>Sample figures · not client data</span></div>
+  <div id="kp" class="kp"></div>
+  <div class="dg">
+   <div class="pn"><h3>Sales are running ahead of last year</h3><p class="s">Monthly sales, January–November: this year vs. last year</p><div class="fig" id="lineFig"><svg id="line" role="img" aria-label="Monthly sales this year against last year"></svg></div></div>
+   <div class="pn"><h3>Inventory spending ran over budget</h3><p class="s">November costs vs. budget</p><div id="var"></div></div>
+  </div>
+  <div class="pn"><h3>Cash stays above the minimum, with one tight week</h3><p class="s">Projected cash for the next 13 weeks. Week 7 includes the quarterly tax payment.</p><div class="wk" id="wk"></div><div class="wkx"><span>This week</span><span>Week 7</span><span>Week 13</span></div></div>
+ </div>
+
+ <div class="demo" style="margin-top:20px">
+  <div class="wf" aria-label="How a sample small business's monthly sales become profit">
+   <h3>Where each month's sales go</h3>
+   <div id="wf"></div>
+   <p class="note">The grey line marks current profit.</p>
+  </div>
+  <aside class="ctl" aria-label="Try the profit drivers">
+   <div class="moves" id="moves"><button type="button" data-k="sTik" data-v="80" aria-pressed="false">Raise prices $5</button><button type="button" data-k="sCov" data-v="640" aria-pressed="false">40 more customers</button><button type="button" data-k="sFood" data-v="0.32" aria-pressed="false">Lower product costs</button></div>
+   <div><div class="big" id="pr">$0</div><div class="chg" id="prc">&nbsp;</div></div>
+   <div class="sl"><label for="sCov">Customers a month <output id="oCov"></output></label><input type="range" id="sCov" min="400" max="800" step="10"></div>
+   <div class="sl"><label for="sTik">Average sale <output id="oTik"></output></label><input type="range" id="sTik" min="50" max="100" step="1"></div>
+   <div class="sl"><label for="sFood">Product costs, % of sales <output id="oFood"></output></label><input type="range" id="sFood" min="0.25" max="0.45" step="0.005"></div>
+   <button class="link" id="reset" type="button">Reset</button>
+   <p class="note">Illustrative figures for demonstration only.</p>
+  </aside>
+ </div>
+
+ <h3 class="sub">Why profit moved, and who owes you</h3>
+ <p class="note fxn">The questions that come after the monthly numbers. Sample figures for a small business.</p>
+
+ <div class="dash fxd" id="fxA">
+  <div class="dh"><b>Profit and money owed</b><span>Illustrative business · annual comparison</span></div>
+  <div class="fxk" id="fxKp"></div>
+  <div class="dg">
+   <div class="pn">
+    <h3 id="fxBrH"></h3>
+    <p class="s">Last year to this year. Revenue counts as plus and costs as minus, so a cost that rose is a step down.</p>
+    <div class="fxlg"><span><i style="background:var(--slate)"></i>Raised profit</span><span><i style="background:var(--red)"></i>Lowered profit</span><span><i style="background:var(--ink)"></i>Profit</span></div>
+    <div id="fxBridge"></div>
+   </div>
+   <div class="pn">
+    <h3>Who still owes you money</h3>
+    <p class="s">Unpaid customer invoices by age.</p>
+    <div class="fxlg"><span><i style="background:var(--slate)"></i>Not yet due</span><span><i style="background:var(--red)"></i>Overdue</span></div>
+    <div id="fxAge"></div>
+    <h3 style="margin-top:18px">Chase these first</h3>
+    <div id="fxChase"></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="case-study"><div class="wrap">
+ <div class="head"><div><div class="label">Applied experience</div><h2>From 10 days of reporting to 5</h2><p>A multi-entity finance workflow redesigned with AI-assisted analysis and automated reporting.</p></div></div>
+ <div class="case-grid">
+  <div class="case-copy">
+   <h3>The problem</h3>
+   <p>Consolidating ledger exports, converting currencies and reconciling results to budget consumed 7 of the 10 days in each monthly reporting cycle. That left too little time to explain performance, assess cash and risk, or help leaders decide what to do next.</p>
+   <h3>What I changed</h3>
+   <ul>
+    <li>Standardized financial exports across entities.</li>
+    <li>Flagged material variances against defined thresholds.</li>
+    <li>Used AI to draft first-pass variance commentary from trial-balance data, with human review.</li>
+    <li>Built automated dashboards for revenue versus budget, cash flow and performance drivers.</li>
+   </ul>
+  </div>
+  <div class="case-result">
+   <div class="case-stat"><strong>50%</strong><span>shorter reporting cycle</span></div>
+   <div class="case-flow"><span>Before</span><b>10 days</b><span>After</span><b>5 days</b></div>
+   <p>Key metrics could be refreshed daily, giving leadership earlier visibility and freeing Finance to focus on analysis instead of manual consolidation.</p>
+  </div>
+ </div>
+</div></section>
+
+<div id="pk" hidden></div>
+<template id="cutAi">
+ <div class="sh">
+  <h2>Where the AI comes in</h2>
+  <p>The tools do the arithmetic. AI helps owners turn the results into a decision, in ChatGPT, including the ChatGPT Business access owners get through the program. A person checks every answer.</p>
+ </div>
+ <div class="ai">
+  <div class="ai-l">
+   <div><h3>How I build</h3><p>I draft each tool with an AI assistant, then check every formula by hand against a worked example. I don't publish until the totals tie out.</p></div>
+   <div><h3>What I teach owners to check</h3>
+    <ul class="chk">
+     <li>The totals match the books or bank statement</li>
+     <li>Every statement points to a number</li>
+     <li>No customer or employee names go into the prompt</li>
+     <li>The owner rewrites the wording before anything is sent</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+ <h3 style="margin:40px 0 6px">Prompts owners take home</h3>
+ <p class="note" style="margin-bottom:14px">Each starts from a tool's output and tells the assistant to use only those numbers.</p>
+</template>
+
+<section class="band" id="ai-method"><div class="wrap">
+ <div class="head"><div><div class="label">Responsible implementation</div><h2>Where AI helps—and where human checks matter</h2><p>The calculators handle the arithmetic. AI helps owners interpret results, explore scenarios and turn the numbers into clear questions and next steps.</p></div></div>
+ <div class="ai-grid">
+  <div><h3>How I build</h3><p>I use AI to accelerate prototyping, organize information and draft first-pass explanations. I separately test formulas against worked examples and reconcile outputs to the source data before relying on them.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="roadmap"><div class="wrap">
+ <template id="cutApproach"><div class="sh"><h2>How I'd work with a local business</h2><p>The owner picks the problem. I build one useful thing and leave the team able to run it. I can also work with Korean-speaking owners in their own language.</p></div>
+ <div class="steps">
+  <div><b>Listen</b><span>Learn the problem and the tools already in use.</span></div>
+  <div><b>Map the numbers</b><span>Find the few drivers behind sales, costs and cash.</span></div>
+  <div><b>Build together</b><span>A tracker, dashboard or AI assistant in their own software.</span></div>
+  <div><b>Hand it over</b><span>Practise until they can run it alone, and check it against the books.</span></div>
+ </div>
+ <div class="two">
+  <div>
+   <h3>A first community day</h3>
+   <p>With a family-owned shop: a weekly sales and cost tracker built from their point-of-sale and payroll exports, plus a short AI-drafted Monday note that the owner reviews. By the end of the day, the owner runs it themselves.</p>
+  </div>
+  <div>
+   <h3>Workshops</h3>
+   <ul class="ws">
+    <li><b>Know your numbers with AI</b><span>Reading a P&amp;L</span></li>
+    <li><b>Can I afford to hire?</b><span>Full cost of a new hire</span></li>
+    <li><b>Budgeting for a seasonal year</b><span>Plan and track</span></li>
+    <li><b>Getting loan-ready</b><span>What banks check</span></li>
+   </ul>
+  </div>
+ </div></template>
+ <div class="head"><div><h2>Sample build-out schedule</h2><p>Each step builds on the one before.</p></div></div>
+ <div class="road" style="margin-top:0">
+  <ol>
+   <li><time>Step 1</time><b>Set up</b><span>Define the problem, the goal and the resources needed.</span><em>A one-page plan</em></li>
+   <li><time>Step 2</time><b>Gather and map the data</b><span>Connect sales, expenses and cash data and map the drivers.</span><em>A map of the numbers</em></li>
+   <li><time>Step 3</time><b>Live outputs</b><span>Create reports and working files from the data.</span><em>Ready-to-use files</em></li>
+   <li><time>Step 4</time><b>Data visualisation</b><span>Build and automate dashboards that show what's happening.</span><em>A clear view of the finances</em></li>
+   <li><time>Step 5</time><b>Refine</b><span>Test with the owner, fix what doesn't work and fine-tune the outputs.</span><em>A tested setup</em></li>
+   <li><time>Step 6</time><b>Hand over</b><span>AI finance assistant set up for the owner to take over.</span><em>A finance desk the owner runs</em></li>
+  </ol>
+ </div>
+ <template id="cutPlan"><div class="plan">
+  <div>
+   <h3>Sample workshop: Can I afford to hire?</h3>
+   <p>75 minutes, for 8 to 15 owners, each with a laptop. Every owner leaves with the full cost of their own next hire and a prompt to stress-test the decision.</p>
+  </div>
+  <ol class="ag">
+   <li><time>0–10</time><div><b>Why the wage isn't the cost</b><span>Payroll taxes, insurance and benefits, with one worked example.</span></div></li>
+   <li><time>10–30</time><div><b>Walk through the calculator</b><span>Live, using an office manager and a technician as examples.</span></div></li>
+   <li><time>30–50</time><div><b>Owners run their own role</b><span>Hands-on, with me and a helper going table to table.</span></div></li>
+   <li><time>50–65</time><div><b>Stress-test it with AI</b><span>Ask an AI assistant to challenge the decision, then check the answer against the numbers.</span></div></li>
+   <li><time>65–75</time><div><b>Decide the next step</b><span>Hire now, hire later or change the plan, with one action each owner writes down.</span></div></li>
+  </ol>
+ </div>
+ <div class="win">
+  <div><b>Runs it alone</b><span>The owner uses the tool without me within two weeks.</span></div>
+  <div><b>Makes a decision</b><span>At least one real call made with it: a hire, a price or a loan.</span></div>
+  <div><b>Saves time</b><span>Hours spent on the task, measured before and a month after.</span></div>
+ </div></template>
+</div></section>
+
+
+
+
+<section class="band" id="connect"><div class="wrap">
+ <div class="lbox"><a class="btn" href="https://www.linkedin.com/in/diana-k-b6a6501/" target="_blank" rel="noopener">Connect with me on LinkedIn &rarr;</a></div>
+</div></section>
+
+</main>
+<footer><div class="wrap"><span>Demonstrations use illustrative data. Tools are decision-support aids, not substitutes for accounting, legal, tax or lending advice.</span></div></footer>
+
+
+<script>
+{
+const base={cov:600,tik:75,food:0.35,hrs:800,wage:20,rent:8000};
+const st={...base};
+const $=id=>document.getElementById(id);
+const usd=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString('en-US');
+const calc=s=>{const rev=s.cov*s.tik,cogs=rev*s.food,labor=s.hrs*s.wage,opex=labor+s.rent;return{rev,cogs,opex,labor,rent:s.rent,profit:rev-cogs-opex}};
+const B=calc(base);
+const PK=[
+ ['With the Hiring Cost Calculator','Can I afford this hire?',`Here is the cost summary for a hire I'm considering:
+[paste the copied summary]
+My monthly sales are about $___ and my gross margin is ___%.
+In plain language: does this hire pay for itself within 12 months? What has to be true for it to work? List three questions I should answer before hiring.
+Use only the numbers above. If something is missing, ask me instead of guessing.`],
+ ['With the Budget Builder','My Monday note',`Here is my monthly budget, as CSV:
+[paste the copied budget]
+And my actual sales and costs so far this year:
+[paste or type them]
+Write a five-line note for my team: what is ahead of or behind budget, the most likely reason, and one action for this week.
+Put the figure from the data next to each statement.`],
+ ['With the Lender-Ready Package','Practise the bank meeting',`Here is the one-page summary I'm taking to my bank:
+[paste]
+Act as a careful loan officer. List the five questions you would ask me, and say which figure in the summary prompted each one.`]];
+const ex=t=>t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+$('pk').innerHTML=PK.map((p,i)=>`<div class="pm"><div class="hd"><div><b>${p[1]}</b><br><span>${p[0]}</span></div><button class="cp" type="button" data-i="${i}">Copy prompt</button></div><pre>${ex(p[2])}</pre></div>`).join('');
+$('pk').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(PK[b.dataset.i][2]);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy prompt',1800)});
+/* tool thumbnails, using each tool's own example figures */
+{
+ const H=[['Pay',58000,'var(--slate)'],['Taxes and insurance',4894,'color-mix(in srgb,var(--slate) 45%,var(--panel))'],['Benefits',9840,'#d08a3c'],['Recruiting',5846,'var(--red)']],ht=H.reduce((a,b)=>a+b[1],0);
+ $('thHire').innerHTML=`<div class="t"><span>Office manager, first-year cost</span><b>${usd(ht)}</b></div><div class="stk">${H.map(h=>`<i style="width:${h[1]/ht*100}%;background:${h[2]}"></i>`).join('')}</div><div class="kl">${H.map(h=>`<span style="--c:${h[2]}">${h[0]}</span>`).join('')}</div>`;
+ const w=[.072,.07,.078,.08,.083,.08,.078,.078,.08,.085,.098,.118],f=[.97,1.02,.99,1.04,1.01,.96,.98,1.03,1,1.05],mx=Math.max(...w)*1.02;
+ $('thBud').innerHTML=`<div class="t"><span>Monthly sales: budget vs. actual</span><b>$657k</b></div><div class="cols12">${w.map((v,i)=>`<div><i style="height:${v/mx*100}%"></i>${f[i]?`<i class="a" style="height:${v*f[i]/mx*100}%"></i>`:''}</div>`).join('')}</div>`;
+ const G=[['Coverage',2.21,1.25],['Current',1.70,1.2],['Quick',1.38,1.0]];
+ $('thLend').innerHTML=`<div class="t"><span>Bank ratios after the loan</span><b>3 of 3 pass</b></div><div class="gauges">${G.map(g=>`<div class="gg"><span>${g[0]}</span><div class="tr2"><i style="width:${g[1]/3*100}%"></i><u style="left:${g[2]/3*100}%"></u></div><b>${g[1].toFixed(2)}×</b></div>`).join('')}</div>`;
+}
+/* sample owner dashboard */
+{
+ const TY=[38200,36500,42100,46800,51300,49900,47200,46000,44800,45500,48200],LY=[36000,34900,39800,44100,48000,47500,45000,43900,42600,43000,45400,52800];
+ const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const K=[['Sales',usd(48200),'▲ 6.2% vs last November',1],['Gross margin','36.4%','▲ 0.8 points vs last year',1],['Profit',usd(4100),'▼ $650 vs budget',0],['Cash on hand',usd(62400),'Covers about 9 weeks of costs',1]];
+ $('kp').innerHTML=K.map(k=>`<div><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d ${k[3]?'up':'dn'}">${k[2]}</div></div>`).join('');
+ const V=[['Inventory',1450],['Marketing',380],['Utilities',90],['Rent',0],['Card fees',-110],['Payroll',-320]],vm=1600;
+ $('var').innerHTML=V.map(([n,v])=>`<div class="vr"><span>${n}</span><div class="tk">${v?`<i style="${v>0?'left:50%':'right:50%'};width:${Math.abs(v)/vm*50}%;background:${v>0?'var(--red)':'var(--slate)'}"></i>`:''}</div><span class="n ${v>0?'dn':v<0?'up':''}">${v>0?'▲ '+usd(v)+' over':v<0?'▼ '+usd(-v)+' under':'On budget'}</span></div>`).join('');
+ const C=[62.4,60.1,63,58.7,61.2,57.9,31.5,35.8,39.2,36.4,40.7,38.9,43.5],cm=70,floor=25;
+ $('wk').innerHTML=C.map((v,i)=>`<div class="${v<35?'lo':''}" style="height:${v/cm*100}%" title="Week ${i+1}: $${v.toFixed(1)}k"></div>`).join('')+`<div class="fl" style="bottom:${floor/cm*100}%"><span>Minimum cash $25k</span></div>`;
+ const s=$('line'),fg=$('lineFig');
+ const dl=()=>{const W=fg.clientWidth,Hh=fg.clientHeight;if(!W)return;const L=40,R=W<520?16:70,T=12,B=24,pw=W-L-R,ph=Hh-T-B,mx=60000;
+  const x=i=>L+i*pw/10,y=v=>T+ph-v/mx*ph;let g='';
+  for(let v=0;v<=mx;v+=20000)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">$${v/1000}k</text>`;
+  MO.slice(0,11).forEach((m,i)=>{if(W>=520||i%2===0)g+=`<text x="${x(i)}" y="${Hh-6}" text-anchor="middle">${W<520?m[0]:m}</text>`});
+  g+=`<polyline points="${LY.slice(0,11).map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  g+=`<polyline points="${TY.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--slate)" stroke-width="3" stroke-linejoin="round"/>`;
+  const li=TY.length-1;g+=`<circle cx="${x(li)}" cy="${y(TY[li])}" r="4.5" fill="var(--slate)"/>`;
+  if(W>=520){g+=`<text x="${x(li)+8}" y="${y(TY[li])+20}" style="fill:var(--slate);font-weight:600">This year</text><text x="${x(10)-48}" y="${y(LY[10])+18}">Last year</text>`}
+  s.innerHTML=g};
+ const ro2=new ResizeObserver(dl);ro2.observe(fg);dl();
+}
+let MIN=0,MAX=1;const px=v=>(v-MIN)/(MAX-MIN)*100;
+const bar=(a,b,cls)=>`<i class="${cls}" style="left:${px(Math.min(a,b))}%;width:${Math.max(.6,px(Math.max(a,b))-px(Math.min(a,b)))}%"></i>`;
+const draw=()=>{
+ {const c=calc(st),r1=c.rev-c.cogs,r2=r1-c.labor;
+ MAX=Math.max(c.rev,B.rev)*1.02;MIN=Math.min(0,c.profit)*1.05;
+ const rows=[['Sales',bar(0,c.rev,'s'),usd(c.rev)],['Cost of goods',bar(r1,c.rev,'c'),'−'+usd(c.cogs)],['Payroll',bar(r2,r1,'c'),'−'+usd(c.labor)],['Rent and overhead',bar(c.profit,r2,'c'),'−'+usd(c.rent)]];
+ $('wf').innerHTML=rows.map(r=>`<div class="wr"><span class="n">${r[0]}</span><div class="tr">${r[1]}</div><span class="v">${r[2]}</span></div>`).join('')+
+  `<div class="wr tot"><span class="n">Profit</span><div class="tr">${bar(0,c.profit,'p')}<span class="base" style="left:${px(B.profit)}%"></span></div><span class="v">${usd(c.profit)}</span></div>`;}
+ const c=calc(st),d=c.profit-B.profit;
+ $('pr').textContent=usd(c.profit);
+ const pc=$('prc');pc.className='chg '+(Math.abs(d)<.5?'':d>0?'up':'dn');
+ pc.textContent=Math.abs(d)<.5?'Monthly profit, '+(c.profit/c.rev*100).toFixed(1)+'% of sales':(d>0?'▲ ':'▼ ')+usd(Math.abs(d))+(d>0?' more':' less')+' than today';
+ $('oCov').textContent=st.cov.toLocaleString('en-US');$('oTik').textContent='$'+st.tik.toFixed(0);$('oFood').textContent=(st.food*100).toFixed(1)+'%';
+};
+const bind=(id,k)=>{const el=$(id);el.value=st[k];el.addEventListener('input',()=>{st[k]=+el.value;draw()})};
+bind('sCov','cov');bind('sTik','tik');bind('sFood','food');
+$('reset').addEventListener('click',()=>{Object.assign(st,base);$('sCov').value=st.cov;$('sTik').value=st.tik;$('sFood').value=st.food;draw()});
+draw();
+}
+</script>
+<script>
+{
+const hero=document.querySelector('.hero'),box=document.getElementById('moves');
+const base={sCov:600,sTik:75,sFood:0.35};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let run=0;
+const set=(id,v)=>{const el=document.getElementById(id);el.value=v;el.dispatchEvent(new Event('input'))};
+const clear=()=>{for(const b of box.children)b.setAttribute('aria-pressed','false')};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const me=++run;clear();b.setAttribute('aria-pressed','true');
+ for(const k in base)set(k,base[k]);
+ const k=b.dataset.k,to=+b.dataset.v,from=base[k];
+ if(calm){set(k,to);return}
+ let t0;const step=t=>{if(me!==run)return;t0??=t;const p=Math.min(1,(t-t0)/600);set(k,p<1?from+(to-from)*p:to);if(p<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step)});
+for(const id of [...Object.keys(base),'reset'])document.getElementById(id).addEventListener('pointerdown',()=>{run++;clear()});
+document.getElementById('reset').addEventListener('click',()=>{run++;clear()});
+hero.classList.add('intro');setTimeout(()=>hero.classList.remove('intro'),1600);
+}
+</script>
+<script>
+{
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!calm&&'IntersectionObserver' in window){
+  const els=[...document.querySelectorAll('main>section~section .head,.tool,.dash,.demo,.vis a,.road li,.about')];
+  document.documentElement.classList.add('rvon');
+  const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target;io.unobserve(el);el.classList.add('in');setTimeout(()=>el.classList.remove('rv','in'),1700)}},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(el=>{const sib=[...el.parentElement.children].filter(c=>els.includes(c));el.style.setProperty('--d',(sib.indexOf(el)*90)+'ms');el.classList.add('rv');io.observe(el)});
+ }
+}
+</script>
+
+<script>
+(function(){
+try{
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var MN='\u2212',UP='\u25B2 ',DN='\u25BC ';
+var usd=function(v){return (v<0?MN:'')+'$'+Math.abs(v).toLocaleString('en-US')};
+var sg=function(v){return (v<0?MN:'+')+'$'+Math.abs(v).toLocaleString('en-US')};
+var kp=function(l,v,d,c){return '<div><div class="fx-l">'+l+'</div><div class="fx-v">'+v+'</div><div class="fx-d '+c+'">'+d+'</div></div>'};
+var tip=function(s){return ' title="'+esc(s)+'"'};
+var P0=41200,steps=[['More customers',26000],['Higher prices',11500],['Product costs',-12800],['Payroll',-6400],['Rent and overhead',-900],['Card fees and other',-1800]];
+var P1=steps.reduce(function(a,s){return a+s[1]},P0);
+var ages=[['Not yet due',21300,0],['1\u201330 days late',9800,1],['31\u201360 days late',4900,1],['Over 60 days late',2400,1]];
+var owed=ages.reduce(function(a,x){return a+x[1]},0),late=owed-ages[0][1];
+var chase=[['Harbor Dental',2400,68],['Lakeview Caf\u00e9',1900,44],['Mason Contracting',1600,36]];
+$('fxKp').innerHTML=
+ kp('Profit this year',usd(P1),'Last year '+usd(P0),'m')+
+ kp('Change in profit',sg(P1-P0),UP+((P1-P0)/P0*100).toFixed(1)+'% vs last year','u')+
+ kp('Owed to you',usd(owed),'Unpaid customer invoices','m')+
+ kp('Overdue',usd(late),(late/owed*100).toFixed(0)+'% of what is owed','o');
+$('fxBrH').textContent='Profit rose by '+usd(P1-P0);
+var rows=[{n:'Last year',t:1,lo:0,hi:P0,v:usd(P0)}],cur=P0,top=P0;
+steps.forEach(function(s){var a=cur,b=cur+s[1];rows.push({n:s[0],lo:Math.min(a,b),hi:Math.max(a,b),d:s[1],v:sg(s[1])});cur=b;top=Math.max(top,a,b)});
+rows.push({n:'This year',t:1,lo:0,hi:P1,v:usd(P1)});top*=1.04;
+$('fxBridge').innerHTML=rows.map(function(r){
+ var col=r.t?'var(--ink)':r.d>0?'var(--slate)':'var(--red)',cls=r.t?'':r.d>0?'fx-u':'fx-o';
+ var t=r.t?r.n+' profit: '+r.v:r.n+': '+(r.d>0?'raised':'lowered')+' profit by '+usd(Math.abs(r.d));
+ return '<div class="fxr'+(r.t?' tot':'')+'"'+tip(t)+'><span class="n">'+esc(r.n)+'</span><div class="t"><i style="left:'+(r.lo/top*100)+'%;width:'+Math.max(.7,(r.hi-r.lo)/top*100)+'%;background:'+col+'"></i></div><span class="x '+cls+'">'+r.v+'</span></div>'}).join('');
+var am=Math.max.apply(null,ages.map(function(x){return x[1]}))*1.05;
+$('fxAge').innerHTML=ages.map(function(x){
+ return '<div class="fxr"'+tip(x[0]+': '+usd(x[1]))+'><span class="n">'+x[0]+'</span><div class="t"><i style="left:0;width:'+(x[1]/am*100)+'%;background:'+(x[2]?'var(--red)':'var(--slate)')+'"></i></div><span class="x">'+usd(x[1])+'</span></div>'}).join('');
+var cs=chase.reduce(function(a,c){return a+c[1]},0);
+$('fxChase').innerHTML=chase.map(function(c){
+ return '<div class="fxl"><span>'+esc(c[0])+'</span><span class="fx-o">'+c[2]+' days late</span><b>'+usd(c[1])+'</b></div>'}).join('')+'<p class="note" style="margin-top:8px">These three invoices are '+usd(cs)+' of the '+usd(late)+' overdue.</p>';
+}catch(err){if(window.console)console.error('owner charts',err)}
+})();
+</script>
+</body>
+</html>
