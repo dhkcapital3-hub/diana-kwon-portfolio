@@ -250,6 +250,8 @@ nav a:hover{color:var(--slate)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:32px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:var(--slate);color:var(--bg);border-radius:3px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;text-decoration:none}
 .btn:hover{background:var(--ink)}
+.btn.alt{background:transparent;color:var(--slate);box-shadow:inset 0 0 0 1.5px var(--slate)}
+.btn.alt:hover{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .tlink{display:inline-flex;align-items:center;min-height:44px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;text-decoration:none}
 .tlink span{border-bottom:1px solid var(--red);padding-bottom:4px}
 main>section~section{border-top:1px solid var(--rule)}
@@ -398,7 +400,7 @@ footer{border-top:1px solid var(--rule);font-size:12px;letter-spacing:.08em}
 .kp .d{white-space:normal}
 .about{gap:24px}.bgp{max-width:64ch}.about .creds{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:760px;text-align:left}@media(max-width:600px){.about .creds{grid-template-columns:minmax(0,1fr)}}
 .hsub{font:normal clamp(19px,2vw,23px)/1.35 var(--serif);color:var(--slate);margin-top:18px;max-width:34ch}.hsub+.lead{margin-top:14px}
-.lbox{display:flex;justify-content:center;padding:clamp(32px,5vw,56px) 20px;background:var(--panel);border-radius:6px}
+.lbox{display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:center;padding:clamp(32px,5vw,56px) 20px;background:var(--panel);border-radius:6px}
 #connect{padding-block:clamp(40px,5vw,64px)}
 </style>
 </head>
@@ -617,7 +619,7 @@ footer{border-top:1px solid var(--rule);font-size:12px;letter-spacing:.08em}
 
 
 <section class="band" id="connect"><div class="wrap">
- <div class="lbox"><a class="btn" href="https://www.linkedin.com/in/diana-k-b6a6501/" target="_blank" rel="noopener">Connect with me on LinkedIn &rarr;</a></div>
+ <div class="lbox"><a class="btn" href="https://www.linkedin.com/in/diana-k-b6a6501/" target="_blank" rel="noopener">Connect with me on LinkedIn &rarr;</a><a class="btn alt" href="https://github.com/dhkcapital3-hub" target="_blank" rel="noopener">See the code on GitHub &rarr;</a></div>
 </div></section>
 
 </main>
