@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Halden Row Partners · Transaction &amp; fund-launch evaluator (fictional data)</title>
-<meta name="claude:search" content="An interactive evaluator for an invented alternative asset manager with two modes. Fund launch: NPV, IRR, payback, peak funding and break-even raise from a 120-month model with fee bases, whole-fund carry and team costs. Acquisition: per-unit accretion or dilution, return on capital, leverage against a covenant and a walk-away multiple. Sliders, tornado charts, heat maps, saved cases and live integrity checks.">
+<title>Halden Row Partners · Acquisition evaluator (fictional data)</title>
+<meta name="claude:search" content="An interactive acquisition evaluator for an invented alternative asset manager: per-unit accretion or dilution, return on capital, leverage against a covenant and a walk-away multiple. Sliders, tornado charts, heat maps, saved cases and live integrity checks.">
 <style>
 /* ===== SECTION 6 · TOKENS ===== */
 :root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--d-fast:140ms;--d-base:260ms;--d-slow:520ms}
@@ -133,7 +133,7 @@ svg .hb{fill:var(--peri-f);opacity:.75}svg .hb.lo{fill:var(--coral-f);opacity:.9
 .hcell:hover{transform:scale(1.07);z-index:2;box-shadow:0 0 0 2px var(--ink)}.hcell:active{transform:scale(.97)}.hcell.dim{opacity:.4}.hcell.flag{box-shadow:inset 0 0 0 1.5px var(--hc)}.hcell.tot{border:1px solid var(--line)}
 body[data-theme=paper] .hcell{color:var(--ink)}
 .drill{position:absolute;inset:0;background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;padding:16px 18px;z-index:5;overflow:auto;transform-origin:0 0;box-shadow:var(--shadow)}
-.drill[hidden]{display:none}.dr-h{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}.dr-t{flex:1 1 220px}.dr-t h3{font-size:20px}.dr-t p{margin:2px 0 0;font-size:12.5px}.dr-tot{font-size:16px;font-weight:700}
+#modes[hidden],.drill[hidden]{display:none}.dr-h{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}.dr-t{flex:1 1 220px}.dr-t h3{font-size:20px}.dr-t p{margin:2px 0 0;font-size:12.5px}.dr-tot{font-size:16px;font-weight:700}
 .dr-tb{display:grid;gap:2px}.dr-r{display:grid;grid-template-columns:minmax(150px,1.6fr) 78px 78px minmax(140px,1.1fr) minmax(70px,.8fr);gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12.5px}
 .dr-r.dr-hd{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.dr-r .n{text-align:right;font-size:12px}.dr-r .an small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
 .bw{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}.bw i{display:block;height:100%;border-radius:4px}.bw i.o{background:var(--coral-f)}.bw i.u{background:var(--mint-f)}
@@ -261,9 +261,9 @@ svg .axl{fill:var(--mut);font:11px var(--sans)}
 <header class="top">
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="none" stroke="#e3b55b" stroke-width="1.6"/><path d="M8 24V10m6 14V14m6 10V8m6 16V16" stroke="#e3b55b" stroke-width="2.4" stroke-linecap="round"/></svg>
-    <div><b>Halden Row Partners</b><span>Transaction &amp; fund-launch evaluator · illustrative · USD</span></div>
+    <div><b>Halden Row Partners</b><span>Acquisition evaluator · illustrative · USD</span></div>
   </div>
-  <div class="seg" id="modes" role="radiogroup" aria-label="What to evaluate">
+  <div class="seg" id="modes" role="radiogroup" aria-label="What to evaluate" hidden>
     <button type="button" role="radio" data-m="fund" aria-checked="true" tabindex="0">Fund launch</button>
     <button type="button" role="radio" data-m="acq" aria-checked="false" tabindex="-1">Acquisition</button>
   </div>
@@ -273,7 +273,7 @@ svg .axl{fill:var(--mut);font:11px var(--sans)}
   </div>
   <div id="chk" hidden role="region" aria-label="Integrity checks"></div>
 </header>
-<div class="fiction"><b>Fictional data.</b> Halden Row Partners is the same invented alternative asset manager as in the CFO command centre: $187M fee-related earnings, 1.42× leverage, units at $10.00. The funds and targets here are invented. Every number is computed live by the model in this file.</div>
+<div class="fiction"><b>Fictional data.</b> Halden Row Partners is the same invented alternative asset manager as in the CFO command centre: $187M fee-related earnings, 1.42× leverage, units at $10.00. The targets here are invented. Every number is computed live by the model in this file.</div>
 
 <main id="main">
   <section id="hero" class="hero" aria-label="Headline results"></section>
@@ -293,8 +293,7 @@ svg .axl{fill:var(--mut);font:11px var(--sans)}
   </div>
 </main>
 <footer>
-  <p><b>Definitions.</b> FRE = fee revenue less team, non-compensation, set-up and distribution costs. NPV = the present value of monthly after-tax cash to Halden over 120 months: FRE plus performance income, taxed at 22%, plus the flows on Halden’s own commitment. No terminal value and no value for a successor fund. Accretion is the change in FRE earnings per unit, (FRE − interest) × (1 − 22%) ÷ units, versus Halden alone.</p>
-  <p><b>Fund model.</b> Commitments ramp from first close to final close; capital is drawn at a capped pace and returned over the term. Fees run from each commitment date with no retroactive catch-up, and Halden’s own commitment pays none. Carry is whole-fund over a hurdle with a full catch-up; part is paid as earned and the rest is trued up at the end. The evergreen vehicle charges a NAV fee and a monthly incentive fee above its hurdle, and Halden’s own capital in it is assumed redeemed at par in month 120.</p>
+  <p><b>Definitions.</b> FRE = fee revenue less team, non-compensation, set-up and distribution costs. Accretion is the change in FRE earnings per unit, (FRE − interest) × (1 − 22%) ÷ units, versus Halden alone.</p>
   <p><b>Acquisition model.</b> Price is a multiple of target FRE plus 1.5% fees. Units are issued at $10.00; debt costs the rate shown and is not repaid in the model. Cost synergies phase in over three years on target costs; revenue synergies earn a 60% margin. Integration cost is spread 60/40 over years 1 and 2 and sits outside the headline bars. The walk-away multiple is the lower of year-3 accretion = 0 and year-5 return on capital = Halden’s 10.5% cost of capital.</p>
   <p><b>Scope.</b> Illustrative parameters, not market data, and not a recommendation. Amortisation of acquired intangibles, purchase accounting and fund-level financing are ignored. The narrative is written from the model’s numbers by fixed templates; no language model is involved. Click any integrity check to see the arithmetic it re-runs.</p>
 </footer>
@@ -733,7 +732,7 @@ function gridNav(root, sel, cols, onEnter) {
 /* =====================================================================
    EVALUATOR APP · state, analysis, narrative, tiles, sliders, saved cases
    ===================================================================== */
-var ST = { mode: 'fund', fund: null, acq: null, saved: [], cur: null, checks: [], panels: [], tiles: [], raf: 0, firstRender: true, lastRegen: 0 };
+var ST = { mode: 'acq', fund: null, acq: null, saved: [], cur: null, checks: [], panels: [], tiles: [], raf: 0, firstRender: true, lastRegen: 0 };
 var HAL = TX.HAL;
 var SHORT = { dl: 'Direct lending', hv: 'Hybrid value', ev: 'Evergreen', pc: 'Private credit', ra: 'Real assets', wd: 'Wealth platform' };
 var SAVE_COL = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
@@ -1329,7 +1328,7 @@ function boot() {
   if (window.IntersectionObserver) new IntersectionObserver(function (es) { $('#live').classList.toggle('on', !es[0].isIntersecting); }, { threshold: 0 }).observe($('#hero'));
   setMotion(RM.manual);
   window.EV = { ST: ST, TX: TX, mode: setMode, preset: setPreset, set: function (o) { Object.assign(cs().p, o); syncSliders(); render(); }, checks: function () { return ST.checks; }, render: render, save: saveCase };
-  setMode('fund');
+  setMode('acq');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
