@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diana Kwon · Finance builds</title>
+<meta name="claude:search" content="Diana Kwon, strategic finance and AI practitioner. A portfolio of finance builds: a CFO command centre for an alternative asset manager (one driver-based model, integrity checks, scenario cockpit, Monte Carlo liquidity), a transaction and fund-launch evaluator (fund NPV and break-even raise, acquisition accretion and walk-away multiple) a board-ready workforce and headcount review, and an agentic analysis workflow in which a reviewer agent re-derives every figure and a human approves. All data is fictional.">
+<style>
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--u:8px;--ease:cubic-bezier(.2,.7,.2,1)}
+body[data-theme=dark]{--page:#070b16;--panel:#0e1526;--panel2:#141d33;--line:rgba(255,255,255,.09);--ink:#eef2fb;--mut:#98a3bd;--gold:#e3b55b;--goldInk:#1a1305;--mint:#4fd1a5;--glow1:rgba(227,181,91,.13);--glow2:rgba(122,162,255,.10);--shadow:0 24px 60px rgba(0,0,0,.45)}
+body[data-theme=paper]{--page:#f3eee3;--panel:#fffdf8;--panel2:#f6f0e3;--line:rgba(22,27,46,.12);--ink:#161b2e;--mut:#555e78;--gold:#8a5d00;--goldInk:#fffdf8;--mint:#0b7a5a;--glow1:rgba(176,126,20,.14);--glow2:rgba(58,95,196,.08);--shadow:0 24px 50px rgba(60,45,10,.16)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}#page{overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;transition:background .5s var(--ease),color .5s var(--ease)}
+a{color:inherit}
+.skip{position:absolute;left:16px;top:-48px;background:var(--gold);color:var(--goldInk);padding:8px 16px;border-radius:8px;z-index:50;font-weight:600;text-decoration:none}.skip:focus{top:16px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+/* top bar */
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark b{white-space:nowrap;font:600 20px/1 var(--serif);letter-spacing:.01em}
+.mark i{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--gold);border-radius:9px;color:var(--gold);font:700 13px/1 var(--serif);font-style:normal}
+.nav{display:flex;align-items:center;gap:8px}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.btn:hover{background:var(--panel2);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.btn.pri{background:var(--gold);color:var(--goldInk);border-color:transparent;font-weight:650}
+.btn.pri:hover{background:color-mix(in srgb,var(--gold) 88%,#fff);transform:translateY(-1px)}
+/* hero */
+.hero{position:relative;padding:clamp(56px,10vw,120px) 0 clamp(56px,8vw,96px);isolation:isolate}
+.hero::before{content:"";pointer-events:none;position:absolute;top:-120px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;background:radial-gradient(60% 55% at 78% 8%,var(--glow1),transparent 70%),radial-gradient(48% 50% at 8% 70%,var(--glow2),transparent 70%)}
+.eyebrow{font:600 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 24px}
+h1{font:500 clamp(42px,7vw,92px)/1.02 var(--serif);letter-spacing:-.02em;margin:0;max-width:15ch}
+h1 em{font-style:italic;color:var(--gold)}
+.lede{max-width:62ch;margin:32px 0 0;font-size:clamp(17px,1.6vw,20px);line-height:1.65;color:var(--mut)}
+.lede strong{color:var(--ink);font-weight:500}.lede+.lede{margin-top:16px}
+.rise{opacity:0;transform:translateY(14px);animation:rise .8s var(--ease) forwards}
+.rise:nth-child(2){animation-delay:.08s}.rise:nth-child(3){animation-delay:.18s}.rise:nth-child(4){animation-delay:.28s}
+@keyframes rise{to{opacity:1;transform:none}}
+/* builds */
+.sec{padding:0 0 clamp(56px,8vw,104px)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:24px;margin-bottom:40px}
+.sec-h h2{font:500 14px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin:0;color:var(--mut)}
+.sec-h span{font:12px/1 var(--mono);color:var(--mut)}
+.build{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:clamp(56px,8vw,96px)}
+.build:last-child{margin-bottom:0}
+.build.flip .shot{order:2}
+.shot{position:sticky;top:24px;display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);text-decoration:none;aspect-ratio:16/10}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .8s var(--ease)}
+.shot::after{content:"Open the build  \2192";position:absolute;right:16px;bottom:16px;padding:8px 16px;border-radius:999px;background:var(--gold);color:var(--goldInk);font:650 13px/1 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s var(--ease)}
+.shot:hover img,.shot:focus-visible img{transform:scale(1.025)}
+.shot:hover::after,.shot:focus-visible::after{opacity:1;transform:none}
+.num{font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--gold);margin:0 0 16px}
+.build h3{font:500 clamp(28px,3.4vw,42px)/1.12 var(--serif);letter-spacing:-.01em;margin:0 0 16px}
+.build p.d{margin:0 0 24px;color:var(--mut);font-size:17px}
+.build ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px}
+.build li{position:relative;padding-left:24px;font-size:15px;line-height:1.55}
+.build li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:1.5px;background:var(--gold)}
+.build ul.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.build .tags li{padding:4px 12px;border:1px solid var(--line);border-radius:999px;font:12px/1.5 var(--mono);color:var(--mut)}
+.build .tags li::before{display:none}
+.fic{display:flex;gap:8px;align-items:flex-start;margin:24px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
+.fic b{color:var(--gold);font-weight:650;white-space:nowrap}
+/* viewer */
+#viewer{position:fixed;inset:0;z-index:40;background:var(--page);display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+.vbar{display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);min-height:56px}
+.vbar h2{margin:0;font:500 17px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtag{margin-left:auto;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);padding:6px 8px;border-radius:6px;white-space:nowrap}
+#frame{flex:1;width:100%;border:0;background:var(--page)}
+body.viewing{overflow:hidden}
+@media (max-width:900px){.build,.build.flip{grid-template-columns:1fr}.build.flip .shot{order:0}.shot{position:relative;top:auto}.shot::after{opacity:1;transform:none}}
+@media (max-width:600px){.top{flex-wrap:wrap;row-gap:12px}}
+@media (max-width:520px){.top{padding:16px 0}.nav .btn.li span{display:none}.vtag{display:none}.btn{padding:8px 12px}.mark b{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rise{opacity:1;transform:none}}
+</style>
+</head>
+<body data-theme="dark">
+<a class="skip" href="#builds">Skip to the builds</a>
+<div id="page">
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#" aria-label="Diana Kwon, home"><i aria-hidden="true">DK</i><b>Diana Kwon</b></a>
+    <nav class="nav" aria-label="Site">
+      <a class="btn li" href="https://www.linkedin.com/in/diana-k-b6a6501/" target="_blank" rel="noopener">LinkedIn<span aria-hidden="true"> &#8599;</span></a>
+      <a class="btn li" href="https://github.com/dhkcapital3-hub" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> &#8599;</span></a>
+      <button class="btn" id="theme" type="button" aria-pressed="false">Board paper</button>
+    </nav>
+  </header>
+
+  <main>
+  <section class="hero" aria-labelledby="h">
+    <p class="eyebrow rise">Strategic finance &middot; AI practitioner</p>
+    <h1 id="h" class="rise">Strategic Finance <em>&amp; AI</em></h1>
+    <p class="lede rise"><strong>Combining forecasting models and FP&amp;A workflows with practical AI tools.</strong></p>
+    <p class="lede rise">I built these projects to create stronger FP&amp;A workflows, dashboards, and decision tools that reduce manual work and turn numbers into clearer, more actionable insight.</p>
+  </section>
+
+  <section class="sec" id="builds" aria-labelledby="bh">
+    <div class="sec-h"><h2 id="bh">Builds</h2></div>
+
+    <article class="build">
+      <a class="shot" href="#command-centre" aria-label="Open the CFO command centre"><img src="thumb-command-centre.webp" width="1200" height="750" alt="Dark dashboard with five headline metrics, a profit bridge and a CFO narrative for an alternative asset manager" fetchpriority="high"></a>
+      <div>
+        <p class="num">01 &middot; Alternative asset manager</p>
+        <h3>CFO command centre</h3>
+        <p class="d">One driver-based model behind every number. Move a lever and the profit bridge, cash, liquidity risk and the written narrative all respond.</p>
+        <ul>
+          <li>P&amp;L, balance sheet and cash flow reconcile each month, with a live integrity badge that names the exact check if one fails.</li>
+          <li>Budget-to-actual bridge on fee-related earnings, and a cash river where particle speed tracks the amount flowing.</li>
+          <li>Five levers (fundraising volume, fee rate, EUR/USD, hiring pace, fee collection days). Save and compare three scenarios.</li>
+          <li>1,000-run Monte Carlo on liquidity against a minimum-cash floor, plus a cost-variance heatmap you can drill into.</li>
+        </ul>
+        <ul class="tags" aria-label="Techniques"><li>Driver model</li><li>Monte Carlo</li><li>13-week cash</li><li>Scenarios</li><li>Cmd/Ctrl + K</li></ul>
+        <a class="btn pri" href="#command-centre">Open the build <span aria-hidden="true">&rarr;</span></a>
+        <p class="fic"><b>Fictional data.</b> Halden Row Partners is an invented firm. No real fund, firm or figure is shown.</p>
+      </div>
+    </article>
+
+    <article class="build flip">
+      <a class="shot" href="#evaluator" aria-label="Open the transaction and fund-launch evaluator"><img src="thumb-evaluator.webp" width="1200" height="750" alt="Dark evaluator with five headline results for a fund launch, assumption sliders and a written narrative on value created and break-even raise" loading="lazy"></a>
+      <div>
+        <p class="num">02 &middot; Fund launches &amp; M&amp;A</p>
+        <h3>Transaction &amp; fund-launch evaluator</h3>
+        <p class="d">The two questions a strategic-finance team is asked most: should we launch this fund, and should we buy this firm? Change the terms and the answer, the written reasoning and the integrity checks all move.</p>
+        <ul>
+          <li>Fund launch: a 120-month model with fee bases, whole-fund carry over a hurdle, team and distribution costs. It returns NPV, IRR, payback, peak funding and the break-even raise.</li>
+          <li>Acquisition: per-unit accretion by year, return on capital against the cost of capital, leverage against a 3.0&times; covenant, and the walk-away multiple.</li>
+          <li>Tornado charts, price-by-synergy heat maps you can click to load, and three saved cases to compare side by side.</li>
+          <li>A table view on every chart, and an integrity badge that re-runs 8 fund checks or 6 deal checks after every change.</li>
+        </ul>
+        <ul class="tags" aria-label="Techniques"><li>Fund economics</li><li>Accretion / dilution</li><li>Break-even</li><li>Walk-away price</li><li>Saved cases</li></ul>
+        <a class="btn pri" href="#evaluator">Open the build <span aria-hidden="true">&rarr;</span></a>
+        <p class="fic"><b>Fictional data.</b> The same invented firm as the command centre. The funds and targets are made up.</p>
+      </div>
+    </article>
+
+    <article class="build">
+      <a class="shot" href="#headcount" aria-label="Open the workforce and headcount review"><img src="thumb-headcount.webp" width="1200" height="750" alt="Board and investor pack with filters, headline workforce KPIs and entity scorecards for headcount against budget" loading="lazy"></a>
+      <div>
+        <p class="num">03 &middot; Board &amp; investor pack</p>
+        <h3>Workforce &amp; headcount review</h3>
+        <p class="d">The people-cost pack a CFO takes to the board: headcount against plan, what it costs, who is leaving and why.</p>
+        <ul>
+          <li>Four entities, twelve cost centres and nine grades, with five filters that re-cut every figure on the page.</li>
+          <li>Headcount vs budget, people cost, attrition, absence and rating distribution, each with a plain-English summary on top.</li>
+          <li>Leavers analysis, a table view for every chart, and a definitions and basis-of-preparation section.</li>
+        </ul>
+        <ul class="tags" aria-label="Techniques"><li>Headcount vs plan</li><li>Attrition</li><li>Multi-entity</li><li>Table view</li></ul>
+        <a class="btn pri" href="#headcount">Open the build <span aria-hidden="true">&rarr;</span></a>
+        <p class="fic"><b>Illustrative data.</b> Every figure is synthetic sample data, not company data.</p>
+      </div>
+    </article>
+
+    <article class="build flip">
+      <a class="shot" href="#agent-workflow" aria-label="Open the agentic analysis workflow"><img src="thumb-agent-workflow.webp" width="1200" height="750" alt="Eight agent roles in a row with the reviewer marked blocked, above a draft commentary with one failed figure underlined in red and an audit trail of hashed log entries" loading="lazy"></a>
+      <div>
+        <p class="num">04 &middot; Agentic AI workflow</p>
+        <h3>Agentic analysis workflow</h3>
+        <p class="d">How an AI agent workflow can answer a CFO question without anyone having to take it on trust. Eight roles with separate permissions, an independent reviewer that re-derives every figure from the ledger, and a human who approves before anything reaches the board.</p>
+        <ul>
+          <li>Plan, query, model, draft, review, policy gate, human approval, publish. Replay it step by step or skip to the gate, on three CFO questions run against the same model as the command centre.</li>
+          <li>Inject a drafting error (wrong period, swapped digits, flipped sign, unit slip, unsupported cause) and watch the reviewer block it, name the likely cause and send it back for repair.</li>
+          <li>Click any figure in the draft to see its ledger query, formula and tolerance. A statement with no source query is blocked.</li>
+          <li>Every step goes into a SHA-256 hash chain. Rewrite one entry and the chain breaks at that entry, and the integrity badge says so.</li>
+        </ul>
+        <ul class="tags" aria-label="Techniques"><li>Agent design</li><li>Controls &amp; audit</li><li>Policy gate</li><li>Human in the loop</li><li>Hash chain</li></ul>
+        <a class="btn pri" href="#agent-workflow">Open the build <span aria-hidden="true">&rarr;</span></a>
+        <p class="fic"><b>Fictional data, and a replay.</b> The same invented firm as the command centre. The drafter&rsquo;s wording is replayed from fixed templates; no language model is called, and the page says so.</p>
+      </div>
+    </article>
+  </section>
+  </main>
+</div>
+</div>
+
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vt">
+  <div class="vbar"><button class="btn" id="back" type="button"><span aria-hidden="true">&larr;</span> All builds</button><h2 id="vt"></h2><span class="vtag">Fictional data</span></div>
+  </div>
+
+<script>
+(function(){
+  var B={'command-centre':{f:'command-centre.html',t:'CFO command centre · Halden Row Partners'},'evaluator':{f:'transaction-evaluator.html',t:'Transaction & fund-launch evaluator · Halden Row Partners'},'agent-workflow':{f:'agent-workflow.html',t:'Agentic analysis workflow · Halden Row Partners'},'headcount':{f:'headcount.html',t:'Workforce & headcount review · Illustrative Co.'}};
+  var $=function(s){return document.querySelector(s)},v=$('#viewer'),fr=null,pg=$('#page'),vt=$('#vt'),sy=0,cur='';
+  function mk(src,title){var f=document.createElement('iframe');f.id='frame';f.title=title;f.setAttribute('allow','fullscreen');f.addEventListener('load',function(){try{f.contentWindow.focus();}catch(e){}});f.src=src;v.appendChild(f);return f;}
+  function open(k){
+    if(cur===k)return; if(!cur)sy=window.scrollY; cur=k;
+    vt.textContent=B[k].t; if(fr)fr.remove(); fr=mk(B[k].f,B[k].t);
+    v.hidden=false; pg.setAttribute('inert',''); pg.setAttribute('aria-hidden','true'); document.body.classList.add('viewing');
+    $('#back').focus({preventScroll:true});
+    document.title=B[k].t+' · Diana Kwon';
+  }
+  function close(){
+    if(!cur)return; cur=''; v.hidden=true; if(fr){fr.remove();fr=null;} pg.removeAttribute('inert'); pg.removeAttribute('aria-hidden'); document.body.classList.remove('viewing');
+    document.title='Diana Kwon · Finance builds'; window.scrollTo(0,sy);
+  }
+  function route(){var k=location.hash.replace('#','');if(B[k])open(k);else close();}
+  $('#back').addEventListener('click',function(){ if(window.__pushed){window.__pushed=false;history.back();}else{location.hash='';} });
+  window.addEventListener('hashchange',route);
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&B[a.getAttribute('href').slice(1)])window.__pushed=true;});
+  route();
+  var th=$('#theme');
+  th.addEventListener('click',function(){
+    var next=document.body.dataset.theme==='dark'?'paper':'dark';
+    var apply=function(){document.body.dataset.theme=next;th.textContent=next==='dark'?'Board paper':'Night desk';th.setAttribute('aria-pressed',next==='paper');};
+    if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(apply);else apply();
+  });
+})();
+</script>
+</body>
+</html>

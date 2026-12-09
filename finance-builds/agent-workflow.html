@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden Row Partners · Agentic analysis workflow (fictional data)</title>
+<meta name="claude:search" content="An interactive replay of an AI agent workflow answering a CFO question for an invented asset manager: planner, data agent, analyst, drafter, independent reviewer, policy gate and human approval. Every figure in the draft is re-derived from the ledger; inject a drafting error and watch it be blocked, repaired and logged in a tamper-evident hash chain.">
+<style>
+/* ===== SECTION 6 · TOKENS ===== */
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--d-fast:140ms;--d-base:260ms;--d-slow:520ms}
+body[data-theme=dark]{--page:#070b16;--panel:rgba(14,21,38,.78);--panel-solid:#0e1526;--panel2:#141d33;--line:rgba(255,255,255,.075);--hi:rgba(255,255,255,.075);--ink:#eef2fb;--mut:#7d89a6;--grid:rgba(125,137,166,.2);
+  --gold:#e3b55b;--mint:#4fd1a5;--coral:#ff6b81;--peri:#7aa2ff;--gold-f:#e3b55b;--mint-f:#4fd1a5;--coral-f:#ff6b81;--peri-f:#7aa2ff;--slate:#56637f;--s1:#5b8def;--s2:#d9769f;--s3:#bd9430;--amb1:rgba(122,162,255,.10);--amb2:rgba(227,181,91,.07);--shadow:0 18px 44px rgba(0,0,0,.34)}
+body[data-theme=paper]{--page:#f3eee3;--panel:rgba(255,253,248,.92);--panel-solid:#fffdf8;--panel2:#f6f0e3;--line:rgba(22,27,46,.11);--hi:rgba(255,255,255,.9);--ink:#161b2e;--mut:#58617b;--grid:rgba(22,27,46,.13);
+  --gold:#8a5d00;--mint:#0f7a58;--coral:#c0304a;--peri:#2f55bb;--gold-f:#b88414;--mint-f:#1f8f6c;--coral-f:#cf3b55;--peri-f:#3f66cc;--slate:#9aa3bb;--s1:#3a5fc4;--s2:#b8467c;--s3:#a07410;--amb1:rgba(63,102,204,.08);--amb2:rgba(184,132,20,.09);--shadow:0 14px 34px rgba(60,48,20,.12)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;transition:background-color .5s,color .5s}
+body.xfade *{transition:background-color .6s,color .6s,border-color .6s,fill .6s,stroke .6s!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s}
+.num,.nv,.tk,.vl,.el,output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em}
+.muted{color:var(--mut)}.small{font-size:12px}
+.good{color:var(--mint)}.bad{color:var(--coral)}.warn{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+button{font:inherit;color:inherit}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold-f);color:#111;padding:8px 12px;border-radius:8px;z-index:200}.skip:focus{left:8px}
+.ambient{position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(60vw 50vh at 14% 8%,var(--amb1),transparent 62%),radial-gradient(50vw 46vh at 88% 84%,var(--amb2),transparent 62%);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2.5%,0) scale(1.07)}}
+/* ===== intro ===== */
+.intro{position:fixed;inset:0;z-index:300;background:#070b16;transition:opacity .5s ease}.intro.out{opacity:0;pointer-events:none}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro-sub{position:absolute;left:0;right:0;top:calc(50% + 62px);text-align:center;color:#a9b5d1;font:500 13px var(--sans);letter-spacing:.28em;text-transform:uppercase;opacity:0}
+.intro-sub small{display:block;margin-top:14px;letter-spacing:.06em;text-transform:none;color:#6c7794;font-size:11.5px}
+/* ===== header ===== */
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:12px 28px;background:color-mix(in srgb,var(--page) 78%,transparent);backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 240px}
+.brand svg{flex:none}.brand b{display:block;font:600 17px var(--serif);letter-spacing:-.005em}.brand span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:9px;font:600 12px var(--mono);color:var(--mut);cursor:pointer;transition:background var(--d-fast),color var(--d-fast),transform var(--d-fast)}
+.seg button:hover{color:var(--ink)}.seg button:active{transform:scale(.95)}
+.seg button[aria-checked=true]{background:var(--gold-f);color:#14110a;box-shadow:0 1px 8px color-mix(in srgb,var(--gold-f) 40%,transparent)}
+.ctrl{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:8px 12px;border-radius:10px;font:600 12px var(--sans);cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:transform var(--d-fast),background var(--d-fast),border-color var(--d-fast)}
+.btn:hover{border-color:var(--mut)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;padding:6px 10px;font-weight:500;color:var(--mut)}.btn.ghost:hover{color:var(--ink)}
+kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--mut)}
+.badge{display:inline-flex;gap:8px;align-items:center;border-radius:999px;padding:7px 13px;font:600 12px var(--sans);border:1px solid;cursor:pointer;background:transparent;max-width:320px}
+.badge .bg-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge.ok{color:var(--mint);border-color:color-mix(in srgb,var(--mint-f) 45%,transparent);background:color-mix(in srgb,var(--mint-f) 10%,transparent);animation:pulse 3.2s ease-in-out infinite}
+.badge.fail{color:var(--coral);border-color:var(--coral-f);background:color-mix(in srgb,var(--coral-f) 14%,transparent)}
+@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--mint-f) 0%,transparent),0 0 14px color-mix(in srgb,var(--mint-f) 30%,transparent)}}
+#chk{position:absolute;right:28px;top:62px;z-index:60;width:min(440px,calc(100vw - 24px));background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+#chk h3{font-size:16px;margin-bottom:2px}#chk ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#chk li{display:flex;gap:10px;align-items:flex-start}#chk li .gl{font-weight:700}#chk li.ok .gl{color:var(--mint)}#chk li.bad .gl{color:var(--coral)}#chk b{font-size:12.5px;font-weight:600;display:block}#chk small{color:var(--mut);font-size:11.5px}
+.fiction{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--mut);padding:8px 16px;border-bottom:1px dashed var(--line)}.fiction b{color:var(--gold);font-weight:600}
+/* ===== layout ===== */
+main{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:20px 28px 40px}
+.hero{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:16px}
+.p-bridge{grid-column:span 7}.p-story{grid-column:span 5}.p-river{grid-column:span 7}.p-wk{grid-column:span 5}.p-scn{grid-column:span 5}.p-mc{grid-column:span 7}.p-heat{grid-column:span 12}
+.panel,.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:inset 0 1px 0 var(--hi),var(--shadow);backdrop-filter:blur(14px) saturate(1.2);transition:border-color var(--d-base),background-color .5s,box-shadow var(--d-base)}
+.panel{padding:18px 20px 16px;min-width:0}
+.panel:focus-visible,.card:focus-visible{outline-offset:2px;border-radius:16px}
+.panel.ping{animation:ping 1.1s ease}@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold-f) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+body:not(.ready) .panel,body:not(.ready) .hcard,body:not(.ready) header.top,body:not(.ready) .fiction{opacity:0}
+body.ready .panel,body.ready .hcard{animation:assemble var(--d-slow) cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes assemble{from{opacity:0;transform:translateY(18px) scale(.985)}}
+body.ready header.top{animation:fadein .6s ease backwards}@keyframes fadein{from{opacity:0}}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.ph>div{min-width:0;flex:1 1 200px}.tbl-btn{flex:none;white-space:nowrap}.ph h2{font-size:20px}.sub{margin:3px 0 0;color:var(--mut);font-size:12.5px;max-width:62ch}
+.viz{position:relative}
+.show-table .viz{display:none}.tbl{overflow:auto}
+/* ===== hero ===== */
+.hcard{padding:16px 18px 14px;display:flex;flex-direction:column;gap:7px;min-height:262px;min-width:0;transition:transform var(--d-fast),border-color var(--d-base)}
+.hcard:hover{border-color:color-mix(in srgb,var(--gold-f) 45%,var(--line))}.hcard:active{transform:scale(.985)}
+.hcard.lead{border-top:2px solid var(--gold-f)}
+.hc-top{display:flex;justify-content:space-between;align-items:center}.lbl{font:600 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}.per{font:600 11px var(--mono);color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.num.big{font-size:34px;line-height:1.08;font-weight:600;letter-spacing:-.025em;white-space:nowrap}
+.spark{height:38px;margin:2px -2px}.spark svg{display:block;overflow:visible}
+.sp-line{fill:none;stroke:var(--peri-f);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.sp-area{fill:var(--peri-f);opacity:.1}.sp-dot{fill:var(--gold-f);stroke:var(--panel-solid);stroke-width:2}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font:600 11.5px var(--mono);border:1px solid var(--line);white-space:nowrap}
+.chip.good{color:var(--mint);border-color:color-mix(in srgb,var(--mint-f) 40%,transparent);background:color-mix(in srgb,var(--mint-f) 9%,transparent)}
+.chip.bad{color:var(--coral);border-color:color-mix(in srgb,var(--coral-f) 45%,transparent);background:color-mix(in srgb,var(--coral-f) 9%,transparent)}
+.chip.flat{color:var(--mut)}.chip .gl{font-size:9px}
+.why{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink)}.def{margin:auto 0 0;font-size:11.5px;color:var(--mut)}
+/* ===== bridge ===== */
+.bridge-head{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px;margin:2px 0 6px;color:var(--mut)}.bridge-head .hl{color:var(--ink);font-weight:600;font-size:15px}.bridge-head .chip{margin-left:8px}
+svg{display:block;max-width:100%}
+svg .gl{stroke:var(--grid);stroke-width:1}svg .ax0{stroke:var(--mut);stroke-width:1.2}svg .tk{fill:var(--mut);font-size:11px}svg .cat{fill:var(--mut);font:11.5px var(--sans)}svg .cap{fill:var(--mut);font:11px var(--sans)}svg .vl{fill:var(--ink);font-size:11.5px;font-weight:600}
+svg .bar.up{fill:var(--mint-f)}svg .bar.dn{fill:var(--coral-f)}svg .bar.tot{fill:var(--gold-f)}svg .cn{stroke:var(--mut);stroke-dasharray:2 3;stroke-width:1}
+svg rect[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+/* ===== river ===== */
+.pcv{position:absolute;left:0;top:0;pointer-events:none}
+svg .lk{fill:none;stroke-opacity:.32;transition:stroke-opacity var(--d-fast)}svg .lk:hover{stroke-opacity:.62}
+svg .lk.in,svg .nd.in{stroke:var(--peri-f)}svg .lk.out,svg .nd.out{stroke:var(--slate)}svg .lk.gold,svg .nd.gold{stroke:var(--gold-f)}svg .lk.good,svg .nd.good{stroke:var(--mint-f)}svg .lk.warn,svg .nd.warn{stroke:var(--coral-f)}
+svg .nd{stroke:none}svg .nd.in{fill:var(--peri-f)}svg .nd.out{fill:var(--slate)}svg .nd.gold{fill:var(--gold-f)}svg .nd.good{fill:var(--mint-f)}svg .nd.warn{fill:var(--coral-f)}svg .nd.pool{fill:var(--gold-f)}
+svg .nl{fill:var(--ink);font:12px var(--sans)}svg .nv{fill:var(--mut);font-size:11px}
+/* ===== 13-week ===== */
+svg .floor{stroke:var(--coral-f);stroke-dasharray:6 4;stroke-width:1.5}svg .fl{fill:var(--coral);font:600 11px var(--sans)}svg .zone{fill:var(--coral-f);opacity:.09}
+svg .cash-line{fill:none;stroke:var(--gold-f);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+svg .mk{fill:var(--gold-f);stroke:var(--panel-solid);stroke-width:2}svg .mk.br{fill:var(--coral-f);animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 2px var(--coral-f))}50%{filter:drop-shadow(0 0 10px var(--coral-f))}}
+svg .ring{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+/* ===== scenario ===== */
+.sl{padding:8px 0 4px;border-bottom:1px solid var(--line)}.sl:last-child{border:0}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sl-l{font:600 13px var(--sans)}.sl-v{font-size:13px;color:var(--mut)}.sl-v.on{color:var(--gold);font-weight:700}
+.sl-e{font-size:11.5px;color:var(--mut);margin-top:-1px;min-height:17px}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;margin:0}
+.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--peri-f) var(--p,50%),var(--grid) var(--p,50%))}
+.rng::-moz-range-track{height:4px;border-radius:2px;background:var(--grid)}.rng::-moz-range-progress{height:4px;border-radius:2px;background:var(--peri-f)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold-f);border:3px solid var(--panel-solid);box-shadow:0 0 0 1.5px var(--gold-f);margin-top:-8px;transition:transform var(--d-fast)}
+.rng::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold-f);border:3px solid var(--panel-solid);box-shadow:0 0 0 1.5px var(--gold-f)}
+.rng:active::-webkit-slider-thumb{transform:scale(1.18)}
+.scn-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 12px;flex-wrap:wrap}.scn-bar .state{font:600 12px var(--mono);color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.kp{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}.kp .kv{font-size:18px;font-weight:600}.kp .chip{font-size:10.5px;padding:1px 7px;align-self:flex-start;max-width:100%;overflow:hidden}
+.saved{display:grid;gap:6px;margin-top:8px}.sv{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:7px 10px;flex-wrap:wrap}
+.sv-h{display:flex;gap:8px;align-items:baseline;min-width:0;flex:1 1 150px}.sv-h b{color:var(--ink)}.sv-b{display:flex;gap:10px;font-size:11.5px;color:var(--mut)}.sw{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;align-self:center}
+.mini{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 9px;font:600 11px var(--sans);cursor:pointer;color:var(--mut)}.mini:hover{color:var(--ink);border-color:var(--mut)}.mini.x{padding:3px 8px}
+svg .cl{fill:none;stroke-linejoin:round;stroke-linecap:round}svg .el{fill:var(--ink);font-size:11px}svg .guide{stroke:var(--mut);stroke-width:1}
+/* ===== monte carlo ===== */
+.mc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:2px 0 8px}
+.bigp{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}.bigp.good{color:var(--mint)}.bigp.warn{color:var(--gold)}.bigp.bad{color:var(--coral)}
+.mc-cap{font-size:12.5px;color:var(--mut);max-width:32ch;margin-top:4px}.mc-prog{min-width:170px;font:600 11.5px var(--mono);color:var(--mut)}.prog{height:4px;border-radius:2px;background:var(--grid);margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--peri-f);transition:width 80ms linear}
+svg .hb{fill:var(--peri-f);opacity:.75}svg .hb.lo{fill:var(--coral-f);opacity:.9}svg .band.b1{fill:var(--peri-f);opacity:.17}svg .band.b2{fill:var(--peri-f);opacity:.3}svg .med{fill:none;stroke:var(--gold-f);stroke-width:2.5;stroke-linejoin:round}svg .hist{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}svg .now{stroke:var(--mut);stroke-dasharray:2 4}
+.stale .viz{opacity:.4;transition:opacity var(--d-base)}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* ===== heatmap ===== */
+#hm-wrap{position:relative;overflow-x:auto}
+.hm{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(12,minmax(46px,1fr)) minmax(64px,.9fr);gap:3px;min-width:720px}
+.hr{display:contents}.rl{display:flex;align-items:center;font-size:12.5px;color:var(--ink);padding-right:8px}.hh .rl{color:var(--mut);font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.ch{font:600 11px var(--mono);color:var(--mut);text-align:center;padding:2px 0}.ch.dim{opacity:.45}.ch.tot{color:var(--gold)}
+.hcell{border:0;border-radius:8px;min-height:40px;font:600 11.5px var(--mono);color:var(--ink);background:color-mix(in srgb,var(--hc,var(--grid)) var(--ha,0%),var(--panel2));cursor:pointer;transition:transform var(--d-fast),box-shadow var(--d-fast),opacity var(--d-base),background-color var(--d-slow);padding:0}
+.hcell:hover{transform:scale(1.07);z-index:2;box-shadow:0 0 0 2px var(--ink)}.hcell:active{transform:scale(.97)}.hcell.dim{opacity:.4}.hcell.flag{box-shadow:inset 0 0 0 1.5px var(--hc)}.hcell.tot{border:1px solid var(--line)}
+body[data-theme=paper] .hcell{color:var(--ink)}
+.drill{position:absolute;inset:0;background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;padding:16px 18px;z-index:5;overflow:auto;transform-origin:0 0;box-shadow:var(--shadow)}
+.drill[hidden]{display:none}.dr-h{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}.dr-t{flex:1 1 220px}.dr-t h3{font-size:20px}.dr-t p{margin:2px 0 0;font-size:12.5px}.dr-tot{font-size:16px;font-weight:700}
+.dr-tb{display:grid;gap:2px}.dr-r{display:grid;grid-template-columns:minmax(150px,1.6fr) 78px 78px minmax(140px,1.1fr) minmax(70px,.8fr);gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12.5px}
+.dr-r.dr-hd{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.dr-r .n{text-align:right;font-size:12px}.dr-r .an small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
+.bw{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}.bw i{display:block;height:100%;border-radius:4px}.bw i.o{background:var(--coral-f)}.bw i.u{background:var(--mint-f)}
+/* ===== story ===== */
+#story{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px;counter-reset:s}
+#story li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+#story li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold-f);color:var(--gold);font:700 13px var(--mono)}
+#story h3{font:600 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:2px 0 3px}#story p{margin:0;font-size:14px;line-height:1.55}
+#story p.regen{animation:regen .9s ease}@keyframes regen{0%{opacity:.15;transform:translateX(-6px);background:color-mix(in srgb,var(--gold-f) 18%,transparent)}100%{opacity:1;transform:none;background:transparent}}
+.meta{font:600 11px var(--mono);color:var(--mut);margin-top:12px}
+/* ===== tables ===== */
+.dt{width:100%;border-collapse:collapse;font-size:12px}.dt caption{text-align:left;color:var(--mut);padding:0 0 8px;font-size:12px}.dt th,.dt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}.dt thead th{font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}.dt .n{text-align:right;font-family:var(--mono)}.dt tr.bad td,.dt tr.bad th{color:var(--coral)}.dt tr.tot th,.dt tr.tot td{font-weight:700}
+/* ===== tooltip ===== */
+.tip{position:fixed;left:0;top:0;z-index:400;pointer-events:none;opacity:0;background:var(--panel-solid);border:1px solid var(--line);border-radius:10px;padding:9px 11px;box-shadow:var(--shadow);font-size:12px;max-width:270px;transition:opacity var(--d-fast)}.tip.on{opacity:1}
+.tip-t{font:600 12.5px var(--sans);margin-bottom:5px}.tip-r{display:flex;justify-content:space-between;gap:16px;padding:1.5px 0}.tip-k{color:var(--mut)}.tip-v{font-family:var(--mono);font-variant-numeric:tabular-nums}.tip-r.good .tip-v{color:var(--mint)}.tip-r.bad .tip-v{color:var(--coral)}.tip-n{margin-top:6px;color:var(--mut);font-size:11px;line-height:1.4;border-top:1px solid var(--line);padding-top:5px}
+/* ===== palette ===== */
+.pal{position:fixed;inset:0;z-index:350;background:rgba(4,7,14,.55);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}.pal[hidden]{display:none}
+.pal-b{width:min(600px,calc(100vw - 24px));background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+#pal-q{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:500 16px var(--sans);padding:16px 18px;outline:none}#pal-q:focus-visible{outline:none;box-shadow:inset 0 -2px 0 var(--gold-f)}
+#pal-l{max-height:min(52vh,420px);overflow:auto;padding:6px}.pi{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:9px;cursor:pointer}.pi.on{background:color-mix(in srgb,var(--gold-f) 14%,transparent)}.pg{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);width:64px;flex:none}.pt{font-size:14px}
+.pal-f{padding:8px 16px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}.pal-empty{padding:14px}
+/* ===== footer ===== */
+footer{max-width:1560px;margin:0 auto;padding:6px 28px 60px;position:relative;z-index:1;color:var(--mut);font-size:12px;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}footer b{color:var(--ink);font-weight:600}footer p{margin:0}.hint{grid-column:1/-1;margin-top:8px}
+/* ===== responsive ===== */
+@media (max-width:1180px){
+ .hero{grid-template-columns:repeat(6,1fr)}.hero .hcard:nth-child(-n+3){grid-column:span 2}.hero .hcard:nth-child(n+4){grid-column:span 3}
+ .p-bridge,.p-story,.p-river,.p-wk,.p-scn,.p-mc,.p-heat{grid-column:span 12}
+ header.top,main,footer{padding-left:20px;padding-right:20px}.kpis{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:700px){
+ html{scroll-snap-type:y proximity}
+ header.top{padding:10px 14px;gap:10px}.brand span{display:none}.brand{flex:1 1 auto}.brand b{font-size:16px}
+ .seg{width:100%;order:3}.seg button{flex:1;padding:8px 4px}.ctrl{margin-left:auto}.badge .bg-t{max-width:112px}.btn .kbd-l{display:none}
+ main{padding:14px 14px 30px}.hero{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -14px;padding:2px 14px 10px;-webkit-overflow-scrolling:touch}.hero .hcard{flex:0 0 84%;scroll-snap-align:center;min-height:248px}
+ .grid{gap:14px}.panel{padding:16px 14px 14px;scroll-snap-align:start;scroll-margin-top:96px}.ph{flex-wrap:wrap}.ph h2{font-size:19px}
+ .num.big{font-size:32px}.kpis{grid-template-columns:repeat(2,1fr)}.bigp{font-size:38px}
+ .dr-r{grid-template-columns:1fr 62px 62px;row-gap:4px}.dr-r .n:nth-child(4){grid-column:1/3;text-align:left}.dr-r .bw{grid-column:3}.dr-r.dr-hd span:nth-child(n+4){display:none}
+ .drill{position:fixed;inset:70px 8px 8px;z-index:60}#story p{font-size:14px}#chk{right:12px;top:108px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+
+#hm-wrap:has(.drill:not([hidden])){overflow:visible}
+
+
+/* ===== evaluator additions ===== */
+.hero{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kcard{min-height:0;gap:6px;padding:13px 17px 13px;justify-content:flex-start;border-top:2px solid transparent}.kcard.lead{border-top-color:var(--gold-f)}.kcard .hc-top{min-height:22px}
+.kcard .num.big{font-size:30px}.kcard .num.good{color:var(--mint)}.kcard .num.bad{color:var(--coral)}.kcard .num.warn{color:var(--gold)}
+.kcard .chips{min-width:0}.kcard .chip{white-space:normal;max-width:100%}
+.kcard .why{color:var(--mut);font-size:12.5px;line-height:1.4;margin:0}.kcard .def{font-size:11.5px;margin:auto 0 0}
+.cols{display:grid;grid-template-columns:minmax(330px,376px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.colL{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;border-radius:16px;scrollbar-width:thin;scrollbar-color:var(--grid) transparent;padding:2px}
+.colR{margin-top:0}
+.colR .panel{grid-column:span 12}.colR .panel.h6{grid-column:span 6}.colR .panel.h7{grid-column:span 7}.colR .panel.h5{grid-column:span 5}
+.p-asm .ph{margin-bottom:8px}
+.presets{display:flex;width:100%}.presets button{flex:1;padding:8px 4px;font-family:var(--sans);font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blurb{margin:10px 0 0;font-size:13px;color:var(--ink);line-height:1.45}
+.terms-d{margin:8px 0 2px;border-top:1px solid var(--line);padding-top:8px}.terms-d summary{cursor:pointer;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);list-style-position:inside}.terms-d summary:hover{color:var(--ink)}.terms{margin:8px 0 2px;font-size:12px;color:var(--mut);line-height:1.5}
+.p-asm .scn-bar{margin:8px 0 4px}
+.sl{padding:4px 0 1px}.p-asm .rng{height:22px}.sl-l{cursor:pointer}.sl-v{white-space:nowrap}
+.sl-e{min-height:15px;font-size:11.5px;margin-top:-2px}.sl-e b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.sl-e b.good{color:var(--mint)}.sl-e b.bad{color:var(--coral)}
+.rng:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+#p-story .ph{margin-bottom:4px}
+.meta{font-weight:500;font-family:var(--sans);line-height:1.5}
+.sv .sv-b{flex-wrap:wrap;row-gap:2px}.sv .sv-b span{white-space:nowrap}
+.sv-x{margin-left:auto;display:flex;gap:6px}
+.saved:empty{display:none}.saved .note{font-size:11.5px;color:var(--mut);margin:2px 0 0}
+/* chart classes */
+svg .s-fee{fill:var(--s1)}svg .s-perf{fill:var(--s3)}svg .s-team{fill:var(--slate)}svg .s-launch{fill:var(--s2)}
+svg .seg-r{stroke:var(--panel-solid);stroke-width:1.6}
+svg .ln-fre{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}svg .dot-fre{fill:var(--ink);stroke:var(--panel-solid);stroke-width:2}
+svg .halo{paint-order:stroke;stroke:var(--panel-solid);stroke-width:3.5px;stroke-linejoin:round}
+svg .ring-sel{fill:none;stroke:var(--gold-f);stroke-width:2}
+svg .cum{fill:none;stroke:var(--gold-f);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+svg .area-n{fill:var(--coral-f);opacity:.16}svg .area-p{fill:var(--mint-f);opacity:.16}
+svg .ov{fill:none;stroke-width:1.8;stroke-dasharray:5 4;stroke-linejoin:round}
+svg .mk.ok{fill:var(--mint-f)}svg .mk.pk{fill:var(--coral-f)}
+svg .l-c{fill:none;stroke:var(--s1);stroke-width:2;stroke-dasharray:6 4}svg .l-i{fill:none;stroke:var(--s2);stroke-width:1.8}svg .l-f{fill:none;stroke:var(--s3);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+svg .bar.base{fill:var(--s1)}svg .bar.pf{fill:var(--s1)}svg .bar.pf.over{fill:var(--coral-f)}svg .bar.sel{stroke:var(--gold-f);stroke-width:2}
+svg .sa{fill:var(--panel-solid);stroke:var(--ink);stroke-width:2}
+svg .tick-ov{stroke-width:2.4;stroke-linecap:round}
+svg .cut{stroke:var(--panel-solid);stroke-width:3.2;stroke-linecap:round}
+svg .tn.up{fill:var(--mint-f)}svg .tn.dn{fill:var(--coral-f)}svg .tn-l{fill:var(--ink);font:12px var(--sans)}svg .tn-l.halo{stroke-width:4px}
+svg .tn-v{fill:var(--ink);font:600 11px var(--mono)}svg .tn-s{fill:var(--mut);font:11px var(--sans)}svg tspan.tn-s{font-weight:400}
+svg .axl{fill:var(--mut);font:11px var(--sans)}
+/* heat grid */
+.hg{display:grid;grid-template-columns:62px repeat(var(--cols,5),minmax(0,1fr));gap:3px}
+.hg-c{font:600 10.5px var(--sans);color:var(--mut)}.hg-ch,.hg-rh{font:600 11px var(--mono);color:var(--mut);display:flex;align-items:center}.hg-ch{justify-content:center;padding:2px 0}.hg-rh{padding-right:4px}
+.hg .hcell{min-height:44px;font-size:11.5px}.hcell.base{box-shadow:0 0 0 2px var(--gold-f)}.hcell.base:hover{box-shadow:0 0 0 2px var(--ink)}
+.hg-ax{display:flex;justify-content:space-between;font:11px var(--sans);color:var(--mut);margin-top:6px;gap:12px}
+/* sources & uses */
+.su{display:grid;grid-template-columns:1fr;gap:16px}.su h3{font:600 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.su .dt td.n,.su .dt th.n{width:1%;white-space:nowrap}.su .dt th{font-weight:400;color:var(--ink);font-size:12.5px}.su .dt td{font-size:12.5px}.su .dt tr.tot th,.su .dt tr.tot td{border-top:1px solid var(--mut)}
+.su .facts{display:grid;gap:7px;margin:0;padding:12px 0 0;border-top:1px solid var(--line)}
+.fact{display:flex;justify-content:space-between;gap:16px;font-size:12.5px;align-items:baseline}.fact span:first-child{color:var(--mut)}.fact b{font:600 12.5px var(--mono);text-align:right}
+.live{display:none}
+/* ===== responsive ===== */
+@media (max-width:1180px){
+  .hero{grid-template-columns:repeat(6,minmax(0,1fr))}.hero .hcard:nth-child(-n+3){grid-column:span 2}.hero .hcard:nth-child(n+4){grid-column:span 3}
+  .cols{display:flex;flex-direction:column;gap:16px;align-items:stretch}.colL,.colR{display:contents}.colL{position:static}
+  .p-asm{order:-1;scroll-margin-top:96px}#p-story{order:-2}
+  .colR .panel,.colR .panel.h6,.colR .panel.h7,.colR .panel.h5{grid-column:auto}
+  .live{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;gap:6px;justify-content:space-between;background:color-mix(in srgb,var(--panel-solid) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);transform:translateY(140%);transition:transform var(--d-base) cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .live.on{transform:none;pointer-events:auto}.live div{display:flex;flex-direction:column;min-width:0;align-items:flex-start}.live small{font:600 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap}.live b{font:600 16px var(--mono);white-space:nowrap}
+  .live b.good{color:var(--mint)}.live b.bad{color:var(--coral)}.live b.warn{color:var(--gold)}
+  main{padding-bottom:84px}
+}
+@media (max-width:700px){
+  .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin:0;padding:0;gap:10px}.hero .hcard,.hero .hcard:nth-child(-n+3),.hero .hcard:nth-child(n+4){grid-column:auto;flex:none;min-height:0}.hero .hcard:first-child{grid-column:1/-1}
+  .kcard{padding:13px 14px 12px}.kcard .num.big{font-size:28px}.kcard .why{font-size:12px}
+  .presets button{font-size:11.5px;padding:8px 2px}
+  .hg{grid-template-columns:54px repeat(var(--cols,5),minmax(0,1fr))}.hg .hcell{min-height:40px;font-size:11px}
+  #themeLbl{display:none}#themeBtn{padding:8px 10px}.badge{padding:7px 11px}.badge .bg-t{max-width:none}
+  #modes{order:3;width:100%}#modes button{flex:1}
+}
+
+/* ===== agentic workflow additions ===== */
+.ask{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px 32px;align-items:center;padding:18px 22px;margin-bottom:16px}
+.ask h1{font:500 clamp(22px,2.3vw,30px)/1.25 var(--serif);margin:6px 0 0;letter-spacing:-.01em}
+.ask-r{border-left:1px solid var(--line);padding-left:24px}.ask-r p{margin:6px 0 0;font-size:13px;line-height:1.45}.ask-r .ask-m{color:var(--mut);font-size:12px;margin-top:4px}
+.hero{margin-bottom:0}
+.runbar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;margin-top:16px;padding:14px 18px}
+.rb-g{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rb-g .lbl{display:block}
+.seg.wrap{flex-wrap:wrap}
+.runbar .seg button{padding:7px 11px;font-size:11.5px}
+.rb-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn.pri{background:var(--gold-f);color:#14110a;border-color:transparent}.btn.pri:hover{border-color:transparent;filter:brightness(1.08)}
+.rb-s{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--mut);min-height:19px;border-top:1px dashed var(--line);padding-top:10px}.rb-s b{color:var(--ink);font-weight:600}
+#p-graph{margin-top:16px}
+.grid>.panel{grid-column:span 12}.grid>.g7{grid-column:span 7}.grid>.g5{grid-column:span 5}
+/* graph */
+#graph svg{overflow:visible}
+.arrow{fill:var(--mut)}
+.gn{cursor:pointer;outline:none}
+.gn .gb{fill:var(--panel2);stroke:var(--line);stroke-width:1.2;transition:stroke var(--d-base),fill var(--d-base)}
+.gn:hover .gb{stroke:var(--mut)}
+.gn:focus-visible .gb{stroke:var(--gold-f);stroke-width:2.2}
+.gn.sel .gb{stroke:var(--gold-f);stroke-width:1.6}
+.gn .gt{fill:var(--ink);font:600 12.5px var(--sans)}.gn .gr{fill:var(--mut);font:11px var(--sans)}
+.gn .gd{fill:var(--grid);transition:fill var(--d-base)}
+.gn.st-ok .gd{fill:var(--mint-f)}.gn.st-block .gd{fill:var(--coral-f)}.gn.st-hold .gd,.gn.st-warn .gd{fill:var(--gold-f)}
+.gn.idle .gt{fill:var(--mut)}
+.gn.act .gb{stroke:var(--gold-f);fill:color-mix(in srgb,var(--gold-f) 10%,var(--panel2))}
+.ge{fill:none;stroke:var(--grid);stroke-width:1.6;transition:stroke var(--d-base)}.ge.on{stroke:var(--mut)}
+.ge.loop{stroke-dasharray:5 4}.ge.loop.on{stroke:var(--coral-f)}
+.gtok{fill:var(--gold-f);stroke:var(--panel-solid);stroke-width:2}
+.gloop{fill:var(--mut);font:600 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase}.gloop.on{fill:var(--coral-f)}
+.gate{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);transition:border-color var(--d-base),background-color var(--d-base)}
+.gate.open{border-color:var(--gold-f);background:color-mix(in srgb,var(--gold-f) 9%,var(--panel2))}
+.gate.done{border-color:color-mix(in srgb,var(--mint-f) 45%,var(--line))}
+.gate p{margin:0;flex:1 1 280px;font-size:13px;line-height:1.5}.gate p b{font-weight:600}
+.gate .btns{display:flex;gap:8px;flex-wrap:wrap}
+.agentcard{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:12px 20px;padding:14px 4px 2px;border-top:1px dashed var(--line)}
+.agentcard h3{font:600 17px var(--serif);margin:0 0 4px}.agentcard p{margin:0;font-size:12.5px;line-height:1.5}
+.agentcard small{display:block;font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+/* draft + lineage */
+.vtabs{display:flex;gap:6px;flex-wrap:wrap}.vtabs button[aria-pressed=true]{color:var(--ink);border-color:var(--gold-f)}
+.draft{font:16px/1.75 var(--serif);color:var(--ink);min-height:120px}.draft p{margin:0 0 14px;max-width:72ch}
+.draft .empty{color:var(--mut);font:13px var(--sans)}
+.cl{font:inherit;color:inherit;background:none;border:0;padding:0 1px;cursor:pointer;border-bottom:2px dotted var(--mut);border-radius:2px;text-align:left}
+.cl sup{font:600 9px var(--mono);color:var(--mut);margin-left:2px;letter-spacing:.02em}
+.cl:hover{background:color-mix(in srgb,var(--gold-f) 14%,transparent)}
+.cl.sel{background:color-mix(in srgb,var(--gold-f) 20%,transparent);border-bottom-color:var(--gold-f)}
+.cl.st-ok{border-bottom:2px solid var(--mint-f)}
+.cl.st-bad,.cl.st-unsupported{border-bottom:2px solid var(--coral-f);background:color-mix(in srgb,var(--coral-f) 12%,transparent)}
+.cl.st-bad.sel,.cl.st-unsupported.sel{background:color-mix(in srgb,var(--coral-f) 22%,transparent)}
+.cl.chg::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold-f);margin-left:3px;vertical-align:super}
+.cl:focus-visible{outline:2px solid var(--gold-f);outline-offset:2px}
+.jd{display:block;font:14px/1.6 var(--sans);color:var(--ink);padding:10px 12px;border-left:3px solid var(--slate);background:var(--panel2);border-radius:0 8px 8px 0;margin-top:4px}
+.jd i{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-style:normal;margin-right:6px}
+.lineage{margin-top:8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.lg-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}.lg-h b.id{font:600 12px var(--mono);color:var(--gold)}.lg-h .nm{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font:600 11px var(--sans);border:1px solid var(--line);white-space:nowrap;color:var(--mut)}
+.pill.ok{color:var(--mint);border-color:color-mix(in srgb,var(--mint-f) 40%,transparent);background:color-mix(in srgb,var(--mint-f) 9%,transparent)}
+.pill.bad{color:var(--coral);border-color:color-mix(in srgb,var(--coral-f) 45%,transparent);background:color-mix(in srgb,var(--coral-f) 9%,transparent)}
+.lg-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 8px}
+.lg-s small{display:block;font:600 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}.lg-s b{font:600 18px var(--mono);white-space:nowrap}
+.lg-why{margin:6px 0 10px;font-size:13px;line-height:1.5}.lg-why.bad{color:var(--coral)}.lg-why.ok{color:var(--mut)}
+.lg-q small{display:block;font:600 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.formula{font:600 13px var(--mono);margin:0 0 8px}
+.lg-t{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:12.5px}.lg-t li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:baseline}.lg-t b{font:600 12px var(--mono)}.lg-t span.v{font:600 12.5px var(--mono);white-space:nowrap}
+/* audit trail */
+.trace{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--grid) transparent;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:9px 8px 9px 10px;border-left:3px solid var(--line);border-bottom:1px solid var(--line)}
+.ev.st-ok{border-left-color:var(--mint-f)}.ev.st-block{border-left-color:var(--coral-f)}.ev.st-hold,.ev.st-warn{border-left-color:var(--gold-f)}
+.ev[data-claim]{cursor:pointer}.ev[data-claim]:hover{background:var(--panel2)}
+.ev.hl{background:color-mix(in srgb,var(--gold-f) 10%,transparent)}
+.ev-n{font:600 11px var(--mono);color:var(--mut);padding-top:2px}
+.ev-t{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;line-height:1.35}.ev-t b{font-weight:600}
+.ev-d{margin:3px 0 0;font-size:12px;color:var(--mut);line-height:1.45;overflow-wrap:anywhere}
+.ev-h{font:11px var(--mono);color:var(--mut);align-self:start;padding-top:2px}
+.ev.unlinked .ev-h{color:var(--coral);text-decoration:line-through}.ev.unlinked{background:color-mix(in srgb,var(--coral-f) 7%,transparent)}
+.ev.new{animation:evin .4s ease}@keyframes evin{from{opacity:0;transform:translateY(6px)}}
+.pill.ag{font-size:10.5px;padding:1px 8px;letter-spacing:.03em}
+.a-planner{color:var(--peri)}.a-data{color:var(--s1)}.a-analyst{color:var(--s3)}.a-drafter{color:var(--gold)}.a-reviewer{color:var(--mint)}.a-policy{color:var(--coral)}.a-human{color:var(--ink)}.a-publisher{color:var(--s2)}.a-harness{color:var(--coral);border-style:dashed}
+.tamper{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:12.5px;color:var(--mut)}.tamper.bad{color:var(--coral)}
+.empty-tr{padding:14px 4px;color:var(--mut);font-size:13px}
+/* controls */
+.ctrls{display:grid}
+.ctl{display:grid;grid-template-columns:34px minmax(0,1fr) 64px 64px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.ctl.hd{padding:2px 0 6px;border-bottom:1px solid var(--mut)}.ctl.hd span{font:600 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);text-align:center}
+.ctl b.k{font:600 11.5px var(--mono);color:var(--mut)}.ctl .n{font-size:13px;line-height:1.35}.ctl small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.mk{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:7px;font:700 12px var(--sans);justify-self:center;border:1px solid var(--line);color:var(--mut)}
+.mk.pass{color:var(--mint);background:color-mix(in srgb,var(--mint-f) 12%,transparent);border-color:color-mix(in srgb,var(--mint-f) 40%,transparent)}
+.mk.fail{color:var(--coral);background:color-mix(in srgb,var(--coral-f) 12%,transparent);border-color:color-mix(in srgb,var(--coral-f) 45%,transparent)}
+.mk.hold{color:var(--gold);background:color-mix(in srgb,var(--gold-f) 12%,transparent);border-color:color-mix(in srgb,var(--gold-f) 45%,transparent)}
+.ctl-n{margin:10px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
+/* evidence chart */
+svg .wf-tot{fill:var(--s1)}svg .wf-up{fill:var(--mint-f)}svg .wf-dn{fill:var(--coral-f)}
+svg .wf-con{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
+svg .wf-vl{fill:var(--ink);font:600 11px var(--mono)}svg .cref{fill:var(--gold);font:700 10px var(--mono)}
+svg .wf-cum{fill:none;stroke:var(--gold-f);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}svg .wf-cd{fill:var(--gold-f);stroke:var(--panel-solid);stroke-width:2}
+svg .wf-hit{fill:transparent}svg .wf-hit:focus-visible{outline:none;stroke:var(--gold-f);stroke-width:2}
+.note-c{margin:6px 0 0;font-size:11.5px;color:var(--mut)}
+/* ===== responsive ===== */
+@media (max-width:1180px){
+  .ask{grid-template-columns:1fr}.ask-r{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}
+  .grid>.panel,.grid>.g7,.grid>.g5{grid-column:1/-1}
+  .agentcard{grid-template-columns:repeat(2,minmax(0,1fr))}.agentcard>div:first-child{grid-column:1/-1}
+  main{padding-bottom:40px}
+}
+@media (max-width:700px){
+  #qs{order:3;width:100%}#qs button{flex:1;padding:8px 4px;font-size:11px;white-space:nowrap}
+  #themeLbl{display:none}#themeBtn{padding:8px 10px}.badge{padding:7px 11px}
+  .runbar{padding:14px}.runbar .seg{width:100%}.runbar .seg button{flex:1 1 auto}
+  .rb-g,.rb-btns{width:100%}.rb-btns .btn{flex:1}
+  .agentcard{grid-template-columns:1fr}
+  .draft{font-size:15px}.lg-s{grid-template-columns:1fr 1fr}.lg-s>div:last-child{grid-column:1/-1}
+  .ctl{grid-template-columns:28px minmax(0,1fr) 52px 52px}
+  .ev{grid-template-columns:24px minmax(0,1fr)}.ev-h{grid-column:2;padding:0}
+  .trace{max-height:480px}
+}
+/* ===== additions ===== */
+svg .ctag{fill:none;stroke:var(--gold-f);stroke-width:1.2}svg .ctag.sel{fill:var(--gold-f)}svg .cref.sel{fill:#14110a}svg .selbar{stroke:var(--gold-f);stroke-width:2.2}
+svg .ght{fill:var(--mut);font:600 10.5px var(--sans)}.gh rect{fill:none;stroke:var(--mut);stroke-dasharray:4 3;stroke-width:1.2}.gh.on rect{stroke:var(--gold-f)}.gh.on .ght{fill:var(--gold)}
+.badge.wait{color:var(--mut);border-color:var(--line);background:transparent}
+.chg-note{margin:-4px 0 0;font:12.5px/1.5 var(--sans);color:var(--mut)}
+.ev-b{font:inherit;font-weight:600;background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left;border-bottom:1px dotted var(--mut)}.ev-b:hover{border-bottom-color:var(--gold-f)}.ev-b:focus-visible{outline:2px solid var(--gold-f);outline-offset:2px}
+.lg-hint{margin:0;font-size:13px;color:var(--mut)}
+.tamper code{font:12px var(--mono)}
+.lineage[hidden]{display:none}
+
+</style>
+</head>
+<body data-theme="dark">
+<a class="skip" href="#main">Skip to the workflow</a>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="none" stroke="#e3b55b" stroke-width="1.6"/><path d="M8 24V10m6 14V14m6 10V8m6 16V16" stroke="#e3b55b" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><b>Halden Row Partners</b><span>Agentic analysis workflow · illustrative · USD</span></div>
+  </div>
+  <div class="seg" id="qs" role="radiogroup" aria-label="CFO question"></div>
+  <div class="ctrl">
+    <button id="integrity" class="badge ok" type="button" aria-expanded="false" aria-controls="chk"><span class="bg-i">✓</span><span class="bg-t">Integrity</span></button>
+    <button id="themeBtn" class="btn" type="button" aria-pressed="false" aria-label="Switch theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="themeLbl">Board paper</span></button>
+  </div>
+  <div id="chk" hidden role="region" aria-label="Integrity checks"></div>
+</header>
+<div class="fiction"><b>Fictional data. A replay, not a live model.</b> Halden Row Partners is the invented firm from the CFO command centre, and the figures come from the same model. The ledger queries, scenario runs, checks, policy gate and audit chain run live in this file; the drafter’s wording is replayed from fixed templates and no language model is called.</div>
+
+<main id="main">
+  <section class="panel ask" id="ask" aria-labelledby="ask-q">
+    <div class="ask-l"><span class="lbl">The CFO asks</span><h1 id="ask-q"></h1></div>
+    <div class="ask-r"><span class="lbl">Scope</span><p id="ask-s"></p><p class="ask-m">Books closed 30 Nov 2026 · USD millions</p></div>
+  </section>
+
+  <section id="hero" class="hero" aria-label="Run summary"></section>
+
+  <section class="panel runbar" id="p-run" aria-label="Run controls">
+    <div class="rb-g"><span class="lbl" id="l-fault">Inject a drafting error (test)</span><div class="seg wrap" id="faults" role="radiogroup" aria-labelledby="l-fault"></div></div>
+    <div class="rb-g"><span class="lbl" id="l-auto">Approval</span><div class="seg" id="autos" role="radiogroup" aria-labelledby="l-auto"></div></div>
+    <div class="rb-g rb-b"><span class="lbl">Run</span><div class="rb-btns"><button id="bRun" class="btn pri" type="button">▶ Run</button><button id="bStep" class="btn" type="button">Step</button><button id="bSkip" class="btn" type="button">Skip to gate</button><button id="bReset" class="btn ghost" type="button">Reset</button></div></div>
+    <p class="rb-s" id="rb-state" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="p-graph" aria-labelledby="h-graph">
+    <header class="ph"><div><h2 id="h-graph">Who does what</h2><p class="sub">Eight roles with separate permissions. Click one to see what it may and may not do. Entries light up as the run reaches them.</p></div></header>
+    <div class="viz" id="graph"></div>
+    <div class="gate" id="gate" aria-live="polite"></div>
+    <div class="agentcard" id="agentcard"></div>
+  </section>
+
+  <div class="grid" id="grid">
+    <section class="panel g7" id="p-draft" aria-labelledby="h-draft">
+      <header class="ph"><div><h2 id="h-draft">Draft commentary</h2><p class="sub" id="draft-sub"></p></div><div class="vtabs" id="vtabs" role="group" aria-label="Draft version"></div></header>
+      <div id="draft" class="draft"></div>
+      <div id="lineage" class="lineage" aria-live="polite"></div>
+    </section>
+    <section class="panel g5" id="p-trace" aria-labelledby="h-trace">
+      <header class="ph"><div><h2 id="h-trace">Audit trail</h2><p class="sub">Every step is logged and chained to the one before it by a SHA-256 hash.</p></div><button class="tbl-btn btn ghost" type="button" aria-pressed="false">View as table</button></header>
+      <div class="viz"><ol id="trace" class="trace"></ol></div>
+      <div class="tbl" hidden></div>
+      <div class="tamper" id="tamper"></div>
+    </section>
+    <section class="panel g7" id="p-evid" aria-labelledby="h-evid">
+      <header class="ph"><div><h2 id="h-evid"></h2><p class="sub" id="evid-sub"></p></div><button class="tbl-btn btn ghost" type="button" aria-pressed="false">View as table</button></header>
+      <div class="viz" id="evid" role="img"></div>
+      <div class="tbl" hidden></div>
+      <div class="legend" id="evid-lg"></div>
+    </section>
+    <section class="panel g5" id="p-ctrl" aria-labelledby="h-ctrl">
+      <header class="ph"><div><h2 id="h-ctrl">Controls</h2><p class="sub">What the reviewer and policy gate enforced, for the first draft and the final one.</p></div></header>
+      <div id="ctrls" class="ctrls"></div>
+    </section>
+  </div>
+</main>
+<footer>
+  <p><b>What is live.</b> The ledger is the CFO command centre’s driver model: three strategies, six departments, a three-statement roll-up and a 42-month horizon. Every query, profit-bridge split and scenario run in this page is computed in your browser, along with the reviewer’s re-derivation, the policy gate and the SHA-256 audit chain. Nothing is fetched and nothing is sent anywhere.</p>
+  <p><b>What is replayed.</b> The planner’s steps and the drafter’s sentences are fixed templates for three questions, so the page works offline and the same case always gives the same chain. In production the drafter would be a language-model call; this page does not make one, and the injected errors are put there on purpose by a test harness the reviewer is not told about.</p>
+  <p><b>What the reviewer proves, and what it does not.</b> It checks that each statement in the draft agrees with the ledger, within half a unit of the precision shown, and it names the likely cause when it does not. It reads the same model the analyst used, so it checks the draft, not the model. Judgment sentences are labelled and left to the human. The hash is a straight SHA-256 chain; it shows tampering, it does not stop it.</p>
+  <p><b>Scope.</b> Illustrative firm and figures, not market data and not a recommendation. FRE = fee revenue less compensation and non-compensation cost. The hiring and inflow scenarios scale the model’s planned hires and gross inflows; the model does not link headcount to future fee-paying AUM. Figures are rounded one at a time, so differences between displayed numbers can differ by the last digit.</p>
+</footer>
+<script>
+/* =====================================================================
+   SECTION 1 · THE MODEL
+   One driver-based engine. Every number on screen is read from the
+   result arrays this file produces. Nothing is typed into the UI.
+
+   Fictional alternative asset manager "Halden Row Partners".
+   Units: USD millions unless stated. Month index m: 0 = Dec-24 ... 41 = May-28
+     0..11   prior year actuals (Dec-24 .. Nov-25)
+     12..23  current actuals   (Dec-25 .. Nov-26)   books closed 30 Nov 2026
+     24..41  18-month forecast (Dec-26 .. May-28)
+   ===================================================================== */
+var CCM = (function () {
+'use strict';
+
+var N = 42, FIRST = 12, LAST = 23, FC0 = 24;
+var MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function cal(m) { var k = m + 11; return { mo: (k % 12) + 1, yr: 2024 + Math.floor(k / 12) }; }
+function label(m) { var c = cal(m); return MN[c.mo - 1] + '-' + String(c.yr).slice(2); }
+function labelLong(m) { var c = cal(m); return MN[c.mo - 1] + ' ' + c.yr; }
+
+/* seeded PRNG so the fictional history is identical on every load */
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { var u = 0, v; while (!u) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307179586 * v); }
+function arr(v) { var a = new Float64Array(N); if (v !== undefined) for (var i = 0; i < N; i++) a[i] = v; return a; }
+
+/* ---- dimensions ---- */
+var STR = [
+  { id: 'PC', name: 'Private Credit',  eur: 0.22, txn: 0.0050, open: 17200 },
+  { id: 'PE', name: 'Private Equity',  eur: 0.42, txn: 0.0045, open: 6900 },
+  { id: 'RA', name: 'Real Assets',     eur: 0.30, txn: 0.0040, open: 5300 }
+];
+var DEPT = [
+  { id: 'IC', name: 'Credit investing',          hc0: 74, cpf: 285, fx: 0.18, wv: 0.26, addSh: 0.22, nc: 0.84, mix: [.20,.28,.12,.18,.22] },
+  { id: 'IP', name: 'Equity & real assets inv.', hc0: 82, cpf: 300, fx: 0.30, wv: 0.30, addSh: 0.20, nc: 0.97, mix: [.22,.20,.20,.16,.22] },
+  { id: 'CS', name: 'Client solutions & IR',     hc0: 58, cpf: 210, fx: 0.35, wv: 0.18, addSh: 0.22, nc: 0.84, mix: [.34,.10,.08,.20,.28] },
+  { id: 'OF', name: 'Ops, finance & risk',       hc0: 66, cpf: 165, fx: 0.22, wv: 0.10, addSh: 0.12, nc: 0.53, mix: [.08,.12,.20,.35,.25] },
+  { id: 'TD', name: 'Technology & data',         hc0: 44, cpf: 205, fx: 0.10, wv: 0.08, addSh: 0.16, nc: 0.92, mix: [.05,.12,.10,.63,.10] },
+  { id: 'LC', name: 'Legal & compliance',        hc0: 36, cpf: 215, fx: 0.25, wv: 0.08, addSh: 0.08, nc: 0.48, mix: [.08,.10,.55,.12,.15] }
+];
+var ACCT = ['Base comp & benefits', 'Variable comp accrual', 'Travel & entertainment', 'Data & research', 'Professional fees', 'Technology & subscriptions', 'Occupancy & other'];
+var NA = 7, ND = DEPT.length;
+var SEAS = [0.062,0.066,0.108,0.066,0.07,0.112,0.064,0.062,0.108,0.07,0.074,0.138];  /* fundraising seasonality, sums to 1 */
+var INFLOW_YR = [3300, 1800, 1100];                                                     /* plan, $M gross per year */
+var FLOOR = 160;                                                                         /* minimum cash policy, $M */
+var FX_PLAN = 1.08, FX0 = 1.05;                                                          /* USD per EUR */
+var FPAUM_TO_AUM = 0.60;                                                                 /* fee-paying share of total AUM */
+
+function yearGrowth(m) { var y = cal(m).yr; return y <= 2026 ? 1 : y === 2027 ? 1.09 : 1.17; }
+function cmCount(m) { return Math.floor((m + 11) / 12); } /* number of Januaries up to m */
+
+/* ---------------------------------------------------------------
+   DRIVERS
+   B = budget/plan, A = actuals through m=23, then management forecast
+   --------------------------------------------------------------- */
+function mkDrivers() { return { inflow: [arr(), arr(), arr()], runoff: [arr(), arr(), arr()], mkt: [arr(), arr(), arr()], rate: [arr(), arr(), arr()],
+  fx: arr(), exits: arr(), adds: [], cpf: [], nc: [], varRate: arr(), dso: arr(), dpo: arr(), capex: arr(), debtRate: arr(), draw: arr(),
+  frpf: 0.0010, perfRate: 0.04, perfComp: 0.55, gp: 0.006, invYield: 0.0072, invDist: 0.40, tax: 0.21, payout: 0.65, dep: 0.013 }; }
+
+function ncSeries(d, a, hcRatio, i) {
+  /* monthly non-comp baseline for dept d, account a. a: 0..4 maps to ACCT[2..6] */
+  var cm = cal(i).mo, seas = 1;
+  if (a === 0) seas = [0.9,0.95,1.25,1.2,1.0,0.95,0.8,0.7,1.05,1.3,1.0,0.9][cm - 1];       /* T&E: conference seasons */
+  if (a === 2) seas = [0.8,0.8,1.1,0.8,0.8,1.0,0.8,0.8,1.1,0.9,1.0,1.8][cm - 1];            /* prof. fees: audit & year-end */
+  return DEPT[d].nc * DEPT[d].mix[a] * seas * Math.pow(hcRatio, 0.5) * Math.pow(1.0025, i);
+}
+
+function buildDrivers() {
+  var B = mkDrivers(), A = mkDrivers(), r = mulberry(2026), i, s, d, a;
+  /* hiring plans */
+  for (d = 0; d < ND; d++) { B.adds.push(arr()); A.adds.push(arr()); B.cpf.push(arr()); A.cpf.push(arr()); B.nc.push([]); A.nc.push([]); for (a = 0; a < 5; a++) { B.nc[d].push(arr()); A.nc[d].push(arr()); } }
+  var exitsAct = [0,150,0,420,90,0,380,210,0,520,160,240,  310,0,160,120,640,0,250,90,380,0,520,230];
+  var fxAct = [1.050,1.052,1.056,1.049,1.060,1.064,1.061,1.070,1.074,1.071,1.079,1.083, 1.080,1.082,1.075,1.081,1.092,1.104,1.098,1.112,1.121,1.130,1.138,1.142];
+  var dsoAct = [38,38,37,38,38,39,38,38,39,38,38,38, 38,38,39,38,39,40,40,41,42,41,41,41];
+  var infl = [[0.93,0.88,0.95],[1.02,1.0,0.85]]; /* [prior-year, current-year] realised vs plan */
+  for (i = 0; i < N; i++) {
+    var c = cal(i), plan = SEAS[c.mo - 1] * yearGrowth(i), act = i <= LAST;
+    var yr = i < 12 ? 0 : 1;
+    for (s = 0; s < 3; s++) {
+      B.inflow[s][i] = INFLOW_YR[s] * plan;
+      B.runoff[s][i] = [0.0095, 0.0070, 0.0075][s];
+      B.mkt[s][i] = [0.0012, 0.0038, 0.0028][s];
+      B.rate[s][i] = [0.0080, 0.0138, 0.0108][s];
+      var f = infl[yr][s];
+      if (i >= 13 && i <= LAST) { if (s === 0) f = 1.09; if (s === 1) f = i <= 15 ? 1.02 : i <= 20 ? 1.38 : 1.14; if (s === 2) f = 0.86; }
+      f *= 1 + 0.07 * gauss(r);
+      A.inflow[s][i] = act ? INFLOW_YR[s] * plan * f : B.inflow[s][i];
+      A.runoff[s][i] = act ? B.runoff[s][i] * (1 + 0.06 * gauss(r)) : B.runoff[s][i];
+      A.mkt[s][i] = act ? B.mkt[s][i] + [0.0015, 0.011, 0.008][s] * gauss(r) + (i >= 13 ? [0.0002, 0.003, 0.001][s] : 0) : B.mkt[s][i];
+    }
+    /* realised fee rates: credit compresses (large SMAs), PE firms up (co-invest fees) */
+    var t = Math.max(0, Math.min(1, (i - 11) / 8));
+    var ra = [0.0081 - 0.0003 * t, 0.0135 + 0.0006 * t, 0.0108 - 0.0001 * t];
+    for (s = 0; s < 3; s++) A.rate[s][i] = act ? ra[s] : A.rate[s][LAST];
+    B.fx[i] = i >= 12 ? FX_PLAN : fxAct[i]; A.fx[i] = act ? fxAct[i] : fxAct[LAST];
+    B.exits[i] = c.yr <= 2026 ? 182 : 200; A.exits[i] = act ? exitsAct[i] : B.exits[i];
+    B.varRate[i] = 0.115; A.varRate[i] = act && i >= 12 ? 0.118 : 0.115; if (!act) A.varRate[i] = 0.118;
+    B.dso[i] = 38; A.dso[i] = act ? dsoAct[i] : dsoAct[LAST];
+    B.dpo[i] = 30; A.dpo[i] = 30;
+    B.capex[i] = 1.1; A.capex[i] = act && i >= 12 ? 1.3 : 1.1;
+    B.debtRate[i] = 0.0570; A.debtRate[i] = i < 12 ? 0.0565 : 0.0595;
+  }
+  /* departments: headcount adds, cost per FTE, non-comp */
+  var lag = { IC: 0.85, IP: 0.95, CS: 0.35, OF: 0.7, TD: 1.6, LC: 1.3 };
+  for (d = 0; d < ND; d++) {
+    var D = DEPT[d], hcB = D.hc0, hcA = D.hc0;
+    for (i = 0; i < N; i++) {
+      B.adds[d][i] = 3.0 * D.addSh;
+      var la = i >= 13 && i <= LAST ? lag[D.id] : 1.0;
+      A.adds[d][i] = i <= LAST ? 3.0 * D.addSh * la * (1 + 0.15 * gauss(r)) : B.adds[d][i];
+      var steps = cmCount(i);
+      B.cpf[d][i] = D.cpf * Math.pow(1.035, steps);
+      var stepA = (D.id === 'IC' || D.id === 'IP') ? 1.048 : 1.035;
+      A.cpf[d][i] = D.cpf * Math.pow(1.035, Math.min(steps, 1)) * (steps >= 2 ? Math.pow(stepA, Math.min(steps - 1, 1)) * Math.pow(1.035, Math.max(0, steps - 2)) : 1);
+      hcB += B.adds[d][i]; hcA += A.adds[d][i];
+      for (a = 0; a < 5; a++) {
+        B.nc[d][a][i] = ncSeries(d, a, hcB / D.hc0, i);
+        var dev = 1 + 0.035 * gauss(r);
+        if (i >= 12 && i <= LAST) dev *= ncDev(D.id, a, i);
+        A.nc[d][a][i] = i <= LAST ? ncSeries(d, a, hcA / D.hc0, i) * dev : ncSeries(d, a, hcA / D.hc0, i) * (a === 3 && D.id === 'TD' ? 1.0 : 1);
+      }
+    }
+  }
+  /* forecast: carry run-rate dev for technology and legal into the outlook */
+  for (i = FC0; i < N; i++) { A.nc[4][3][i] *= 1.15; A.nc[0][1][i] *= 1.07; }
+  return { B: B, A: A };
+}
+/* scripted variance stories for the actual year (m=12..23): who is over/under budget and why */
+function ncDev(id, a, i) {
+  var k = i - 12;
+  if (id === 'TD' && a === 3) return 1 + Math.min(0.17, Math.max(0, (k - 2) * 0.02)); /* cloud & market-data platform ramp */
+  if (id === 'LC' && a === 2) return (i === 20 || i === 21) ? 1.65 : (i === 19 ? 1.2 : 1.0); /* regulatory matter, Aug/Sep */
+  if (id === 'CS' && a === 0) return 0.88;                                             /* travel freeze */
+  if (id === 'IC' && a === 1) return k >= 4 ? 1.09 : 1.0;                             /* data & research */
+  if (id === 'OF' && a === 2) return k >= 9 ? 1.18 : 1.0;                             /* audit scope */
+  return 1;
+}
+
+/* ---------------------------------------------------------------
+   THE ENGINE
+   run(D, fxRef, prev, m0) simulates months m0..N-1. State for months
+   before m0 is copied from `prev`; opening balances are used at m=-1.
+   --------------------------------------------------------------- */
+var OPEN = { cash: 262, ar: 36, perfRec: 6, inv: 285, ppe: 55, gw: 120, ap: 5, accrB: 90, accrI: 5.2, taxP: 9, debt: 520, contrib: 300, niQ: 33, hc: DEPT.map(function (x) { return x.hc0; }) };
+OPEN.RE = OPEN.cash + OPEN.ar + OPEN.perfRec + OPEN.inv + OPEN.ppe + OPEN.gw - (OPEN.ap + OPEN.accrB + OPEN.accrI + OPEN.taxP + OPEN.debt) - OPEN.contrib;
+var SC = ['fU','fE','fUSD','avgAct','avgCC','mgmtS','mgmtCCS','inflowUSD','runoffUSD','mktUSD','fxTrans','rateUsed'];
+var SCALARS = ['mgmt','mgmtCC','txn','frpf','feeRev','perf','perfComp','perfNet','fixedComp','fixedCompCC','varComp','comp','nonComp','nonCompCC','FRE','invInc','invDist','invMTM','segInc','DA','interest','PBT','tax','NI','div',
+  'cash','ar','perfRec','inv','ppe','gw','ap','accrB','accrI','taxP','debt','RE','assets','liab','equity','bsDiff',
+  'cfo','cfoDirect','cfi','cff','netCash','feeColl','perfColl','bonusPaid','ncPaid','intPaid','taxPaid','capex','gp','fpaum','fpaumOpen','inflowTot','hcT','fxEnd'];
+
+function alloc() {
+  var R = {}, k, i;
+  SC.forEach(function (n) { R[n] = [arr(), arr(), arr()]; });
+  SCALARS.forEach(function (n) { R[n] = arr(); });
+  R.hc = []; R.dept = []; R.acct = [];
+  for (i = 0; i < ND; i++) { R.hc.push(arr()); R.dept.push(arr()); }
+  for (i = 0; i < ND * NA; i++) R.acct.push(arr());
+  return R;
+}
+function copyPrefix(R, P, m0) {
+  if (!P) return;
+  var n, j;
+  SC.forEach(function (k) { for (j = 0; j < 3; j++) for (n = 0; n < m0; n++) R[k][j][n] = P[k][j][n]; });
+  SCALARS.forEach(function (k) { for (n = 0; n < m0; n++) R[k][n] = P[k][n]; });
+  for (j = 0; j < ND; j++) for (n = 0; n < m0; n++) { R.hc[j][n] = P.hc[j][n]; R.dept[j][n] = P.dept[j][n]; }
+  for (j = 0; j < ND * NA; j++) for (n = 0; n < m0; n++) R.acct[j][n] = P.acct[j][n];
+}
+
+function run(D, fxRef, prev, m0) {
+  var R = alloc(), m, s, d, a, j;
+  copyPrefix(R, prev, m0);
+  for (m = m0; m < N; m++) {
+    var cm = cal(m).mo, fx = D.fx[m], fxr = fxRef[m], fxP = m > 0 ? D.fx[m - 1] : FX0;
+    var P = function (k) { return m > 0 ? R[k][m - 1] : OPEN[k]; };
+    /* ---- 1. AUM roll-forward by strategy & currency sleeve ---- */
+    var mg = 0, mgCC = 0, inflowTot = 0, fpaum = 0, fpaumOpen = 0, pcAvg = 0, txn = 0;
+    for (s = 0; s < 3; s++) {
+      var S = STR[s], uO, eO, fxPrevLocal = m > 0 ? D.fx[m - 1] : FX0;
+      if (m > 0) { uO = R.fU[s][m - 1]; eO = R.fE[s][m - 1]; } else { uO = S.open * (1 - S.eur); eO = S.open * S.eur / FX0; }
+      var inflow = D.inflow[s][m], ro = D.runoff[s][m], mk = D.mkt[s][m], g = 1 + mk - ro;
+      var inU = inflow * (1 - S.eur), inE = inflow * S.eur / FX_PLAN;     /* EUR inflow booked in local currency at plan FX */
+      var uC = uO * g + inU, eC = eO * g + inE;
+      R.fU[s][m] = uC; R.fE[s][m] = eC; R.fUSD[s][m] = uC + eC * fx;
+      var avgU = (uO + uC) / 2, avgE = (eO + eC) / 2;
+      R.avgAct[s][m] = avgU + avgE * fx; R.avgCC[s][m] = avgU + avgE * fxr;
+      R.rateUsed[s][m] = D.rate[s][m];
+      R.mgmtS[s][m] = R.avgAct[s][m] * D.rate[s][m] / 12; R.mgmtCCS[s][m] = R.avgCC[s][m] * D.rate[s][m] / 12;
+      mg += R.mgmtS[s][m]; mgCC += R.mgmtCCS[s][m];
+      var inflowUSD = inU + inE * fx;                                    /* gross inflow in USD at actual FX */
+      R.inflowUSD[s][m] = inflowUSD; inflowTot += inflowUSD;
+      R.mktUSD[s][m] = mk * (uO + eO * fx); R.runoffUSD[s][m] = -ro * (uO + eO * fx);
+      R.fxTrans[s][m] = eO * (fx - fxP);
+      fpaum += R.fUSD[s][m]; fpaumOpen += uO + eO * fxP;
+      txn += S.txn * inflowUSD;
+      if (s === 0) pcAvg = R.avgAct[s][m];
+    }
+    R.fpaum[m] = fpaum; R.fpaumOpen[m] = fpaumOpen; R.inflowTot[m] = inflowTot; R.fxEnd[m] = fx;
+    R.mgmt[m] = mg; R.mgmtCC[m] = mgCC; R.txn[m] = txn;
+    R.frpf[m] = D.frpf * pcAvg * ((cm % 3 === 0) ? 2.2 : 0.4) / 12 ;      /* quarterly crystallisation: 2.2 + 0.4 + 0.4 = 3.0 */
+    R.feeRev[m] = mg + txn + R.frpf[m];
+    R.perf[m] = D.exits[m] * D.perfRate; R.perfComp[m] = R.perf[m] * D.perfComp; R.perfNet[m] = R.perf[m] - R.perfComp[m];
+    /* ---- 2. headcount & operating costs by department and account ---- */
+    var fxFac, fixed = 0, fixedCC = 0, nonc = 0, noncCC = 0, hcT = 0, varC = D.varRate[m] * R.feeRev[m];
+    for (d = 0; d < ND; d++) {
+      var hcO = m > 0 ? R.hc[d][m - 1] : OPEN.hc[d], hcC = Math.max(0, hcO + D.adds[d][m]);
+      R.hc[d][m] = hcC; hcT += hcC;
+      fxFac = 1 + DEPT[d].fx * (fx / fxr - 1);
+      var base = (hcO + hcC) / 2 * D.cpf[d][m] / 12000, vc = varC * DEPT[d].wv, ncs = 0;
+      R.acct[d * NA][m] = base * fxFac; R.acct[d * NA + 1][m] = vc;
+      for (a = 0; a < 5; a++) { var v = D.nc[d][a][m] * fxFac; R.acct[d * NA + 2 + a][m] = v; ncs += v; noncCC += D.nc[d][a][m]; }
+      R.dept[d][m] = base * fxFac + vc + ncs;
+      fixed += base * fxFac; fixedCC += base; nonc += ncs;
+    }
+    R.hcT[m] = hcT; R.fixedComp[m] = fixed; R.fixedCompCC[m] = fixedCC; R.varComp[m] = varC; R.comp[m] = fixed + varC;
+    R.nonComp[m] = nonc; R.nonCompCC[m] = noncCC;
+    R.FRE[m] = R.feeRev[m] - R.comp[m] - nonc;
+    /* ---- 3. investments, below-the-line items, net income ---- */
+    var invP = P('inv'), invInc = invP * D.invYield, invDist = invInc * D.invDist, invMTM = invInc - invDist;
+    R.invInc[m] = invInc; R.invDist[m] = invDist; R.invMTM[m] = invMTM;
+    R.segInc[m] = R.FRE[m] + R.perfNet[m] + invDist;
+    var ppeP = P('ppe'), da = ppeP * D.dep, debtP = P('debt'), interest = debtP * D.debtRate[m] / 12;
+    R.DA[m] = da; R.interest[m] = interest;
+    R.PBT[m] = R.segInc[m] + invMTM - da - interest; R.tax[m] = R.PBT[m] * D.tax; R.NI[m] = R.PBT[m] - R.tax[m];
+    var q = 0; for (j = 1; j <= 3; j++) q += (m - j >= 0 ? R.NI[m - j] : OPEN.niQ / 3);
+    R.div[m] = (cm === 2 || cm === 5 || cm === 8 || cm === 11) ? D.payout * Math.max(0, q) : 0;
+    /* ---- 4. working capital & balance sheet ---- */
+    var ar = D.dso[m] / 30 * R.feeRev[m], perfRec = R.perf[m], ap = D.dpo[m] / 30 * nonc;
+    R.feeColl[m] = R.feeRev[m] + P('ar') - ar; R.perfColl[m] = P('perfRec');          /* perf income collected the month after realisation */
+    R.ncPaid[m] = nonc + P('ap') - ap;
+    var accrBprev = P('accrB'), dec = m >= 2 ? R.accrB[m - 2] : OPEN.accrB;
+    R.bonusPaid[m] = cm === 2 ? dec : 0;
+    var accrB = accrBprev + varC + R.perfComp[m] - R.bonusPaid[m];
+    var accrIprev = P('accrI'); R.intPaid[m] = (cm % 3 === 0) ? accrIprev + interest : 0; var accrI = accrIprev + interest - R.intPaid[m];
+    var taxPprev = P('taxP'); R.taxPaid[m] = (cm === 4 || cm === 6 || cm === 9 || cm === 12) ? Math.max(0, taxPprev + R.tax[m]) : 0; var taxP = taxPprev + R.tax[m] - R.taxPaid[m];
+    R.capex[m] = D.capex[m]; R.gp[m] = D.gp * inflowTot;
+    var draw = D.draw[m], debt = debtP + draw;
+    R.ar[m] = ar; R.perfRec[m] = perfRec; R.ap[m] = ap; R.accrB[m] = accrB; R.accrI[m] = accrI; R.taxP[m] = taxP; R.debt[m] = debt;
+    R.ppe[m] = ppeP + R.capex[m] - da; R.inv[m] = invP + R.gp[m] + invMTM; R.gw[m] = P('gw') || OPEN.gw;
+    R.RE[m] = (m > 0 ? R.RE[m - 1] : OPEN.RE) + R.NI[m] - R.div[m];
+    /* ---- 5. cash flow, two independent ways ---- */
+    R.cfo[m] = R.NI[m] + da - invMTM - (ar - P('ar')) - (perfRec - P('perfRec')) + (ap - P('ap')) + (accrB - accrBprev) + (accrI - accrIprev) + (taxP - taxPprev);
+    R.cfoDirect[m] = R.feeColl[m] + R.perfColl[m] + invDist - fixed - R.bonusPaid[m] - R.ncPaid[m] - R.intPaid[m] - R.taxPaid[m];
+    R.cfi[m] = -R.capex[m] - R.gp[m]; R.cff[m] = -R.div[m] + draw;
+    R.netCash[m] = R.cfo[m] + R.cfi[m] + R.cff[m];
+    R.cash[m] = P('cash') + R.netCash[m];
+    R.assets[m] = R.cash[m] + ar + perfRec + R.inv[m] + R.ppe[m] + R.gw[m];
+    R.liab[m] = ap + accrB + accrI + taxP + debt;
+    R.equity[m] = OPEN.contrib + R.RE[m];
+    R.bsDiff[m] = R.assets[m] - R.liab[m] - R.equity[m];
+  }
+  return R;
+}
+
+/* ---------------------------------------------------------------
+   SCENARIOS: sliders act on forecast months only (m >= 24)
+   --------------------------------------------------------------- */
+var SCN0 = { vol: 0, price: 0, fx: 0, hire: 0, dso: 0 };
+function applyScenario(A, sc) {
+  var D = {}, k, s, d, a, i;
+  for (k in A) D[k] = A[k];
+  if (!sc || (!sc.vol && !sc.price && !sc.fx && !sc.hire && !sc.dso)) return D;
+  D.inflow = A.inflow.map(function (x) { var y = Float64Array.from(x); for (var i = FC0; i < N; i++) y[i] *= 1 + sc.vol; return y; });
+  D.rate = A.rate.map(function (x) { var y = Float64Array.from(x); for (var i = FC0; i < N; i++) y[i] *= 1 + sc.price; return y; });
+  D.fx = Float64Array.from(A.fx); for (i = FC0; i < N; i++) D.fx[i] *= 1 + sc.fx;
+  D.dso = Float64Array.from(A.dso); for (i = FC0; i < N; i++) D.dso[i] = Math.max(5, D.dso[i] + sc.dso);
+  D.adds = A.adds.map(function (x) { var y = Float64Array.from(x); for (var i = FC0; i < N; i++) y[i] = x[i] * (1 + sc.hire); return y; });
+  return D;
+}
+
+/* ---------------------------------------------------------------
+   PERIODS, AGGREGATION AND THE PROFIT BRIDGE
+   --------------------------------------------------------------- */
+var PERIODS = {
+  MTD: { id: 'MTD', a: 23, b: 23, name: 'Month to date', sub: 'Nov-26' },
+  QTD: { id: 'QTD', a: 22, b: 23, name: 'Quarter to date', sub: 'Oct–Nov 2026' },
+  YTD: { id: 'YTD', a: 13, b: 23, name: 'Year to date', sub: 'Jan–Nov 2026' },
+  R12: { id: 'R12', a: 12, b: 23, name: 'Rolling 12 months', sub: 'Dec-25 – Nov-26' },
+  NTM: { id: 'NTM', a: 24, b: 35, name: 'Next 12 months (scenario)', sub: 'Dec-26 – Nov-27' }
+};
+function sum(x, a, b) { var t = 0; for (var i = a; i <= b; i++) t += x[i]; return t; }
+function ltm(x, b) { return sum(x, b - 11, b); }
+
+/* Exact bridge: budget FRE -> actual FRE. Month by month, then summed, so it ties to the penny. */
+function bridge(R, B, a, b) {
+  var vol = 0, price = 0, mix = 0, fxRev = 0, fxCost = 0, other = 0, comp = 0, nonc = 0, m, s;
+  for (m = a; m <= b; m++) {
+    var Fb = 0, Fa = 0, Rbl = 0, mixSum = 0;
+    for (s = 0; s < 3; s++) { Fb += B.avgAct[s][m]; Fa += R.avgCC[s][m]; }
+    for (s = 0; s < 3; s++) Rbl += B.avgAct[s][m] / Fb * B.rateUsed[s][m];
+    vol += (Fa - Fb) * Rbl / 12;
+    for (s = 0; s < 3; s++) { mixSum += (R.avgCC[s][m] / Fa - B.avgAct[s][m] / Fb) * B.rateUsed[s][m]; price += R.avgCC[s][m] * (R.rateUsed[s][m] - B.rateUsed[s][m]) / 12; fxRev += (R.avgAct[s][m] - R.avgCC[s][m]) * R.rateUsed[s][m] / 12; }
+    mix += Fa * mixSum / 12;
+    other += (R.txn[m] + R.frpf[m]) - (B.txn[m] + B.frpf[m]);
+    comp -= (R.fixedCompCC[m] + R.varComp[m]) - (B.fixedCompCC[m] + B.varComp[m]);
+    nonc -= R.nonCompCC[m] - B.nonCompCC[m];
+    fxCost += (R.fixedComp[m] - R.fixedCompCC[m]) + (R.nonComp[m] - R.nonCompCC[m]);
+  }
+  var steps = [
+    { k: 'vol', name: 'Fee-paying AUM', v: vol, tip: 'Change in average fee-paying AUM at budget fee rates, mix and FX' },
+    { k: 'price', name: 'Fee rate', v: price, tip: 'Realised fee rate vs budget, by strategy, at constant FX' },
+    { k: 'mix', name: 'Strategy mix', v: mix, tip: 'Shift of AUM between credit, equity and real assets at budget rates' },
+    { k: 'fx', name: 'FX', v: fxRev - fxCost, tip: 'EUR translation: revenue gain less EUR cost drag' },
+    { k: 'other', name: 'Txn & perf. fees', v: other, tip: 'Transaction, advisory and fee-related performance fees vs budget' },
+    { k: 'comp', name: 'Compensation', v: comp, tip: 'Fixed pay and variable accrual vs budget, constant FX' },
+    { k: 'nonc', name: 'Non-comp', v: nonc, tip: 'Travel, data, professional fees, technology and occupancy vs budget, constant FX' }
+  ];
+  var bud = sum(B.FRE, a, b), act = sum(R.FRE, a, b), t = bud;
+  steps.forEach(function (x) { x.from = t; t += x.v; x.to = t; });
+  return { budget: bud, actual: act, steps: steps, resid: act - t, parts: { vol: vol, price: price, mix: mix, fxRev: fxRev, fxCost: fxCost, other: other, comp: comp, nonc: nonc } };
+}
+
+/* ---------------------------------------------------------------
+   CASH RIVER (Sankey data) and 13-WEEK CASH FORECAST
+   --------------------------------------------------------------- */
+function cashFlows(R, a, b) {
+  var g = function (k) { return sum(R[k], a, b); };
+  var src = [
+    { id: 'fees', name: 'Fees collected', v: g('feeColl') },
+    { id: 'perf', name: 'Performance income', v: g('perfColl') },
+    { id: 'inv', name: 'Fund distributions', v: g('invDist') }
+  ];
+  var draw = g('cff') + g('div');
+  if (draw > 0.0001) src.push({ id: 'debt', name: 'Debt drawn', v: draw });
+  var uses = [
+    { id: 'comp', name: 'Pay & bonus', v: g('fixedComp') + g('bonusPaid') },
+    { id: 'nonc', name: 'Non-comp opex', v: g('ncPaid') },
+    { id: 'int', name: 'Interest', v: g('intPaid') },
+    { id: 'tax', name: 'Tax', v: g('taxPaid') },
+    { id: 'capex', name: 'Capex', v: g('capex') },
+    { id: 'gp', name: 'GP commitments', v: g('gp') },
+    { id: 'div', name: 'Dividends', v: g('div') }
+  ];
+  var net = g('netCash');
+  if (net >= 0) uses.push({ id: 'cash', name: 'Added to cash', v: net }); else src.push({ id: 'cash', name: 'From cash reserves', v: -net });
+  return { src: src, uses: uses, net: net };
+}
+
+var DIM = { 24: 31, 25: 31, 26: 28, 27: 31 };         /* days in Dec-26, Jan-27, Feb-27, Mar-27 */
+function dayWeights(line, cm, n) {
+  var w = new Float64Array(n), i;
+  function even() { for (i = 0; i < n; i++) w[i] = 1 / n; }
+  switch (line) {
+    case 'feeColl': for (i = 0; i < n; i++) w[i] = 0.65 / n; w[2] += 0.35; break;
+    case 'perfColl': w[9] = 1; break;
+    case 'invDist': w[19] = 1; break;
+    case 'fixedPay': w[14] = 0.5; w[n - 1] = 0.5; break;
+    case 'bonus': w[14] = 1; break;
+    case 'nonc': even(); break;
+    case 'int': w[n - 1] = 1; break;
+    case 'tax': w[14] = 1; break;
+    case 'capex': even(); break;
+    case 'gp': w[9] = 1; break;
+    case 'div': w[19] = 1; break;
+  }
+  return w;
+}
+/* 13 weekly buckets of 7 days from 1 Dec 2026, each monthly cash line spread by its own timing profile */
+function thirteenWeek(R) {
+  var lines = ['feeColl','perfColl','invDist','fixedPay','bonus','nonc','int','tax','capex','gp','div'];
+  var src = { feeColl: 'feeColl', perfColl: 'perfColl', invDist: 'invDist', fixedPay: 'fixedComp', bonus: 'bonusPaid', nonc: 'ncPaid', int: 'intPaid', tax: 'taxPaid', capex: 'capex', gp: 'gp', div: 'div' };
+  var sign = { feeColl: 1, perfColl: 1, invDist: 1, fixedPay: -1, bonus: -1, nonc: -1, int: -1, tax: -1, capex: -1, gp: -1, div: -1 };
+  var weeks = [], w, l, day = 0, mi, dd;
+  for (w = 0; w < 13; w++) { var o = { n: w + 1, lines: {}, net: 0 }; lines.forEach(function (x) { o.lines[x] = 0; }); weeks.push(o); }
+  var expected = 0;
+  for (mi = 0; mi < 4; mi++) {
+    var m = 24 + mi, n = DIM[m], cm = cal(m).mo;
+    lines.forEach(function (ln) {
+      var wt = dayWeights(ln, cm, n), val = R[src[ln]] ? R[src[ln]][m] : 0, d0 = day;
+      for (dd = 0; dd < n; dd++) { var di = d0 + dd; if (di >= 91) break; weeks[Math.floor(di / 7)].lines[ln] += sign[ln] * val * wt[dd]; }
+    });
+    day += n;
+  }
+  var cash = R.cash[LAST], start = cash, min = 1e9, minW = 0;
+  weeks.forEach(function (x) { lines.forEach(function (ln) { x.net += x.lines[ln]; }); cash += x.net; x.cash = cash; if (cash < min) { min = cash; minW = x.n; } });
+  /* independent expectation of the same 91 days for the tie-out */
+  var exp = 0, d2 = 0;
+  for (mi = 0; mi < 4; mi++) { var mm = 24 + mi, nn = DIM[mm], keep = Math.min(nn, 91 - d2); if (keep <= 0) break; lines.forEach(function (ln) { var wt = dayWeights(ln, cal(mm).mo, nn), v = (R[src[ln]] ? R[src[ln]][mm] : 0) * sign[ln], frac = 0; for (var q = 0; q < keep; q++) frac += wt[q]; exp += v * frac; }); d2 += nn; }
+  return { weeks: weeks, start: start, end: cash, min: min, minWeek: minW, expectedNet: exp, actualNet: cash - start };
+}
+
+/* ---------------------------------------------------------------
+   MONTE CARLO (1,000 paths through the SAME engine, forecast months only)
+   --------------------------------------------------------------- */
+function perturb(Dsc, rnd) {
+  var D = {}, k, s, i; for (k in Dsc) D[k] = Dsc[k];
+  var common = gauss(rnd), mkt = gauss(rnd), dsoSh = gauss(rnd) * 3;
+  D.inflow = Dsc.inflow.map(function (x) { var y = Float64Array.from(x); for (var i = FC0; i < N; i++) y[i] *= Math.exp(0.16 * common + 0.30 * gauss(rnd) - 0.05); return y; });
+  D.mkt = Dsc.mkt.map(function (x, s) { var y = Float64Array.from(x), sg = [0.003, 0.018, 0.014][s]; for (var i = FC0; i < N; i++) y[i] += sg * (0.6 * mkt + 0.8 * gauss(rnd)); return y; });
+  D.runoff = Dsc.runoff.map(function (x) { var y = Float64Array.from(x); for (var i = FC0; i < N; i++) y[i] *= 1 + 0.08 * gauss(rnd); return y; });
+  D.fx = Float64Array.from(Dsc.fx); for (i = FC0; i < N; i++) D.fx[i] = D.fx[i - 1] * (1 + 0.016 * gauss(rnd)) + (Dsc.fx[i] - Dsc.fx[i - 1]);
+  D.exits = Float64Array.from(Dsc.exits); for (i = FC0; i < N; i++) { var p = 0.55, mean = Dsc.exits[i] * Math.exp(0.35 * mkt - 0.06); D.exits[i] = rnd() < p ? mean / p * Math.exp(0.8 * gauss(rnd) - 0.32) : 0; }
+  D.dso = Float64Array.from(Dsc.dso); for (i = FC0; i < N; i++) D.dso[i] = Math.max(8, D.dso[i] + dsoSh);
+  return D;
+}
+/* returns monthly closing cash for months 23..41 (19 points) for one random path */
+function mcPath(Dsc, fxRef, base, seed) {
+  var rnd = mulberry(seed), R = run(perturb(Dsc, rnd), fxRef, base, FC0), out = new Float64Array(19);
+  for (var i = 0; i < 19; i++) out[i] = R.cash[LAST + i];
+  return out;
+}
+
+/* ---------------------------------------------------------------
+   INTEGRITY CHECKS: the badge on screen reads from here
+   --------------------------------------------------------------- */
+function maxAbs(f) { var mx = 0; for (var i = 0; i < N; i++) { var v = Math.abs(f(i)); if (v > mx) mx = v; } return mx; }
+function integrity(R, B, A, ctx) {
+  var tol = 1e-6, out = [], i, s, d, a;
+  function add(name, err, detail) { out.push({ name: name, ok: isFinite(err) && err < tol, err: err, detail: detail }); }
+  add('Balance sheet balances every month', maxAbs(function (i) { return R.bsDiff[i]; }), 'assets = liabilities + equity, 42 months');
+  add('Cash flow closes to balance-sheet cash', maxAbs(function (i) { return R.cash[i] - ((i ? R.cash[i - 1] : OPEN.cash) + R.cfo[i] + R.cfi[i] + R.cff[i]); }), 'opening + CFO + CFI + CFF = closing');
+  add('Indirect and direct cash flow agree', maxAbs(function (i) { return R.cfo[i] - R.cfoDirect[i]; }), 'net income route vs receipts-and-payments route');
+  add('Retained earnings roll forward', maxAbs(function (i) { return R.RE[i] - ((i ? R.RE[i - 1] : OPEN.RE) + R.NI[i] - R.div[i]); }), 'opening + net income - dividends');
+  add('AUM rolls forward by strategy', maxAbs(function (i) { var e = 0; for (var s = 0; s < 3; s++) { var open = i ? R.fUSD[s][i - 1] : STR[s].open; var openAtFx = open; /* opening at prior FX */ e += R.fUSD[s][i] - (openAtFx + R.inflowUSD[s][i] + R.mktUSD[s][i] + R.runoffUSD[s][i] + R.fxTrans[s][i]); } return e; }), 'opening + inflow + market - runoff + FX = closing');
+  add('Revenue by strategy sums to P&L', maxAbs(function (i) { return R.mgmtS[0][i] + R.mgmtS[1][i] + R.mgmtS[2][i] - R.mgmt[i]; }) + maxAbs(function (i) { return R.feeRev[i] - R.mgmt[i] - R.txn[i] - R.frpf[i]; }), 'PC + PE + RA management fees = total');
+  add('Department costs sum to P&L', maxAbs(function (i) { var t = 0; for (var d = 0; d < ND; d++) t += R.dept[d][i]; return t - R.comp[i] - R.nonComp[i]; }), '6 departments = compensation + non-comp');
+  add('Accounts sum to departments', maxAbs(function (i) { var e = 0; for (var d = 0; d < ND; d++) { var t = 0; for (var a = 0; a < NA; a++) t += R.acct[d * NA + a][i]; e += Math.abs(t - R.dept[d][i]); } return e; }), '7 accounts per department');
+  if (ctx && ctx.bridge) add('Profit bridge ties budget to actual', Math.abs(ctx.bridge.resid), 'budget FRE + 7 drivers = actual FRE');
+  if (ctx && ctx.cash) { var t1 = 0, t2 = 0; ctx.cash.src.forEach(function (x) { t1 += x.v; }); ctx.cash.uses.forEach(function (x) { t2 += x.v; }); add('Cash river conserves flow', Math.abs(t1 - t2), 'sources = uses, change in cash included'); }
+  if (ctx && ctx.wk) add('13-week ties to the monthly model', Math.abs(ctx.wk.expectedNet - ctx.wk.actualNet), '91 days, every cash line, same total');
+  return out;
+}
+
+/* ---------------------------------------------------------------
+   PUBLIC SURFACE
+   --------------------------------------------------------------- */
+function boot() {
+  var dr = buildDrivers(), fxRef = dr.B.fx;
+  var ACT = run(dr.A, fxRef, null, 0), BUD = run(dr.B, fxRef, ACT, FIRST);
+  return { drivers: dr, ACT: ACT, BUD: BUD, fxRef: fxRef };
+}
+function scenarioRun(M, sc) { var D = applyScenario(M.drivers.A, sc); return { D: D, R: run(D, M.fxRef, M.ACT, FC0) }; }
+
+return { N: N, FIRST: FIRST, LAST: LAST, FC0: FC0, FLOOR: FLOOR, STR: STR, DEPT: DEPT, ACCT: ACCT, NA: NA, ND: ND, PERIODS: PERIODS, SCN0: SCN0, OPEN: OPEN, FPAUM_TO_AUM: FPAUM_TO_AUM,
+  cal: cal, label: label, labelLong: labelLong, mulberry: mulberry, gauss: gauss, sum: sum, ltm: ltm,
+  boot: boot, run: run, scenarioRun: scenarioRun, applyScenario: applyScenario, bridge: bridge, cashFlows: cashFlows, thirteenWeek: thirteenWeek, mcPath: mcPath, integrity: integrity };
+})();
+
+/* =====================================================================
+   AGENTIC ANALYSIS WORKFLOW · MODEL
+   Fictional firm "Halden Row Partners". Runs on top of the CFO command
+   centre's driver model (CCM), so every figure ties to that build.
+
+   What is live code: the ledger queries, the profit bridge, the scenario
+   runs, the claim verifier, the policy gate and the hash-chained audit
+   log. What is replayed: the drafter's wording (fixed templates) and the
+   planner's steps. Nothing here calls a language model.
+   ===================================================================== */
+var WF = (function () {
+'use strict';
+
+var M = CCM.boot(), A = M.ACT, B = M.BUD, PER = CCM.PERIODS, S = CCM.sum;
+var MINUS = '−';
+function now() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+
+/* ---------------------------------------------------------------
+   SHA-256 (synchronous, for the audit chain)
+   --------------------------------------------------------------- */
+var K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function ror(x, n) { return (x >>> n) | (x << (32 - n)); }
+function sha256(str) {
+  var bytes = new TextEncoder().encode(str), l = bytes.length;
+  var padded = new Uint8Array(((l + 9 + 63) >> 6) << 6); padded.set(bytes); padded[l] = 0x80;
+  var dv = new DataView(padded.buffer); dv.setUint32(padded.length - 8, Math.floor(l * 8 / 4294967296)); dv.setUint32(padded.length - 4, (l * 8) >>> 0);
+  var H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]), w = new Uint32Array(64), i, off;
+  for (off = 0; off < padded.length; off += 64) {
+    for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (i = 16; i < 64; i++) { var s0 = ror(w[i - 15], 7) ^ ror(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = ror(w[i - 2], 17) ^ ror(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0; }
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (i = 0; i < 64; i++) {
+      var S1 = ror(e, 6) ^ ror(e, 11) ^ ror(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K256[i] + w[i]) >>> 0;
+      var S0 = ror(a, 2) ^ ror(a, 13) ^ ror(a, 22), mj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + mj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  var out = ''; for (i = 0; i < 8; i++) out += ('00000000' + H[i].toString(16)).slice(-8);
+  return out;
+}
+
+/* ---------------------------------------------------------------
+   FORMATTING (kept local so the model runs under Node)
+   --------------------------------------------------------------- */
+function rnd(v, dp) { var k = Math.pow(10, dp), r = Math.round(v * k) / k; return r === 0 ? 0 : r; }
+function grp(a, dp) { return a.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
+function fmM(v, dp) { var a = Math.abs(v); return (v < 0 && rnd(v, dp) !== 0 ? MINUS : '') + (a >= 1000 ? '$' + grp(a / 1000, dp) + 'bn' : '$' + grp(a, dp) + 'M'); }
+function fmMs(v, dp) { if (rnd(v, dp) === 0) return '$' + grp(0, dp) + 'M'; return (v < 0 ? MINUS : '+') + fmM(Math.abs(v), dp); }
+function fmP(v, dp) { return (v < 0 && rnd(v, dp) !== 0 ? MINUS : '') + grp(Math.abs(v), dp) + '%'; }
+function fmPp(v, dp) { return (v < 0 && rnd(v, dp) !== 0 ? MINUS : rnd(v, dp) === 0 ? '' : '+') + grp(Math.abs(v), dp) + ' pts'; }
+function fmN(v, dp) { return (v < 0 && rnd(v, dp) !== 0 ? MINUS : '') + grp(Math.abs(v), dp); }
+function fmX(v, dp) { return (v < 0 ? MINUS : '') + grp(Math.abs(v), dp) + '×'; }
+var FMT = { m: fmM, ms: fmMs, p: fmP, pp: fmPp, n: fmN, x: fmX };
+
+/* ---------------------------------------------------------------
+   THE LEDGER: a read-only query surface over the model's arrays
+   q = { k:'val', m, b:'act'|'bud'|'scn', sc, p, agg } | diff | pct | ratio | bridge | resid
+   --------------------------------------------------------------- */
+var scnCache = {};
+function scnR(sc) { var key = JSON.stringify(sc || {}); if (!scnCache[key]) scnCache[key] = CCM.scenarioRun(M, Object.assign({}, CCM.SCN0, sc)).R; return scnCache[key]; }
+function ser(q) { return q.b === 'act' ? A : q.b === 'bud' ? B : scnR(q.sc); }
+function metricVal(R, m, p, agg) {
+  var pp = PER[p];
+  if (m === 'margin') return S(R.FRE, pp.a, pp.b) / S(R.feeRev, pp.a, pp.b) * 100;
+  if (agg === 'end') return R[m][pp.b];
+  return S(R[m], pp.a, pp.b);
+}
+function bridgeFor(p) { var pp = PER[p]; return CCM.bridge(A, B, pp.a, pp.b); }
+function val(q) {
+  switch (q.k) {
+    case 'val': return metricVal(ser(q), q.m, q.p, q.agg);
+    case 'diff': return val(q.a) - val(q.b);
+    case 'pct': return (val(q.a) / val(q.b) - 1) * 100;
+    case 'ratio': return val(q.a) / val(q.b);
+    case 'bridge': { var st = bridgeFor(q.p).steps; for (var i = 0; i < st.length; i++) if (st[i].k === q.step) return st[i].v; return NaN; }
+    case 'resid': return bridgeFor(q.p).resid;
+  }
+  return NaN;
+}
+function withPeriod(q, p) { var c = JSON.parse(JSON.stringify(q)); (function go(x) { if (x.p) x.p = p; if (x.a) go(x.a); if (x.b && typeof x.b === 'object') go(x.b); })(c); return c; }
+
+var PLAB = { MTD: 'Nov-26', QTD: 'Oct–Nov 2026', YTD: 'Jan–Nov 2026', R12: 'Dec-25–Nov-26', NTM: 'Dec-26–Nov-27' };
+var PNAME = { MTD: 'month to date', QTD: 'quarter to date', YTD: 'year to date', R12: 'rolling 12 months', NTM: 'next 12 months' };
+var MNAME = { FRE: 'FRE', feeRev: 'Fee revenue', comp: 'Compensation', nonComp: 'Non-comp cost', hcT: 'Headcount (FTE)', margin: 'FRE margin' };
+var STEPN = { vol: 'Fee-paying AUM', price: 'Fee rate', mix: 'Strategy mix', fx: 'FX', other: 'Txn & perf. fees', comp: 'Compensation', nonc: 'Non-comp' };
+function scLabel(sc) { var o = []; if (sc.vol) o.push('inflows ' + (sc.vol < 0 ? MINUS : '+') + Math.abs(Math.round(sc.vol * 100)) + '%'); if (sc.hire) o.push('hiring ' + (sc.hire < 0 ? MINUS : '+') + Math.abs(Math.round(sc.hire * 100)) + '%'); return o.join(', '); }
+function basisWord(q) { return q.b === 'act' ? (q.p === 'NTM' ? 'management forecast' : 'actual') : q.b === 'bud' ? 'budget' : 'scenario: ' + scLabel(q.sc); }
+function leafText(q) {
+  if (q.k === 'bridge') return 'Profit bridge step “' + STEPN[q.step] + '” · ' + PLAB[q.p] + ' · actual vs budget';
+  if (q.k === 'resid') return 'Profit bridge residual · ' + PLAB[q.p] + ' · budget + drivers − actual';
+  var mo = PER[q.p].b - PER[q.p].a + 1;
+  return MNAME[q.m] + ' · ' + PLAB[q.p] + ' · ' + basisWord(q) + (q.m === 'margin' ? ' (FRE ÷ fee revenue)' : q.agg === 'end' ? ' (period end)' : ' (sum of ' + mo + ' months)');
+}
+function leafFmt(q, v, dp) { dp = dp || 1; if (q.k === 'bridge' || q.k === 'resid') return fmMs(v, 2); if (q.m === 'margin') return fmP(v, dp + 1); if (q.m === 'hcT') return fmN(v, dp + 1); return fmM(v, dp + 1); }
+/* flatten a query into lettered terms and a formula string */
+function trace(q) {
+  var terms = [], L = 'ABCDEFGH';
+  function go(x) {
+    if (x.k === 'val' || x.k === 'bridge' || x.k === 'resid') { var l = L[terms.length]; terms.push({ label: l, text: leafText(x), value: val(x), fmt: leafFmt(x, val(x), 1), q: x }); return l; }
+    if (x.k === 'diff') { var a = go(x.a), b = go(x.b); return '(' + a + ' − ' + b + ')'; }
+    if (x.k === 'pct') { var a2 = go(x.a), b2 = go(x.b); return '(' + a2 + ' ÷ ' + b2 + ' − 1)'; }
+    if (x.k === 'ratio') { var a3 = go(x.a), b3 = go(x.b); return a3 + ' ÷ ' + b3; }
+    return '?';
+  }
+  var f = go(q); if (q.k === 'diff') f = f.slice(1, -1); if (q.k === 'pct') f += ' × 100';
+  return { formula: f, terms: terms };
+}
+function leaves(q, out) { out = out || []; if (q.k === 'val' || q.k === 'bridge' || q.k === 'resid') out.push(q); else { if (q.a) leaves(q.a, out); if (q.b) leaves(q.b, out); } return out; }
+function evidenceHash(q) {
+  var arr = [];
+  if (q.k === 'val') { var R = ser(q), pp = PER[q.p], mm = q.m === 'margin' ? ['FRE', 'feeRev'] : [q.m]; mm.forEach(function (m) { for (var i = pp.a; i <= pp.b; i++) arr.push(R[m][i].toFixed(6)); }); }
+  else { var br = bridgeFor(q.p); br.steps.forEach(function (s) { arr.push(s.v.toFixed(6)); }); arr.push(br.resid.toFixed(6)); }
+  return sha256(q.k + '|' + arr.join(',')).slice(0, 8);
+}
+function qKey(q) { return JSON.stringify(q); }
+
+/* ---------------------------------------------------------------
+   THREE CFO QUESTIONS. Each is a set of claims: a query that defines
+   the figure, a display precision and a phrase for the draft.
+   --------------------------------------------------------------- */
+var V = function (m, b, p, sc, agg) { var o = { k: 'val', m: m, b: b, p: p }; if (sc) o.sc = sc; if (agg) o.agg = agg; return o; };
+var D = function (a, b) { return { k: 'diff', a: a, b: b }; };
+var PC = function (a, b) { return { k: 'pct', a: a, b: b }; };
+var HIRE = { hire: 0.2 }, SHOCK = { vol: -0.33 };
+
+function dirWord(v, up, down, dp) { return rnd(v, dp) === 0 ? 'in line with' : v < 0 ? down : up; }
+
+var QDEF = {
+  var: {
+    id: 'var', short: 'Budget variance',
+    ask: 'Why is FRE behind budget year to date, and what should the board hear?',
+    scope: 'Actuals and budget, ' + PLAB.YTD,
+    plan: ['Size the year-to-date FRE variance against budget.', 'Attribute it to the seven profit-bridge drivers.', 'Draft the board wording from those numbers.', 'Re-derive every figure from the ledger before anyone sees it.'],
+    target: { period: 'C2', digits: 'C1', sign: 'C5', unit: 'C7' }, causeText: 'The overspend reflects earlier-than-planned hiring in the credit team.',
+    claims: [
+      { id: 'C1', label: 'FRE, year to date', unit: 'm', dp: 1, q: V('FRE', 'act', 'YTD'), phrase: function (v) { return fmM(v, 1); } },
+      { id: 'C2', label: 'FRE versus budget', unit: 'ms', dp: 1, q: D(V('FRE', 'act', 'YTD'), V('FRE', 'bud', 'YTD')), phrase: function (v) { return rnd(v, 1) === 0 ? 'in line with budget' : fmM(Math.abs(v), 1) + (v < 0 ? ' behind budget' : ' ahead of budget'); } },
+      { id: 'C3', label: 'FRE variance, percent', unit: 'p', dp: 1, q: PC(V('FRE', 'act', 'YTD'), V('FRE', 'bud', 'YTD')), phrase: function (v) { return fmP(v, 1); } },
+      { id: 'C4', label: 'FRE margin, year to date', unit: 'p', dp: 1, q: V('margin', 'act', 'YTD'), phrase: function (v) { return fmP(v, 1); } },
+      { id: 'C5', label: 'Margin versus budget', unit: 'pp', dp: 1, q: D(V('margin', 'act', 'YTD'), V('margin', 'bud', 'YTD')), phrase: function (v) { return rnd(v, 1) === 0 ? 'in line with budget' : grp(Math.abs(v), 1) + ' points ' + (v < 0 ? 'below' : 'above') + ' budget'; } },
+      { id: 'C6', label: 'Compensation driver', unit: 'ms', dp: 2, q: { k: 'bridge', step: 'comp', p: 'YTD' }, rank: { step: 'comp', dir: 'min' }, phrase: function (v) { return fmMs(v, 2); } },
+      { id: 'C7', label: 'Transaction & performance fee driver', unit: 'ms', dp: 2, q: { k: 'bridge', step: 'other', p: 'YTD' }, phrase: function (v) { return fmMs(v, 2); } },
+      { id: 'C8', label: 'FX driver', unit: 'ms', dp: 2, q: { k: 'bridge', step: 'fx', p: 'YTD' }, phrase: function (v) { return fmMs(v, 2); } },
+      { id: 'C9', label: 'Unexplained residual', unit: 'm', dp: 1, q: { k: 'resid', p: 'YTD' }, phrase: function (v) { return fmM(v, 1); } }
+    ],
+    paras: [
+      ['Year-to-date fee-related earnings are ', 'C1', ', ', 'C2', ' (', 'C3', '). The FRE margin is ', 'C4', ', ', 'C5', '.'],
+      ['The largest adverse driver is compensation at ', 'C6', '. ', '@cause', 'Transaction and performance fees were the main offset at ', 'C7', ', and FX added ', 'C8', '. The seven drivers account for the whole variance, with an unexplained residual of ', 'C9', '.'],
+      [{ j: 'Judgment: keep the full-year view unchanged and ask HR to confirm the variable-pay accrual run-rate before the next close.' }]
+    ],
+    analyst: function () {
+      var br = CCM.bridge(A, B, 13, 23), st = {}; br.steps.forEach(function (s) { st[s.k] = s.v; });
+      var feeA = S(A.feeRev, 13, 23), feeB = S(B.feeRev, 13, 23), mA = br.actual / feeA * 100, mB = br.budget / feeB * 100;
+      return { C1: br.actual, C2: br.actual - br.budget, C3: (br.actual / br.budget - 1) * 100, C4: mA, C5: mA - mB, C6: st.comp, C7: st.other, C8: st.fx, C9: br.resid };
+    },
+    analystNote: function () { var br = CCM.bridge(A, B, 13, 23); return 'bridge(actual, budget, ' + PLAB.YTD + ') → ' + br.steps.length + ' drivers; actual ' + fmM(br.actual, 1) + ', budget ' + fmM(br.budget, 1) + ', residual ' + fmM(br.resid, 1); },
+    evidence: function () { var br = CCM.bridge(A, B, 13, 23); return { kind: 'bridge', budget: br.budget, actual: br.actual, steps: br.steps.map(function (s) { return { k: s.k, name: STEPN[s.k], v: s.v, from: s.from, to: s.to, tip: s.tip }; }), refs: { comp: 'C6', other: 'C7', fx: 'C8' } }; }
+  },
+  hire: {
+    id: 'hire', short: 'Hiring pace',
+    ask: 'What does hiring 20% faster next year do to FRE, margin and headcount?',
+    scope: 'Management forecast vs a +20% hiring scenario, ' + PLAB.NTM,
+    plan: ['Read the next-twelve-month forecast as the base case.', 'Run the driver model with planned hires scaled by 20%.', 'Compare FRE, margin, cost and headcount, scenario against base.', 'Re-derive every figure from the ledger before anyone sees it.'],
+    target: { period: 'C1', digits: 'C2', sign: 'C3', unit: 'C5' }, causeText: 'Most of the added cost sits in the Singapore office.',
+    claims: [
+      { id: 'C1', label: 'FRE forecast, base case', unit: 'm', dp: 1, q: V('FRE', 'act', 'NTM'), phrase: function (v) { return fmM(v, 1); } },
+      { id: 'C2', label: 'FRE with faster hiring', unit: 'm', dp: 1, q: V('FRE', 'scn', 'NTM', HIRE), phrase: function (v) { return fmM(v, 1); } },
+      { id: 'C3', label: 'FRE change', unit: 'ms', dp: 1, q: D(V('FRE', 'scn', 'NTM', HIRE), V('FRE', 'act', 'NTM')), phrase: function (v) { return fmMs(v, 1); } },
+      { id: 'C4', label: 'Margin change', unit: 'pp', dp: 1, q: D(V('margin', 'scn', 'NTM', HIRE), V('margin', 'act', 'NTM')), phrase: function (v) { return fmPp(v, 1); } },
+      { id: 'C5', label: 'Compensation change', unit: 'ms', dp: 1, q: D(V('comp', 'scn', 'NTM', HIRE), V('comp', 'act', 'NTM')), phrase: function (v) { return fmMs(v, 1); } },
+      { id: 'C6', label: 'Closing headcount, faster hiring', unit: 'n', dp: 1, q: V('hcT', 'scn', 'NTM', HIRE, 'end'), phrase: function (v) { return fmN(v, 1) + ' FTE'; } },
+      { id: 'C7', label: 'Closing headcount, plan', unit: 'n', dp: 1, q: V('hcT', 'act', 'NTM', null, 'end'), phrase: function (v) { return fmN(v, 1) + ' FTE'; } },
+      { id: 'C8', label: 'Non-comp cost change', unit: 'ms', dp: 1, q: D(V('nonComp', 'scn', 'NTM', HIRE), V('nonComp', 'act', 'NTM')), phrase: function (v) { return rnd(v, 1) === 0 ? 'does not change' : 'changes by ' + fmMs(v, 1); } }
+    ],
+    paras: [
+      ['Over the next twelve months FRE is forecast at ', 'C1', '. Hiring 20% faster takes it to ', 'C2', ', a change of ', 'C3', ', and moves the margin by ', 'C4', '.'],
+      ['Compensation rises by ', 'C5', '. ', '@cause', 'Closing headcount would be ', 'C6', ' against ', 'C7', ' in the plan, and non-comp cost ', 'C8', '.'],
+      [{ j: 'Judgment: the cost of hiring faster is small against plan. Whether it pays back depends on fee-paying AUM growth, which this model does not link to headcount.' }]
+    ],
+    analyst: function () {
+      var R = CCM.scenarioRun(M, { vol: 0, price: 0, fx: 0, hire: 0.2, dso: 0 }).R, a = 24, b = 35;
+      var fB = S(A.FRE, a, b), fS = S(R.FRE, a, b), mB = fB / S(A.feeRev, a, b) * 100, mS = fS / S(R.feeRev, a, b) * 100;
+      return { C1: fB, C2: fS, C3: fS - fB, C4: mS - mB, C5: S(R.comp, a, b) - S(A.comp, a, b), C6: R.hcT[b], C7: A.hcT[b], C8: S(R.nonComp, a, b) - S(A.nonComp, a, b) };
+    },
+    analystNote: function () { var R = scnR(HIRE); return 'scenarioRun(hiring +20%) → ' + PLAB.NTM + ': FRE ' + fmM(S(R.FRE, 24, 35), 1) + ' vs ' + fmM(S(A.FRE, 24, 35), 1) + ' base; ' + fmN(R.hcT[35], 1) + ' FTE at close'; },
+    evidence: function () { return deltaEvidence(HIRE, 'FRE'); }
+  },
+  shock: {
+    id: 'shock', short: 'Inflow shock',
+    ask: 'If fund inflows come in 33% below plan next year, what happens to fee revenue and FRE?',
+    scope: 'Management forecast vs a −33% inflow scenario, ' + PLAB.NTM,
+    plan: ['Read the next-twelve-month forecast as the base case.', 'Run the driver model with gross inflows cut by 33%.', 'Compare fee revenue, FRE, margin and cost, scenario against base.', 'Re-derive every figure from the ledger before anyone sees it.'],
+    target: { period: 'C1', digits: 'C3', sign: 'C6', unit: 'C7' }, causeText: 'Two flagship funds slipping into next year explain most of the gap.',
+    claims: [
+      { id: 'C1', label: 'Fee revenue change', unit: 'ms', dp: 1, q: D(V('feeRev', 'scn', 'NTM', SHOCK), V('feeRev', 'act', 'NTM')), phrase: function (v) { return fmMs(v, 1); } },
+      { id: 'C2', label: 'Fee revenue change, percent', unit: 'p', dp: 1, q: PC(V('feeRev', 'scn', 'NTM', SHOCK), V('feeRev', 'act', 'NTM')), phrase: function (v) { return fmP(v, 1); } },
+      { id: 'C3', label: 'FRE change', unit: 'ms', dp: 1, q: D(V('FRE', 'scn', 'NTM', SHOCK), V('FRE', 'act', 'NTM')), phrase: function (v) { return fmMs(v, 1); } },
+      { id: 'C4', label: 'FRE change, percent', unit: 'p', dp: 1, q: PC(V('FRE', 'scn', 'NTM', SHOCK), V('FRE', 'act', 'NTM')), phrase: function (v) { return fmP(v, 1); } },
+      { id: 'C5', label: 'FRE margin, scenario', unit: 'p', dp: 1, q: V('margin', 'scn', 'NTM', SHOCK), phrase: function (v) { return fmP(v, 1); } },
+      { id: 'C6', label: 'Margin change', unit: 'pp', dp: 1, q: D(V('margin', 'scn', 'NTM', SHOCK), V('margin', 'act', 'NTM')), phrase: function (v) { return fmPp(v, 1); } },
+      { id: 'C7', label: 'Compensation change', unit: 'ms', dp: 1, q: D(V('comp', 'scn', 'NTM', SHOCK), V('comp', 'act', 'NTM')), phrase: function (v) { return fmMs(v, 1); } },
+      { id: 'C8', label: 'Operating leverage', unit: 'x', dp: 1, q: { k: 'ratio', a: PC(V('FRE', 'scn', 'NTM', SHOCK), V('FRE', 'act', 'NTM')), b: PC(V('feeRev', 'scn', 'NTM', SHOCK), V('feeRev', 'act', 'NTM')) }, phrase: function (v) { return fmX(v, 1); } }
+    ],
+    paras: [
+      ['If fund inflows run 33% below plan, next-twelve-month fee revenue changes by ', 'C1', ' (', 'C2', '). ', '@cause', 'FRE changes by ', 'C3', ' (', 'C4', ').'],
+      ['The FRE margin falls to ', 'C5', ', a change of ', 'C6', '. Costs flex only through variable pay, which changes by ', 'C7', ', so FRE moves ', 'C8', ' as fast as fee revenue.'],
+      [{ j: 'Judgment: gate new hiring to fundraising milestones, so cost flexes before the margin does.' }]
+    ],
+    analyst: function () {
+      var R = CCM.scenarioRun(M, { vol: -0.33, price: 0, fx: 0, hire: 0, dso: 0 }).R, a = 24, b = 35;
+      var fB = S(A.FRE, a, b), fS = S(R.FRE, a, b), rB = S(A.feeRev, a, b), rS = S(R.feeRev, a, b), mB = fB / rB * 100, mS = fS / rS * 100;
+      return { C1: rS - rB, C2: (rS / rB - 1) * 100, C3: fS - fB, C4: (fS / fB - 1) * 100, C5: mS, C6: mS - mB, C7: S(R.comp, a, b) - S(A.comp, a, b), C8: (fS / fB - 1) / (rS / rB - 1) };
+    },
+    analystNote: function () { var R = scnR(SHOCK); return 'scenarioRun(inflows −33%) → ' + PLAB.NTM + ': fee revenue ' + fmM(S(R.feeRev, 24, 35), 1) + ' vs ' + fmM(S(A.feeRev, 24, 35), 1) + ' base; FRE ' + fmM(S(R.FRE, 24, 35), 1) + ' vs ' + fmM(S(A.FRE, 24, 35), 1); },
+    evidence: function () { return deltaEvidence(SHOCK, 'FRE'); }
+  }
+};
+var QKEYS = ['var', 'hire', 'shock'];
+
+function deltaEvidence(sc, m) {
+  var R = scnR(sc), rows = [], cum = 0;
+  for (var i = 24; i <= 35; i++) { var d = R[m][i] - A[m][i]; cum += d; rows.push({ m: i, label: CCM.label(i), v: d, cum: cum }); }
+  return { kind: 'delta', metric: m, scn: scLabel(sc), rows: rows, total: cum };
+}
+
+/* ---------------------------------------------------------------
+   DRAFTS, FAULTS, VERIFIER
+   --------------------------------------------------------------- */
+var FAULTS = [
+  { k: 'none', name: 'None', note: 'No error is injected.' },
+  { k: 'period', name: 'Wrong period', note: 'The draft quotes a figure from a different period than the one it names.' },
+  { k: 'digits', name: 'Digits swapped', note: 'Two digits of a figure are transposed.' },
+  { k: 'sign', name: 'Sign flipped', note: 'A favourable number is written as adverse, or the reverse.' },
+  { k: 'unit', name: 'Unit slip', note: 'A figure is off by a factor of 1,000, as $bn for $M.' },
+  { k: 'cause', name: 'Unsupported cause', note: 'A sentence asserts a reason that no ledger query can support.' }
+];
+var FAULTK = FAULTS.map(function (f) { return f.k; }).slice(1);
+
+function swapDigits(v, dp) {
+  var s = Math.abs(v).toFixed(dp), idx = [], i; for (i = 0; i < s.length; i++) if (s[i] !== '.') idx.push(i);
+  var pick = -1; for (i = Math.min(1, idx.length - 2); i < idx.length - 1; i++) if (s[idx[i]] !== s[idx[i + 1]]) { pick = i; break; }
+  if (pick < 0) for (i = 0; i < idx.length - 1; i++) if (s[idx[i]] !== s[idx[i + 1]]) { pick = i; break; }
+  if (pick < 0) return v + (v < 0 ? -0.9 : 0.9);
+  var c = s.split(''), a = idx[pick], b = idx[pick + 1], t = c[a]; c[a] = c[b]; c[b] = t;
+  return (v < 0 ? -1 : 1) * parseFloat(c.join(''));
+}
+function digitsOf(v, dp) { return Math.abs(v).toFixed(dp).replace('.', '').split('').sort().join(''); }
+
+function buildDraft(qid) {
+  var qd = QDEF[qid], raw = qd.analyst(), claims = qd.claims.map(function (c) {
+    return { id: c.id, label: c.label, unit: c.unit, dp: c.dp, q: c.q, rank: c.rank, phrase: c.phrase, kind: 'fact', raw: raw[c.id], shown: rnd(raw[c.id], c.dp) };
+  });
+  return { qid: qid, claims: claims, paras: qd.paras.map(function (p) { return p.slice(); }), ver: 1 };
+}
+function cloneDraft(d) { return { qid: d.qid, ver: d.ver + 1, claims: d.claims.map(function (c) { return Object.assign({}, c); }), paras: d.paras.map(function (p) { return p.slice(); }) }; }
+function claimOf(d, id) { for (var i = 0; i < d.claims.length; i++) if (d.claims[i].id === id) return d.claims[i]; return null; }
+
+function injectFault(d, fault) {
+  if (fault === 'none') return null;
+  var qd = QDEF[d.qid], info = { fault: fault };
+  if (fault === 'cause') {
+    var id = 'C' + (d.claims.length + 1);
+    d.claims.push({ id: id, label: 'Stated cause', unit: null, dp: 0, q: null, kind: 'cause', text: qd.causeText, shown: null });
+    var seen = 0; d.paras.forEach(function (p) { var i = p.indexOf('@cause'); if (i >= 0) p[i] = id; });
+    info.id = id; info.note = 'added the sentence “' + qd.causeText + '”, which has no source query';
+    return info;
+  }
+  d.paras.forEach(function (p) { var i = p.indexOf('@cause'); if (i >= 0) p.splice(i, 1); });
+  var c = claimOf(d, qd.target[fault]); info.id = c.id; var before = c.shown;
+  if (fault === 'period') { c.shown = rnd(val(withPeriod(c.q, 'R12')), c.dp); info.note = 'replaced ' + c.id + ' with its ' + PNAME.R12 + ' value (' + FMT[c.unit](c.shown, c.dp) + ') while the text still names ' + PNAME[c.q.p || (c.q.a && c.q.a.p)]; }
+  else if (fault === 'digits') { c.shown = swapDigits(c.shown, c.dp); info.note = 'transposed two digits of ' + c.id + ' (' + FMT[c.unit](before, c.dp) + ' → ' + FMT[c.unit](c.shown, c.dp) + ')'; }
+  else if (fault === 'sign') { c.shown = -c.shown; info.note = 'flipped the sign of ' + c.id + ' (' + FMT[c.unit](before, c.dp) + ' → ' + FMT[c.unit](c.shown, c.dp) + ')'; }
+  else if (fault === 'unit') { c.shown = c.shown * 1000; info.note = 'multiplied ' + c.id + ' by 1,000 (' + FMT[c.unit](before, c.dp) + ' → ' + FMT[c.unit](c.shown, c.dp) + ')'; }
+  c.injected = true; return info;
+}
+function stripCause(d) { d.paras.forEach(function (p) { var i = p.indexOf('@cause'); if (i >= 0) p.splice(i, 1); }); }
+
+/* the reviewer: re-derives each claim from the ledger and says why a mismatch happened */
+function tolOf(c) { return 0.5 * Math.pow(10, -c.dp) + 1e-9; }
+function diagnose(c, truth) {
+  var s = c.shown, tol = tolOf(c), fmt = function (v) { return FMT[c.unit](v, c.dp); };
+  if (truth !== 0 && Math.abs(s + truth) <= tol) return { type: 'sign', msg: 'Sign is reversed: draft says ' + fmt(s) + ', ledger says ' + fmt(truth) + '.' };
+  var tr = rnd(truth, c.dp);
+  if (tr !== 0 && (Math.abs(s / tr - 1000) < 10 || Math.abs(s / tr - 0.001) < 0.00002)) return { type: 'unit', msg: 'Off by a factor of 1,000: likely $M written as $bn (or the reverse).' };
+  if (digitsOf(s, c.dp) === digitsOf(truth, c.dp)) return { type: 'digits', msg: 'Same digits in a different order: draft ' + fmt(s) + ', ledger ' + fmt(truth) + '. Likely a transposition.' };
+  var alts = ['MTD', 'QTD', 'YTD', 'R12', 'NTM'], own = c.q.p || (c.q.a && c.q.a.p);
+  for (var i = 0; i < alts.length; i++) { if (alts[i] === own) continue; var v = val(withPeriod(c.q, alts[i])); if (isFinite(v) && Math.abs(s - v) <= tol) return { type: 'period', msg: 'Draft figure ' + fmt(s) + ' matches the ' + PNAME[alts[i]] + ' (' + PLAB[alts[i]] + '), not the ' + PNAME[own] + ' it names.' }; }
+  return { type: 'other', msg: 'Draft says ' + fmt(s) + ', ledger says ' + fmt(truth) + '. No known error pattern.' };
+}
+function verifyClaim(c) {
+  if (!c.q || c.kind === 'cause') return { id: c.id, status: 'unsupported', shown: null, truth: null, delta: null, tol: null, diag: { type: 'unsupported', msg: 'No ledger query supports this statement, so it cannot be verified. It is blocked until someone sources it.' }, tr: null };
+  var truth = val(c.q), tol = tolOf(c), delta = c.shown - truth, ok = Math.abs(delta) <= tol, diag = null, rankOk = true;
+  if (c.rank) { var st = bridgeFor(c.q.p).steps, best = st[0]; st.forEach(function (x) { if (x.v < best.v) best = x; }); rankOk = best.k === c.rank.step; if (!rankOk) { ok = false; diag = { type: 'rank', msg: 'Not the largest adverse driver; that is ' + STEPN[best.k] + '.' }; } }
+  if (!ok && !diag) diag = diagnose(c, truth);
+  return { id: c.id, status: ok ? 'ok' : 'bad', shown: c.shown, truth: truth, delta: delta, tol: tol, diag: diag, tr: trace(c.q) };
+}
+function verifyAll(d) { return d.claims.map(verifyClaim); }
+
+/* the drafter's repair, using only what the reviewer returned */
+function reviseDraft(d, res) {
+  var n = cloneDraft(d), changes = [];
+  res.forEach(function (r) {
+    var c = claimOf(n, r.id);
+    if (r.status === 'bad') { var old = c.shown; c.shown = rnd(r.truth, c.dp); delete c.injected; changes.push({ id: r.id, how: 'corrected ' + FMT[c.unit](old, c.dp) + ' → ' + FMT[c.unit](c.shown, c.dp) }); }
+    else if (r.status === 'unsupported') { n.paras.forEach(function (p) { var i = p.indexOf(r.id); if (i >= 0) p.splice(i, 1); }); n.claims = n.claims.filter(function (x) { return x.id !== r.id; }); changes.push({ id: r.id, how: 'removed: no source' }); }
+  });
+  return { draft: n, changes: changes };
+}
+
+/* ---------------------------------------------------------------
+   THE AUDIT CHAIN
+   --------------------------------------------------------------- */
+function evContent(e) { return [e.n, e.agent, e.verb, e.title, e.detail, e.status, (e.refs || []).join(',')].join('␟'); }
+function chainHash(prev, e) { return sha256(prev + '␞' + evContent(e)); }
+var GENESIS = sha256('halden-row-workflow-audit-genesis');
+function verifyChain(events) {
+  var prev = GENESIS, broken = null;
+  for (var i = 0; i < events.length; i++) { var h = chainHash(prev, events[i]); if (h !== events[i].hash && broken == null) broken = events[i].n; prev = h; }
+  return { ok: broken == null, brokenAt: broken, head: events.length ? events[events.length - 1].hash : GENESIS, n: events.length };
+}
+
+/* ---------------------------------------------------------------
+   THE RUN: planner → data → analyst → drafter → reviewer (↺ drafter) → policy → human → publisher
+   --------------------------------------------------------------- */
+function Run(o) { this.o = o; this.events = []; this.prev = GENESIS; }
+Run.prototype.add = function (agent, verb, title, detail, status, extra) {
+  var e = { n: this.events.length + 1, agent: agent, verb: verb, title: title, detail: detail || '', status: status || 'ok', refs: [] };
+  if (extra) for (var k in extra) e[k] = extra[k];
+  e.hash = chainHash(this.prev, e); this.prev = e.hash; this.events.push(e); return e;
+};
+function claimsText(d) { return d.claims.filter(function (c) { return c.kind === 'fact'; }).length + ' figures' + (QDEF[d.qid].paras.some(function (p) { return p.some(function (s) { return s && s.j; }); }) ? ' and 1 judgment' : ''); }
+
+function runPhase1(o) {
+  o = { q: o.q || 'var', fault: o.fault || 'none', auto: !!o.auto };
+  var qd = QDEF[o.q], R = new Run(o), t0;
+  R.add('planner', 'plan', 'Plan the work', qd.plan.map(function (s, i) { return (i + 1) + ') ' + s; }).join('  '), 'ok');
+
+  /* data agent: read-only ledger queries for base-case figures */
+  var seen = {}, raw0 = qd.claims, lf = [];
+  raw0.forEach(function (c) { leaves(c.q).forEach(function (l) { if (l.b === 'scn' || seen[qKey(l)]) return; seen[qKey(l)] = 1; lf.push(l); }); });
+  lf.forEach(function (l) {
+    if (l.k !== 'val') return;
+    t0 = now(); var v = val(l), ms = now() - t0, tool = l.agg === 'end' ? 'ledger.end' : l.m === 'margin' ? 'ledger.ratio' : 'ledger.sum';
+    R.add('data', 'query', tool + '(' + l.m + ', ' + PLAB[l.p] + ', ' + (l.b === 'act' ? (l.p === 'NTM' ? 'forecast' : 'actual') : 'budget') + ')', '→ ' + leafFmt(l, v) + ' · evidence ' + evidenceHash(l), 'ok', { tool: tool, ms: ms });
+  });
+  /* analyst: bridge or scenario run */
+  t0 = now(); var note = qd.analystNote(); var ms2 = now() - t0;
+  R.add('analyst', 'model', qd.id === 'var' ? 'bridge(actual, budget)' : 'scenarioRun(' + (qd.id === 'hire' ? 'hiring +20%' : 'inflows −33%') + ')', note, 'ok', { tool: qd.id === 'var' ? 'model.bridge' : 'model.scenario', ms: ms2 });
+
+  /* drafter */
+  var d1 = buildDraft(o.q), inj = injectFault(d1, o.fault);
+  if (!inj) stripCause(d1);
+  R.add('drafter', 'draft', 'Write draft v1', claimsText(d1) + '. Wording is replayed from fixed templates; in production this step is a language-model call.', 'ok', { refs: d1.claims.map(function (c) { return c.id; }) });
+  if (inj) R.add('harness', 'inject', 'Test error injected', 'Harness ' + inj.note + '. The reviewer is not told.', 'warn', { refs: [inj.id] });
+
+  /* reviewer pass 1 */
+  var res1 = verifyAll(d1);
+  res1.forEach(function (r) {
+    var c = claimOf(d1, r.id), fmt = function (v) { return FMT[c.unit](v, c.dp); };
+    var title = 'Verify ' + r.id + ' · ' + c.label, detail = r.status === 'ok' ? 'draft ' + fmt(r.shown) + ' = ledger ' + fmt(r.truth) + ' ✓' : r.status === 'unsupported' ? r.diag.msg : r.diag.msg;
+    R.add('reviewer', 'verify', title, detail, r.status === 'ok' ? 'ok' : 'block', { refs: [r.id], tool: 'ledger.rederive', meta: { claim: r.id, status: r.status } });
+  });
+  var bad1 = res1.filter(function (r) { return r.status !== 'ok'; }), good1 = res1.length - bad1.length;
+  R.add('reviewer', 'verdict', bad1.length ? 'Verdict: BLOCK draft v1' : 'Verdict: PASS draft v1', bad1.length ? bad1.length + ' of ' + res1.length + ' statements failed (' + bad1.map(function (r) { return r.id; }).join(', ') + '). Sent back to the drafter.' : good1 + ' of ' + res1.length + ' figures re-derived from the ledger and matched.', bad1.length ? 'block' : 'ok', { refs: bad1.map(function (r) { return r.id; }), meta: { verdict: bad1.length ? 'block' : 'pass' } });
+
+  var d2 = null, res2 = null, changes = [], final = d1;
+  if (bad1.length) {
+    var rv = reviseDraft(d1, res1); d2 = rv.draft; changes = rv.changes; final = d2;
+    R.add('drafter', 'revise', 'Write draft v2', rv.changes.map(function (c) { return c.id + ' ' + c.how; }).join('; ') + '.', 'ok', { refs: rv.changes.map(function (c) { return c.id; }), meta: { revise: true } });
+    res2 = verifyAll(d2); var bad2 = res2.filter(function (r) { return r.status !== 'ok'; });
+    R.add('reviewer', 'verify', 'Re-verify draft v2', bad2.length ? bad2.length + ' statements still fail.' : 'All ' + res2.length + ' figures re-derived and matched.', bad2.length ? 'block' : 'ok', { refs: res2.map(function (r) { return r.id; }), tool: 'ledger.rederive', meta: { pass2: true, bad: bad2.length } });
+  }
+  var finalOk = (res2 || res1).every(function (r) { return r.status === 'ok'; });
+
+  /* policy */
+  if (o.auto) {
+    R.add('policy', 'deny', 'Auto-publish requested: DENIED', 'Policy P-1: board-facing output needs a named human approver. The agent cannot waive it.', 'block', { meta: { policy: 'deny' } });
+  } else {
+    R.add('policy', 'route', 'Policy P-1 applied', 'Board-facing output goes to a named human approver. Agents hold read-only ledger access (P-2).', 'ok', { meta: { policy: 'route' } });
+  }
+  R.add('human', 'gate', 'Awaiting CFO decision', finalOk ? 'Draft ' + (d2 ? 'v2' : 'v1') + ' is verified and waiting for approval.' : 'The draft still has failing statements.', 'hold', { meta: { gate: true } });
+
+  var run = { o: o, R: R, events: R.events, p1len: R.events.length, d1: d1, d2: d2, res1: res1, res2: res2, changes: changes, final: final, finalRes: res2 || res1, inj: inj, finalOk: finalOk, blocked: bad1.length > 0, decision: null };
+  run.head = function () { return R.events[R.events.length - 1].hash; };
+  return run;
+}
+function runPhase2(run, decision) {
+  var R = run.R, start = R.events.length; run.decision = decision;
+  if (decision === 'approve') {
+    R.add('human', 'approve', 'CFO approved draft ' + (run.d2 ? 'v2' : 'v1'), 'Named approver recorded: CFO (you).', 'ok', { meta: { decision: 'approve' } });
+    var head = R.events[R.events.length - 1].hash.slice(0, 8);
+    R.add('publisher', 'publish', 'Posted to the board pack', 'Section 3 · FRE commentary, draft ' + (run.d2 ? 'v2' : 'v1') + '. Approval token ' + head + '. In this demo nothing leaves the page.', 'ok', { meta: { decision: 'approve' } });
+  } else {
+    R.add('human', 'return', 'CFO returned the draft', 'Sent back to the drafter with no change published.', 'warn', { meta: { decision: 'return' } });
+    R.add('publisher', 'hold', 'Nothing published', 'No approval token was issued.', 'warn', { meta: { decision: 'return' } });
+  }
+  return R.events.slice(start);
+}
+
+/* ---------------------------------------------------------------
+   CONTROLS AND INTEGRITY
+   --------------------------------------------------------------- */
+function controlsFor(run) {
+  var d1 = run.d1, r1 = run.res1, rf = run.finalRes, df = run.final;
+  function eachOk(r, pred) { return r.every(pred); }
+  var has = function (r, t) { return r.some(function (x) { return x.diag && x.diag.type === t; }); };
+  var rows = [
+    { id: 'K1', name: 'Every statement has a source query', v1: eachOk(r1, function (x) { return x.status !== 'unsupported'; }), fin: eachOk(rf, function (x) { return x.status !== 'unsupported'; }), note: 'Statements with no ledger query are blocked.' },
+    { id: 'K2', name: 'Figures match an independent re-derivation', v1: eachOk(r1, function (x) { return x.status === 'ok' || x.status === 'unsupported'; }), fin: eachOk(rf, function (x) { return x.status === 'ok' || x.status === 'unsupported'; }), note: 'Within half a unit of displayed precision.' },
+    { id: 'K3', name: 'Period and basis match what the text names', v1: !has(r1, 'period'), fin: !has(rf, 'period'), note: 'Each figure is also re-run on the other periods to spot a mix-up.' },
+    { id: 'K4', name: 'No sign, unit or digit slips', v1: !(has(r1, 'sign') || has(r1, 'unit') || has(r1, 'digits')), fin: !(has(rf, 'sign') || has(rf, 'unit') || has(rf, 'digits')), note: 'Patterns are recognised and named in the verdict.' },
+    { id: 'K5', name: 'Reviewer is not the drafter', v1: true, fin: true, note: 'Separate roles; the reviewer sees the claim, not the drafter’s reasoning.' }
+  ];
+  return rows;
+}
+function checks(run, chain) {
+  var out = [], ib = CCM.integrity(A, B, A, { bridge: bridgeFor('YTD'), cash: CCM.cashFlows(A, 24, 35), wk: CCM.thirteenWeek(scnR({})) });
+  var badIb = ib.filter(function (c) { return !c.ok; });
+  out.push({ name: 'Halden ledger ties (' + (ib.length - badIb.length) + ' of ' + ib.length + ' model checks)', ok: badIb.length === 0, detail: 'Balance sheet, cash flow, revenue and cost roll-ups and the profit bridge, from the CFO command centre model.' });
+  var br = bridgeFor('YTD'); out.push({ name: 'Profit bridge ties budget to actual', ok: Math.abs(br.resid) < 1e-6, detail: 'Budget FRE + 7 drivers − actual FRE = ' + fmM(br.resid, 1) + ' for ' + PLAB.YTD + '.' });
+  var cov = run.final.claims.filter(function (c) { return c.kind === 'fact' && c.q; }).length, tot = run.final.claims.length;
+  out.push({ name: 'Every statement in the final draft has a source query', ok: cov === tot, detail: cov + ' of ' + tot + ' statements carry a ledger query.' });
+  out.push({ name: 'Final draft matches the ledger', ok: run.finalOk, detail: run.finalRes.filter(function (r) { return r.status === 'ok'; }).length + ' of ' + run.finalRes.length + ' statements re-derived and matched.' });
+  out.push({ name: 'Audit chain is intact', ok: chain.ok, detail: chain.ok ? chain.n + ' entries re-hashed from the first; head ' + chain.head.slice(0, 8) + '.' : 'Entry #' + chain.brokenAt + ' no longer matches its hash; every later entry is unlinked.' });
+  var again = runPhase1(run.o); out.push({ name: 'Replay is deterministic', ok: again.events[again.p1len - 1].hash === run.events[run.p1len - 1].hash, detail: 'Running the same case again gives the same chain head (' + again.events[again.p1len - 1].hash.slice(0, 8) + ').' });
+  var st = selfTest(run.o.q); out.push({ name: 'Reviewer catches every injected error type', ok: st.ok === st.total, detail: st.ok + ' of ' + st.total + ' error types blocked at review and repaired on re-draft, for this question.' });
+  return out;
+}
+var stCache = {};
+function selfTest(qid) {
+  if (stCache[qid]) return stCache[qid];
+  var ok = 0; FAULTK.forEach(function (f) { var r = runPhase1({ q: qid, fault: f }); if (r.blocked && r.finalOk && !r.res1.every(function (x) { return x.status === 'ok'; })) ok++; });
+  return (stCache[qid] = { ok: ok, total: FAULTK.length });
+}
+
+return { QDEF: QDEF, QKEYS: QKEYS, FAULTS: FAULTS, FAULTK: FAULTK, PLAB: PLAB, PNAME: PNAME, STEPN: STEPN, FMT: FMT, sha256: sha256, val: val, trace: trace, leaves: leaves, withPeriod: withPeriod,
+  runPhase1: runPhase1, runPhase2: runPhase2, verifyChain: verifyChain, verifyClaim: verifyClaim, controlsFor: controlsFor, checks: checks, selfTest: selfTest, buildDraft: buildDraft, injectFault: injectFault,
+  swapDigits: swapDigits, claimOf: claimOf, GENESIS: GENESIS, A: A, B: B, M: M };
+})();
+
+/* =====================================================================
+   SECTION 2 · MOTION TOKENS & CORE HELPERS
+   ===================================================================== */
+var MOTION = {
+  dur: { fast: 140, base: 260, slow: 520, morph: 620, roll: 900, hero: 1100 },
+  ease: {
+    out: function (t) { return 1 - Math.pow(1 - t, 3); },
+    inOut: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+    spring: function (t) { var c = 1.70158 * 1.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  }
+};
+var RM = { on: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, manual: false };
+function setMotion(off) { RM.manual = off; RM.on = off || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); document.documentElement.classList.toggle('rm', RM.on); }
+if (window.matchMedia) matchMedia('(prefers-reduced-motion: reduce)').addEventListener && matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () { setMotion(RM.manual); });
+function dur(ms) { return RM.on ? 0 : ms; }
+(function () { var r = document.documentElement.style; for (var k in MOTION.dur) r.setProperty('--d-' + k, MOTION.dur[k] + 'ms'); document.documentElement.classList.toggle('rm', RM.on); })();
+
+/* ---- tiny DOM helpers ---- */
+var NS = 'http://www.w3.org/2000/svg';
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function el(tag, cls, txt, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (parent) parent.appendChild(e); return e; }
+function sv(tag, attrs, parent) { var e = document.createElementNS(NS, tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+/* ---- number formatting (tabular figures live in CSS) ---- */
+var MINUS = '−';
+function sgn(v, s) { return v < 0 ? MINUS + s : '+' + s; }
+function fm(v, d) { d = d == null ? 1 : d; var a = Math.abs(v), s = a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); return (v < 0 ? MINUS : '') + '$' + s + 'M'; }
+function fmS(v, d) { d = d == null ? 1 : d; return sgn(v, '$' + Math.abs(v).toFixed(d) + 'M'); }
+function fk(v) { var a = Math.abs(v); if (a >= 1) return fm(v, 2); return (v < 0 ? MINUS : '') + '$' + Math.round(a * 1000) + 'K'; }
+function fkS(v) { var a = Math.abs(v); if (a < 0.0005) return '$0'; return v < 0 ? MINUS + (a >= 1 ? '$' + a.toFixed(2) + 'M' : '$' + Math.round(a * 1000) + 'K') : '+' + (a >= 1 ? '$' + a.toFixed(2) + 'M' : '$' + Math.round(a * 1000) + 'K'); }
+function fp(v, d) { d = d == null ? 1 : d; return (v < 0 ? MINUS : '') + Math.abs(v).toFixed(d) + '%'; }
+function fpS(v, d) { d = d == null ? 1 : d; return sgn(v, Math.abs(v).toFixed(d) + '%'); }
+function fx(v, d) { return (v < 0 ? MINUS : '') + Math.abs(v).toFixed(d == null ? 1 : d) + '×'; }
+function fbn(v) { return '$' + (v / 1000).toFixed(1) + 'bn'; }
+
+/* ---- tweening: every chart draws from a "display" array that eases toward its target ---- */
+function makeTween(onFrame) {
+  var cur = null, raf = 0;
+  return {
+    get: function () { return cur; },
+    set: function (t) { cancelAnimationFrame(raf); cur = Array.prototype.slice.call(t); onFrame(cur); },
+    to: function (t, ms) {
+      t = Array.prototype.slice.call(t);
+      if (!cur || cur.length !== t.length || RM.on || !ms) { this.set(t); return; }
+      var from = cur.slice(), t0 = performance.now();
+      cancelAnimationFrame(raf);
+      (function step(now) { var k = Math.min(1, (now - t0) / ms), e = MOTION.ease.out(k); cur = from.map(function (a, i) { return a + (t[i] - a) * e; }); onFrame(cur); if (k < 1) raf = requestAnimationFrame(step); })(t0);
+    }
+  };
+}
+/* number roll: counts from the value currently on screen to the new value */
+function roll(node, to, format, ms) {
+  var from = node._v == null ? 0 : node._v; node._v = to;
+  cancelAnimationFrame(node._raf);
+  if (RM.on || !(ms > 0)) { node.textContent = format(to); return; }
+  var t0 = performance.now();
+  (function step(now) { var k = Math.min(1, (now - t0) / ms); node.textContent = format(from + (to - from) * MOTION.ease.out(k)); if (k < 1) node._raf = requestAnimationFrame(step); })(t0);
+}
+/* draw a path on, left to right */
+function drawOn(path, ms) {
+  if (RM.on || !path.getTotalLength) return;
+  var len = 0; try { len = path.getTotalLength(); } catch (e) { return; }
+  if (!len) return;
+  path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  path.getBoundingClientRect();
+  path.style.transition = 'stroke-dashoffset ' + (ms || MOTION.dur.hero) + 'ms cubic-bezier(.2,.7,.2,1)';
+  path.style.strokeDashoffset = 0;
+  setTimeout(function () { path.style.strokeDasharray = ''; path.style.strokeDashoffset = ''; path.style.transition = ''; }, (ms || MOTION.dur.hero) + 60);
+}
+
+/* ---- responsive mount: calls draw(w,h) now and whenever the box resizes ---- */
+function mount(node, draw) {
+  var last = 0, raf = 0;
+  function go() { var w = Math.round(node.clientWidth); if (w && w !== last) { last = w; draw(w); } }
+  var ro = new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(go); });
+  ro.observe(node); go();
+  return { redraw: function () { last = 0; go(); } };
+}
+
+/* ---- shared cursor-following tooltip: textContent only ---- */
+var tipEl;
+function tipInit() { tipEl = el('div', 'tip'); tipEl.setAttribute('role', 'tooltip'); tipEl.id = 'tip'; document.body.appendChild(tipEl); }
+function tipFill(spec) {
+  clear(tipEl);
+  if (spec.t) el('div', 'tip-t', spec.t, tipEl);
+  (spec.rows || []).forEach(function (r) { var row = el('div', 'tip-r' + (r[2] ? ' ' + r[2] : ''), null, tipEl); el('span', 'tip-k', r[0], row); el('span', 'tip-v', r[1], row); });
+  if (spec.n) el('div', 'tip-n', spec.n, tipEl);
+}
+function tipPlace(x, y) {
+  var w = tipEl.offsetWidth, h = tipEl.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+  var px = x + 16, py = y + 14; if (px + w > vw - 8) px = x - w - 16; if (py + h > vh - 8) py = y - h - 14; if (px < 8) px = 8; if (py < 8) py = 8;
+  tipEl.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px)';
+}
+function tipShow(spec, x, y) { tipFill(spec); tipEl.classList.add('on'); tipPlace(x, y); }
+function tipHide() { if (tipEl) tipEl.classList.remove('on'); }
+function tipOn(node, fn) {
+  node.addEventListener('pointerenter', function (e) { tipShow(fn(e), e.clientX, e.clientY); });
+  node.addEventListener('pointermove', function (e) { tipShow(fn(e), e.clientX, e.clientY); });
+  node.addEventListener('pointerleave', tipHide);
+  node.addEventListener('focus', function () { var r = node.getBoundingClientRect(); tipShow(fn({}), r.left + r.width / 2, r.top); });
+  node.addEventListener('blur', tipHide);
+}
+
+/* ---- "View as table" on every chart ---- */
+function tableView(panel, getTable) {
+  var btn = $('.tbl-btn', panel), box = $('.tbl', panel), viz = $('.viz', panel);
+  function build() {
+    var t = getTable(); clear(box);
+    var tb = el('table', 'dt', null, box); tb.setAttribute('aria-label', t.caption);
+    el('caption', null, t.caption, tb);
+    var th = el('thead', null, null, tb), tr = el('tr', null, null, th);
+    t.head.forEach(function (h, i) { var c = el('th', i ? 'n' : '', h, tr); c.scope = 'col'; });
+    var tbd = el('tbody', null, null, tb);
+    t.rows.forEach(function (r) { var tr2 = el('tr', r.cls || '', null, tbd); r.cells.forEach(function (c, i) { var td = el(i ? 'td' : 'th', i ? 'n' : '', c, tr2); if (!i) td.scope = 'row'; }); });
+  }
+  btn.addEventListener('click', function () {
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'View as chart' : 'View as table';
+    panel.classList.toggle('show-table', on); box.hidden = !on; if (on) build();
+  });
+  return { refresh: function () { if (!box.hidden) build(); } };
+}
+
+/* ---- magnetic hover + press states ---- */
+function magnetic(node, strength) {
+  strength = strength || 5;
+  node.addEventListener('pointermove', function (e) {
+    if (RM.on || e.pointerType === 'touch') return;
+    var r = node.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+    node.style.transform = 'translate(' + (dx * strength).toFixed(1) + 'px,' + (dy * strength).toFixed(1) + 'px)';
+  });
+  node.addEventListener('pointerleave', function () { node.style.transform = ''; });
+}
+
+/* ---- theme ---- */
+var THEME = { cur: 'dark' };
+function readColors() {
+  var cs = getComputedStyle(document.body), g = function (n) { return cs.getPropertyValue(n).trim(); };
+  return { ink: g('--ink'), mut: g('--mut'), gold: g('--gold-f'), mint: g('--mint-f'), coral: g('--coral-f'), peri: g('--peri-f'), panel: g('--panel-solid'), grid: g('--grid') };
+}
+function setTheme(name, instant) {
+  var apply = function () { THEME.cur = name; document.body.setAttribute('data-theme', name); document.documentElement.style.colorScheme = name === 'dark' ? 'dark' : 'light'; $('#themeBtn') && ($('#themeBtn').setAttribute('aria-pressed', name !== 'dark'), $('#themeLbl').textContent = name === 'dark' ? 'Board paper' : 'Night desk'); window.dispatchEvent(new Event('themechange')); };
+  if (!instant && !RM.on && document.startViewTransition) { try { document.startViewTransition(apply); return; } catch (e) { } }
+  if (!instant && !RM.on) { document.body.classList.add('xfade'); setTimeout(function () { document.body.classList.remove('xfade'); }, 700); }
+  apply();
+}
+
+/* ---- keyboard-first nav helper: roving tabindex on a 2-D grid of buttons ---- */
+function gridNav(root, sel, cols, onEnter) {
+  root.addEventListener('keydown', function (e) {
+    var items = $$(sel, root), i = items.indexOf(document.activeElement); if (i < 0) return;
+    var n = i;
+    if (e.key === 'ArrowRight') n = i + 1; else if (e.key === 'ArrowLeft') n = i - 1; else if (e.key === 'ArrowDown') n = i + cols; else if (e.key === 'ArrowUp') n = i - cols;
+    else if (e.key === 'Home') n = i - (i % cols); else if (e.key === 'End') n = i - (i % cols) + cols - 1;
+    else if (e.key === 'Enter' || e.key === ' ') { if (onEnter) { e.preventDefault(); onEnter(items[i]); } return; } else return;
+    if (n >= 0 && n < items.length) { e.preventDefault(); e.stopPropagation(); items[i].tabIndex = -1; items[n].tabIndex = 0; items[n].focus(); }
+  });
+}
+
+/* =====================================================================
+   WORKFLOW APP · state, replay, graph, draft + lineage, audit trail,
+   evidence chart, controls, integrity badge
+   ===================================================================== */
+var ST = { q: 'var', fault: 'period', auto: false, run: null, shown: 0, phase: 'gate', timer: 0, selClaim: null, selAgent: 'reviewer', ver: 'v1', seenD2: false, tamper: null,
+  D: null, chain: null, K: null, chkBase: null, rows: -1, raf: 0, tokRaf: 0, G: null, tw: null, evData: null, evVals: null, evQ: '', firstRender: true, tiles: [], decideFocus: false };
+var FAULT = {}; WF.FAULTS.forEach(function (f) { FAULT[f.k] = f; });
+var QD = WF.QDEF;
+
+var AG = [
+  { k: 'planner', name: 'Planner', short: 'plans', role: 'Turns the CFO’s question into steps.', can: 'Write the plan and choose which queries to run.', cannot: 'Read the ledger or put a number in front of anyone.' },
+  { k: 'data', name: 'Data agent', short: 'queries', role: 'Runs the ledger queries.', can: 'Read the ledger: sums, ratios and period-end balances. Every read returns an evidence hash.', cannot: 'Write to the ledger, or round and interpret figures for the draft.' },
+  { k: 'analyst', name: 'Analyst', short: 'models', role: 'Runs the profit bridge and the scenarios.', can: 'Run the driver model and return unrounded figures.', cannot: 'Write the commentary or approve anything.' },
+  { k: 'drafter', name: 'Drafter', short: 'writes', role: 'Writes the board commentary from the analyst’s figures.', can: 'Write a draft and repair the statements the reviewer sends back.', cannot: 'Mark its own work as verified or skip review. In production this is a language-model call; here the wording is replayed.' },
+  { k: 'reviewer', name: 'Reviewer', short: 're-derives', role: 'Independently re-derives every statement from the ledger.', can: 'Re-run each statement’s query, block the draft and name the likely cause of a mismatch.', cannot: 'Edit the draft, see the drafter’s reasoning, or approve.' },
+  { k: 'policy', name: 'Policy gate', short: 'rules', role: 'Applies written rules before release.', can: 'Route board-facing output to a named approver (P-1), refuse auto-publish, keep agents read-only (P-2).', cannot: 'Be waived by an agent.' },
+  { k: 'human', name: 'CFO', short: 'decides', role: 'The named approver.', can: 'Approve the draft or return it.', cannot: 'Be bypassed for board-facing output.' },
+  { k: 'publisher', name: 'Publisher', short: 'posts', role: 'Posts approved text to the board pack.', can: 'Post a draft that carries a recorded approval.', cannot: 'Post without approval, or change the text.' }
+];
+var AGI = {}; AG.forEach(function (a, i) { a.i = i; AGI[a.k] = a; });
+var APILL = { planner: 'Planner', data: 'Data agent', analyst: 'Analyst', drafter: 'Drafter', reviewer: 'Reviewer', policy: 'Policy', human: 'CFO', publisher: 'Publisher', harness: 'Test harness' };
+var STW = { ok: 'done', warn: 'flagged', block: 'blocked', hold: 'waiting' };
+var TOLU = { m: ' $M', ms: ' $M', p: ' %', pp: ' pts', n: ' FTE', x: '×' };
+var SHN = { vol: 'AUM', price: 'Fee rate', mix: 'Mix', fx: 'FX', other: 'Txn & perf', comp: 'Comp', nonc: 'Non-comp' };
+
+function sum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+function h8(e) { return e.hash.slice(0, 8); }
+function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+
+/* ---------------------------------------------------------------
+   derived view of the run at the current reveal point
+   --------------------------------------------------------------- */
+function derive() {
+  var r = ST.run, n = ST.shown, D = { n: n, d1: false, d2: false, st1: {}, v1done: false, verdict: null, v2done: false, tools: 0, gate: false, decision: null, nodes: {}, last: null, inject: false, policy: null }, i, e, m, nd;
+  for (i = 0; i < n; i++) {
+    e = r.events[i]; m = e.meta || {}; D.last = e; if (e.tool) D.tools++;
+    if (e.agent === 'drafter' && e.verb === 'draft') D.d1 = true;
+    if (e.agent === 'harness') D.inject = true;
+    if (m.claim) D.st1[m.claim] = m.status;
+    if (m.verdict) { D.verdict = m.verdict; D.v1done = true; }
+    if (m.revise) D.d2 = true;
+    if (m.pass2) D.v2done = true;
+    if (m.policy) D.policy = m.policy;
+    if (m.gate) D.gate = true;
+    if (m.decision) D.decision = m.decision;
+    nd = D.nodes[e.agent] || (D.nodes[e.agent] = { c: 0 }); nd.c++; nd.status = e.status;
+  }
+  return D;
+}
+function curDraft() { return ST.ver === 'v2' && ST.run.d2 ? ST.run.d2 : ST.run.d1; }
+function verdictIdx() { var ev = ST.run.events; for (var i = 0; i < ev.length; i++) if (ev[i].meta && ev[i].meta.verdict) return i; return -1; }
+function approveTok() { var ev = ST.run.events; for (var i = 0; i < ev.length; i++) if (ev[i].agent === 'human' && ev[i].meta && ev[i].meta.decision === 'approve') return h8(ev[i]); return ''; }
+
+/* ---------------------------------------------------------------
+   load, replay, decide
+   --------------------------------------------------------------- */
+function stopTimer() { clearTimeout(ST.timer); ST.timer = 0; }
+function load(opts) {
+  stopTimer(); cancelAnimationFrame(ST.tokRaf);
+  var r = ST.run = WF.runPhase1({ q: ST.q, fault: ST.fault, auto: ST.auto });
+  ST.shown = opts && opts.empty ? 0 : r.p1len;
+  ST.phase = ST.shown ? 'gate' : 'idle';
+  ST.tamper = null; ST.rows = -1; ST.K = null; ST.chkBase = null; ST.seenD2 = false; ST.ver = 'v1';
+  ST.selClaim = r.inj ? r.inj.id : null;
+  $('#ask-q').textContent = QD[ST.q].ask; $('#ask-s').textContent = QD[ST.q].scope;
+  segSync($('#qs'), ST.q); segSync($('#faults'), ST.fault); segSync($('#autos'), ST.auto ? 'auto' : 'sup');
+  updateEvid();
+  render();
+}
+function advance(k) {
+  var r = ST.run, prev = ST.shown ? r.events[ST.shown - 1].agent : null;
+  ST.shown = Math.min(r.p1len, ST.shown + k);
+  var e = r.events[ST.shown - 1];
+  render();
+  if (e && prev) animateToken(prev, e.agent);
+}
+function delayFor(e) {
+  var m = e.meta || {};
+  if (e.agent === 'reviewer' && e.verb === 'verify' && !m.pass2) return 240;
+  if (e.agent === 'harness') return 1000;
+  if (m.verdict) return 950;
+  return 680;
+}
+function tick() {
+  if (ST.phase !== 'play') return;
+  advance(1);
+  if (ST.shown >= ST.run.p1len) { ST.phase = 'gate'; render(); return; }
+  ST.timer = setTimeout(tick, delayFor(ST.run.events[ST.shown - 1]));
+}
+function pause() { stopTimer(); if (ST.phase === 'play') ST.phase = 'step'; }
+function play() {
+  if (ST.phase === 'play') { pause(); render(); return; }
+  if (ST.shown >= ST.run.p1len) load({ empty: true });
+  if (RM.on) { skip(); return; }
+  ST.phase = 'play'; tick();
+}
+function step() {
+  pause(); if (ST.shown >= ST.run.p1len) return;
+  ST.phase = 'step'; advance(1);
+  if (ST.shown >= ST.run.p1len) { ST.phase = 'gate'; render(); }
+}
+function skip() { pause(); ST.shown = ST.run.p1len; ST.phase = 'gate'; render(); }
+function reset() { load({ empty: true }); }
+function decide(d) {
+  var r = ST.run; if (!ST.D.gate || r.decision) return;
+  var prev = r.events[ST.shown - 1].agent;
+  WF.runPhase2(r, d); ST.shown = r.events.length; ST.phase = d === 'approve' ? 'approved' : 'returned'; ST.decideFocus = true;
+  render(); animateToken('human', 'publisher');
+}
+function setQ(k) { if (k === ST.q) return; ST.q = k; load(); }
+function setFault(k) { if (k === ST.fault) return; ST.fault = k; load(); }
+function setAuto(a) { if (a === ST.auto) return; ST.auto = a; load(); }
+
+/* ---------------------------------------------------------------
+   segmented controls (radiogroup with roving tabindex)
+   --------------------------------------------------------------- */
+function segBuild(host, items, set) {
+  clear(host);
+  items.forEach(function (it, i) {
+    var b = el('button', null, it.label, host); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.k = it.k; if (it.title) b.title = it.title;
+    b.addEventListener('click', function () { set(it.k); });
+    b.addEventListener('keydown', function (e) {
+      var j = i; if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % items.length; else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + items.length) % items.length; else return;
+      e.preventDefault(); host.children[j].focus(); set(items[j].k);
+    });
+  });
+}
+function segSync(host, cur) { $$('button', host).forEach(function (b) { var on = b.dataset.k === String(cur); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); }
+
+/* ---------------------------------------------------------------
+   run bar + status line
+   --------------------------------------------------------------- */
+function say(lead, rest) { var p = $('#rb-state'); clear(p); el('b', null, lead, p); p.appendChild(document.createTextNode(' ' + rest)); }
+function renderRun(D) {
+  var n = ST.shown, N = ST.run.p1len, playing = ST.phase === 'play';
+  $('#bRun').textContent = playing ? '❚❚ Pause' : n >= N ? '↻ Replay' : n > 0 ? '▶ Resume' : '▶ Run';
+  $('#bStep').disabled = playing || n >= N; $('#bSkip').disabled = n >= N; $('#bReset').disabled = n === 0;
+  var f = FAULT[ST.fault];
+  if (D.decision === 'approve') say('Approved.', 'Posted to the board pack. In this demo nothing leaves the page.');
+  else if (D.decision === 'return') say('Returned.', 'Nothing was published.');
+  else if (n >= N) say('At the gate.', 'Waiting for the CFO. ' + (ST.fault === 'none' ? 'No error was injected, so the reviewer should pass draft v1. ' : 'Injected: ' + f.name.toLowerCase() + '. ') + 'Replay it to watch the steps arrive.');
+  else if (playing) say('Step ' + n + ' of ' + N + '.', ST.run.events[n - 1].title);
+  else if (n > 0) say('Paused', 'after step ' + n + ' of ' + N + '. Step, resume or skip to the gate.');
+  else say('Ready.', 'Run replays the workflow from the first step. Step moves one entry at a time.');
+}
+
+/* ---------------------------------------------------------------
+   hero tiles
+   --------------------------------------------------------------- */
+function heroBuild() {
+  var h = $('#hero'); clear(h); ST.tiles = [];
+  for (var i = 0; i < 5; i++) {
+    var c = el('article', 'card hcard kcard' + (i === 0 ? ' lead' : ''), null, h); c.tabIndex = 0; c.style.setProperty('--i', i);
+    var top = el('div', 'hc-top', null, c);
+    ST.tiles.push({ c: c, lbl: el('span', 'lbl', null, top), per: el('span', 'per', null, top), num: el('div', 'num big', null, c), chips: el('div', 'chips', null, c), why: el('p', 'why', null, c), def: el('p', 'def', null, c) });
+  }
+}
+function heroSpec(D) {
+  var r = ST.run, T = [], ok1 = 0, k, tot, ok, bad1, chain = ST.chain;
+  for (k in D.st1) if (D.st1[k] === 'ok') ok1++;
+  if (D.v2done && r.res2) { tot = r.res2.length; ok = r.res2.filter(function (x) { return x.status === 'ok'; }).length; } else { tot = r.res1.length; ok = ok1; }
+  T.push(!D.d1 ? { lbl: 'Statements verified', text: '—', cls: '', chips: [{ t: 'not drafted yet', c: 'flat' }], why: 'A second agent re-runs every statement against the ledger.', def: 'Match means within half a unit of the precision shown.' }
+    : { lbl: 'Statements verified', val: ok, fmt: function (v) { return Math.round(v) + ' of ' + tot; }, cls: ok === tot ? 'good' : D.v1done ? 'bad' : '', chips: [{ t: D.v2done ? 'draft v2, re-checked' : D.v1done ? 'draft v1, after review' : 'checking draft v1', c: ok === tot ? 'good' : 'flat' }], why: 'A second agent re-runs every statement against the ledger.', def: 'Match means within half a unit of the precision shown.' });
+  bad1 = r.res1.filter(function (x) { return x.status !== 'ok'; }).length;
+  T.push(!D.v1done ? { lbl: 'Errors caught', text: '—', cls: '', chips: [{ t: 'review pending', c: 'flat' }], why: 'Errors are put in on purpose by a test harness the reviewer is not told about.', def: 'Pick one in the run bar.' }
+    : { lbl: 'Errors caught', val: bad1, fmt: function (v) { return String(Math.round(v)); }, cls: bad1 ? 'good' : '', chips: [{ t: r.inj ? FAULT[r.inj.fault].name.toLowerCase() : 'none injected', c: bad1 ? 'good' : 'flat' }], why: bad1 ? 'Blocked at review and repaired before the CFO saw the draft.' : 'Nothing to catch in this run: the first draft already matched the ledger.', def: 'Errors are put in on purpose by a test harness.' });
+  T.push({ lbl: 'Ledger tool calls', val: D.tools, fmt: function (v) { return String(Math.round(v)); }, cls: '', chips: [{ t: 'all read-only', c: 'good' }, { t: 'policy P-2', c: 'flat' }], why: 'Reads and model runs only. No agent can write to the ledger.', def: 'Counted from the audit trail.' });
+  var dec = D.decision;
+  T.push({ lbl: 'Human decision', text: dec === 'approve' ? 'Approved' : dec === 'return' ? 'Returned' : D.gate ? 'Pending' : '—', val: 0, fmt: function () { return ''; }, cls: dec === 'approve' ? 'good' : dec === 'return' ? 'warn' : D.gate ? 'warn' : '', chips: [{ t: ST.auto ? 'auto-publish denied' : 'policy P-1', c: ST.auto && D.policy === 'deny' ? 'bad' : 'flat' }], why: 'Nothing reaches the board pack without a named approver.', def: ST.auto ? 'The agent asked to auto-publish and was refused.' : 'The approver is recorded in the chain.' });
+  T.push({ lbl: 'Audit chain', text: !ST.shown ? '—' : chain.ok ? 'Intact' : 'Broken at #' + chain.brokenAt, val: 0, fmt: function () { return ''; }, cls: !ST.shown ? '' : chain.ok ? 'good' : 'bad', chips: [{ t: pl(chain.n, 'entry', 'entries'), c: 'flat' }, { t: 'head ' + chain.head.slice(0, 8), c: chain.ok ? 'flat' : 'bad' }], why: 'Each entry carries the SHA-256 of the one before it.', def: 'Edit any entry and every later link stops matching.' });
+  return T;
+}
+function heroUpdate(D) {
+  heroSpec(D).forEach(function (s, i) {
+    var t = ST.tiles[i]; t.lbl.textContent = s.lbl; t.per.textContent = ''; t.per.hidden = true;
+    if (s.text != null) { cancelAnimationFrame(t.num._raf); t.num.textContent = s.text; t.num._v = null; } else roll(t.num, s.val, s.fmt, MOTION.dur.roll * 0.4);
+    t.num.className = 'num big ' + (s.cls || ''); clear(t.chips);
+    s.chips.forEach(function (c) { el('span', 'chip ' + (c.c || 'flat'), c.t, t.chips); });
+    t.why.textContent = s.why; t.def.textContent = s.def;
+    t.c.setAttribute('aria-label', s.lbl + ': ' + (s.text != null ? s.text : s.fmt(s.val)) + '. ' + s.chips.map(function (c) { return c.t; }).join(', '));
+  });
+}
+
+/* ---------------------------------------------------------------
+   graph: eight roles, token animation, agent card
+   --------------------------------------------------------------- */
+function buildGraph(W) {
+  var box = $('#graph'), horiz = W >= 860, n = AG.length, pad = 4, rects = [], i, H, bw, bh, gap;
+  cancelAnimationFrame(ST.tokRaf);
+  if (horiz) { gap = 26; bw = Math.floor((W - pad * 2 - gap * (n - 1)) / n); bh = 64; for (i = 0; i < n; i++) rects.push({ x: pad + i * (bw + gap), y: 44, w: bw, h: bh }); H = 44 + bh + 62; }
+  else { bw = Math.min(W - pad * 2 - 64, 360); bh = 50; gap = 20; for (i = 0; i < n; i++) rects.push({ x: pad, y: pad + i * (bh + gap), w: bw, h: bh }); H = pad * 2 + n * bh + (n - 1) * gap; }
+  var s = svgBox($('#graph'), W, H), G = { horiz: horiz, nodes: [], edges: [], pt: {}, arc: horiz ? 40 : 34 };
+  s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Workflow of eight roles');
+  var defs = sv('defs', null, s), mk = sv('marker', { id: 'ar', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs); sv('path', { d: 'M0,0L8,4L0,8z', class: 'arrow' }, mk);
+  for (i = 0; i < n - 1; i++) {
+    var a = rects[i], b = rects[i + 1];
+    G.edges.push(sv('path', { d: horiz ? 'M' + (a.x + a.w + 2) + ',' + (a.y + a.h / 2) + 'L' + (b.x - 4) + ',' + (b.y + b.h / 2) : 'M' + (a.x + a.w / 2) + ',' + (a.y + a.h + 2) + 'L' + (b.x + b.w / 2) + ',' + (b.y - 4), class: 'ge', 'marker-end': 'url(#ar)' }, s));
+  }
+  var rv = rects[4], dr = rects[3];
+  if (horiz) {
+    G.loop = sv('path', { d: 'M' + (rv.x + rv.w / 2) + ',' + (rv.y + rv.h + 2) + 'C' + (rv.x + rv.w / 2) + ',' + (rv.y + rv.h + 46) + ' ' + (dr.x + dr.w / 2) + ',' + (rv.y + rv.h + 46) + ' ' + (dr.x + dr.w / 2) + ',' + (dr.y + dr.h + 5), class: 'ge loop', 'marker-end': 'url(#ar)' }, s);
+    G.loopLbl = T(s, (rv.x + dr.x + dr.w) / 2 + 4, rv.y + rv.h + 56, 'gloop', 'Blocked: back to drafter', 'middle');
+    G.hg = sv('g', { class: 'gh' }, s); sv('rect', { x: dr.x, y: 2, width: dr.w, height: 26, rx: 8 }, G.hg); T(G.hg, dr.x + dr.w / 2, 19, 'ght', 'Test harness', 'middle');
+    G.hl = sv('path', { d: 'M' + (dr.x + dr.w / 2) + ',28L' + (dr.x + dr.w / 2) + ',42', class: 'ge loop' }, s);
+  } else {
+    G.loop = sv('path', { d: 'M' + (rv.x + rv.w + 2) + ',' + (rv.y + rv.h / 2) + 'C' + (rv.x + rv.w + 48) + ',' + (rv.y + rv.h / 2) + ' ' + (dr.x + dr.w + 48) + ',' + (dr.y + dr.h / 2) + ' ' + (dr.x + dr.w + 5) + ',' + (dr.y + dr.h / 2), class: 'ge loop', 'marker-end': 'url(#ar)' }, s);
+    var lt = sv('title', null, G.loop); lt.textContent = 'Blocked drafts go back to the drafter';
+  }
+  AG.forEach(function (ag, i) {
+    var r = rects[i], g = sv('g', { class: 'gn idle', tabindex: 0, role: 'button', 'data-k': ag.k }, s), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    sv('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, class: 'gb' }, g);
+    if (horiz) { sv('circle', { cx: cx, cy: r.y + 13, r: 4.2, class: 'gd' }, g); T(g, cx, r.y + 33, 'gt', ag.name, 'middle'); T(g, cx, r.y + 50, 'gr', ag.short, 'middle'); }
+    else { sv('circle', { cx: r.x + 20, cy: cy, r: 4.6, class: 'gd' }, g); T(g, r.x + 38, cy - 2, 'gt', ag.name, 'start'); T(g, r.x + 38, cy + 15, 'gr', ag.short, 'start'); }
+    g.addEventListener('click', function () { selectAgent(ag.k); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectAgent(ag.k); } });
+    G.nodes.push(g); G.pt[ag.k] = { x: cx, y: cy };
+  });
+  G.tok = sv('circle', { r: 6, cx: -20, cy: -20, class: 'gtok', opacity: 0 }, s);
+  ST.G = G; updateGraph(ST.D);
+}
+function updateGraph(D) {
+  var G = ST.G; if (!G || !D) return;
+  AG.forEach(function (ag, i) {
+    var nd = D.nodes[ag.k], g = G.nodes[i], st = nd ? nd.status : null, on = D.last && D.last.agent === ag.k;
+    g.setAttribute('class', 'gn ' + (st ? 'st-' + st : 'idle') + (on ? ' act' : '') + (ST.selAgent === ag.k ? ' sel' : ''));
+    g.setAttribute('aria-pressed', ST.selAgent === ag.k);
+    g.setAttribute('aria-label', ag.name + ': ' + (st ? STW[st] + ', ' + pl(nd.c, 'log entry', 'log entries') : 'not reached yet') + '. Show what it may and may not do.');
+    if (i < AG.length - 1) G.edges[i].setAttribute('class', 'ge' + (D.nodes[AG[i + 1].k] ? ' on' : ''));
+  });
+  G.loop.setAttribute('class', 'ge loop' + (D.d2 ? ' on' : '')); if (G.loopLbl) G.loopLbl.setAttribute('class', 'gloop' + (D.d2 ? ' on' : ''));
+  if (G.hg) { G.hg.setAttribute('class', 'gh' + (D.inject ? ' on' : '')); G.hl.setAttribute('class', 'ge loop' + (D.inject ? ' on' : '')); }
+}
+function animateToken(a, b) {
+  var G = ST.G; if (!G || RM.on || a === b || !G.pt[a] || !G.pt[b]) return;
+  cancelAnimationFrame(ST.tokRaf);
+  var p = G.pt[a], q = G.pt[b], arc = a === 'reviewer' && b === 'drafter', t0 = performance.now(), dm = 440, tok = G.tok;
+  tok.setAttribute('opacity', 1);
+  (function frame(now) {
+    if (ST.G !== G) return;
+    var k = Math.min(1, (now - t0) / dm), e = MOTION.ease.inOut(k), x = p.x + (q.x - p.x) * e, y = p.y + (q.y - p.y) * e;
+    if (arc) { if (G.horiz) y += Math.sin(Math.PI * e) * G.arc; else x += Math.sin(Math.PI * e) * G.arc; }
+    tok.setAttribute('cx', x.toFixed(1)); tok.setAttribute('cy', y.toFixed(1));
+    if (k < 1) ST.tokRaf = requestAnimationFrame(frame); else tok.setAttribute('opacity', 0);
+  })(t0);
+}
+function selectAgent(k) { ST.selAgent = k; updateGraph(ST.D); renderAgent(ST.D); }
+function agentRun(k, D) {
+  var nd = D.nodes[k], r = ST.run, c;
+  if (!nd) return ST.shown ? 'Not reached yet in this replay.' : 'No entries yet.';
+  c = pl(nd.c, 'log entry', 'log entries');
+  if (k === 'data') return c + ', all read-only ledger queries.';
+  if (k === 'analyst') return c + ': one bridge or scenario run.';
+  if (k === 'drafter') return c + (D.d2 ? ': wrote draft v1, then repaired it as v2.' : ': wrote draft v1.');
+  if (k === 'reviewer') { var bad = r.res1.filter(function (x) { return x.status !== 'ok'; }).length; return c + (D.v1done ? (bad ? '. Blocked draft v1 (' + pl(bad, 'statement', 'statements') + ' failed)' + (D.v2done ? ', then passed draft v2.' : '.') : '. Passed draft v1.') : ', still checking.'); }
+  if (k === 'policy') return D.policy === 'deny' ? 'Refused the auto-publish request under P-1.' : 'Routed the output to a named human approver.';
+  if (k === 'human') return D.decision === 'approve' ? 'Approved the draft.' : D.decision === 'return' ? 'Returned the draft.' : 'Waiting for a decision.';
+  if (k === 'publisher') return D.decision === 'approve' ? 'Posted to the board pack.' : 'Held: nothing was posted.';
+  return c + '.';
+}
+function renderAgent(D) {
+  var host = $('#agentcard'), a = AGI[ST.selAgent]; clear(host);
+  var d0 = el('div', null, null, host); el('h3', null, a.name, d0); el('p', null, a.role, d0);
+  [['May', a.can], ['May not', a.cannot], ['In this run', agentRun(a.k, D)]].forEach(function (x) { var d = el('div', null, null, host); el('small', null, x[0], d); el('p', null, x[1], d); });
+}
+function renderGate(D) {
+  var g = $('#gate'), r = ST.run, open = D.gate && !D.decision, done = !!D.decision, N = r.finalRes.length, wasFocus = ST.decideFocus;
+  clear(g); g.className = 'gate' + (open ? ' open' : '') + (done ? ' done' : ''); g.tabIndex = -1;
+  var p = el('p', null, null, g), btns;
+  if (D.decision === 'approve') { el('b', null, 'Approved. ', p); p.appendChild(document.createTextNode('Draft ' + (r.d2 ? 'v2' : 'v1') + ' was posted to the board pack with approval token ' + approveTok() + '. In this demo nothing leaves the page.')); }
+  else if (D.decision === 'return') { el('b', null, 'Returned. ', p); p.appendChild(document.createTextNode('Nothing was published and no approval token was issued.')); }
+  else if (open) {
+    el('b', null, 'Waiting for you. ', p);
+    p.appendChild(document.createTextNode((ST.auto ? 'The drafter asked to auto-publish and policy P-1 refused, so a named approver is required. ' : '') + 'Draft ' + (r.d2 ? 'v2' : 'v1') + ' has ' + (r.finalOk ? 'all ' + N : r.finalRes.filter(function (x) { return x.status === 'ok'; }).length + ' of ' + N) + ' statements matched to the ledger. Approve it to post to the board pack, or return it.'));
+    btns = el('div', 'btns', null, g);
+    var ap = el('button', 'btn pri', 'Approve and post', btns), rt = el('button', 'btn', 'Return to drafter', btns); ap.type = rt.type = 'button'; ap.disabled = !r.finalOk;
+    ap.addEventListener('click', function () { decide('approve'); }); rt.addEventListener('click', function () { decide('return'); });
+  } else { el('b', null, 'The run stops here. ', p); p.appendChild(document.createTextNode('Board-facing output needs a named human approver, so nothing is posted until someone decides.')); }
+  if (wasFocus) { ST.decideFocus = false; g.focus({ preventScroll: true }); }
+}
+
+/* ---------------------------------------------------------------
+   draft with claim chips + lineage
+   --------------------------------------------------------------- */
+function syncVer(D) {
+  if (D.d2 && !ST.seenD2) ST.ver = 'v2';
+  ST.seenD2 = D.d2; if (ST.ver === 'v2' && !D.d2) ST.ver = 'v1';
+}
+function chipState(id, D) { return ST.ver === 'v1' ? (D.st1[id] || '') : (D.v2done ? 'ok' : ''); }
+function renderDraft(D) {
+  var host = $('#draft'), vt = $('#vtabs'), sub = $('#draft-sub'), r = ST.run; clear(host); clear(vt);
+  if (!D.d1) { vt.hidden = true; sub.textContent = 'Nothing drafted yet.'; el('p', 'empty', 'The drafter has not written anything. Press Run or Step to start the replay.', host); return; }
+  vt.hidden = false;
+  [['v1', 'Draft v1'], ['v2', 'Draft v2']].forEach(function (v) {
+    if (v[0] === 'v2' && !D.d2) return;
+    var b = el('button', 'btn ghost', v[1], vt); b.type = 'button'; b.setAttribute('aria-pressed', ST.ver === v[0]);
+    b.addEventListener('click', function () { ST.ver = v[0]; renderDraft(ST.D); renderLineage(ST.D); });
+  });
+  var d = curDraft(), tot = d.claims.length;
+  if (ST.ver === 'v1') sub.textContent = D.v1done ? (D.verdict === 'block' ? 'Draft v1 was blocked. Red underline marks the statements that failed review.' : 'Draft v1 passed: every figure matched the ledger.') : 'Draft v1 is being checked, one statement at a time.';
+  else sub.textContent = D.v2done ? 'Draft v2: all ' + tot + ' statements re-derived and matched. Click a figure to see where it came from.' : 'Draft v2 is the drafter’s repair, waiting for re-verification.';
+  d.paras.forEach(function (p) {
+    if (p.length === 1 && p[0] && p[0].j) { var jd = el('div', 'jd', null, host); el('i', null, 'Judgment', jd); var jt = p[0].j.replace(/^Judgment:\s*/, ''); jd.appendChild(document.createTextNode(jt.charAt(0).toUpperCase() + jt.slice(1))); return; }
+    var P = el('p', null, null, host);
+    p.forEach(function (s) {
+      if (typeof s === 'string' && /^C\d+$/.test(s)) {
+        var c = WF.claimOf(d, s); if (!c) return;
+        var st = chipState(s, D), txt = c.kind === 'cause' ? c.text : c.phrase(c.shown), ch = r.changes.some(function (x) { return x.id === s; }) && ST.ver === 'v2';
+        var b = el('button', 'cl' + (st ? ' st-' + st : '') + (ch ? ' chg' : '') + (ST.selClaim === s ? ' sel' : ''), txt, P); b.type = 'button'; b.dataset.id = s;
+        var sp = el('sup', null, s, b);
+        b.setAttribute('aria-label', (c.kind === 'cause' ? 'Stated cause' : c.label) + ': ' + txt + '. ' + (st === 'ok' ? 'Matches the ledger.' : st === 'bad' ? 'Does not match the ledger.' : st === 'unsupported' ? 'No source.' : 'Not reviewed yet.') + ' Show where it comes from.');
+        b.addEventListener('click', function () { selectClaim(s); });
+      } else if (typeof s === 'string') P.appendChild(document.createTextNode(s));
+    });
+  });
+  if (ST.ver === 'v2' && r.changes.length) {
+    var n = el('p', 'chg-note', null, host); n.appendChild(document.createTextNode('Changes from v1: ')); n.appendChild(document.createTextNode(r.changes.map(function (c) { return c.id + ' ' + c.how; }).join('; ') + '.'));
+  }
+}
+function selectClaim(id) {
+  ST.selClaim = ST.selClaim === id ? null : id; var D = ST.D;
+  renderDraft(D); renderLineage(D); markTrace(D); redrawEvid();
+}
+function tolText(c) { return '± ' + (+(0.5 * Math.pow(10, -c.dp)).toFixed(c.dp + 1)) + (TOLU[c.unit] || ''); }
+function renderLineage(D) {
+  var host = $('#lineage'); clear(host);
+  if (!D.d1) { host.hidden = true; return; } host.hidden = false;
+  var d = curDraft(), r = ST.run, id = ST.selClaim, c = id && WF.claimOf(d, id), ch = id && r.changes.filter(function (x) { return x.id === id; })[0];
+  if (!id) { el('p', 'lg-hint', 'Click any underlined statement to see its source, the ledger value and how the reviewer re-derived it.', host); return; }
+  if (!c) { el('p', 'lg-why', id + ' is not in draft v2' + (ch ? ' (' + ch.how + ')' : '') + '. Switch to draft v1 to see it.', host); return; }
+  var res = ST.ver === 'v2' ? r.res2 : r.res1, x = res ? res.filter(function (z) { return z.id === id; })[0] : null, seen = ST.ver === 'v2' ? D.v2done : D.st1[id] != null;
+  var st = seen && x ? x.status : '', f = c.kind === 'cause' ? null : WF.FMT[c.unit];
+  var h = el('div', 'lg-h', null, host); el('b', 'id', id, h); el('span', 'nm', c.kind === 'cause' ? 'Stated cause' : c.label, h);
+  el('span', 'pill ' + (st === 'ok' ? 'ok' : st ? 'bad' : ''), st === 'ok' ? 'Matches the ledger' : st === 'bad' ? 'Does not match' : st === 'unsupported' ? 'No source' : 'Not reviewed yet', h);
+  if (!seen || !x) { el('p', 'lg-why ok', 'The reviewer has not reached this statement yet.', host); return; }
+  if (x.status !== 'unsupported') {
+    var s = el('div', 'lg-s', null, host);
+    [['Draft says', f(x.shown, c.dp)], ['Ledger says', f(x.truth, c.dp)], ['Tolerance', tolText(c)]].forEach(function (q) { var dd = el('div', null, null, s); el('small', null, q[0], dd); el('b', null, q[1], dd); });
+  }
+  el('p', 'lg-why ' + (x.status === 'ok' ? 'ok' : 'bad'), x.status === 'ok' ? 'Re-derived from the ledger and matched.' + (c.rank ? ' The reviewer also checked that this is the largest adverse driver.' : '') : x.diag.msg, host);
+  if (ch && ST.ver === 'v2') el('p', 'lg-why ok', 'Changed from v1: ' + ch.how + '.', host);
+  if (x.tr) {
+    var q = el('div', 'lg-q', null, host); el('small', null, 'How the reviewer got the ledger value', q);
+    el('p', 'formula', id + ' = ' + x.tr.formula, q);
+    var ul = el('ul', 'lg-t', null, q);
+    x.tr.terms.forEach(function (t) { var li = el('li', null, null, ul); el('b', null, t.label, li); el('span', null, t.text, li); el('span', 'v', t.fmt, li); });
+  }
+}
+
+/* ---------------------------------------------------------------
+   audit trail
+   --------------------------------------------------------------- */
+function addRow(ol, e, fresh) {
+  var m = e.meta || {}, li = el('li', 'ev st-' + e.status + (fresh ? ' new' : ''), null, ol); li.dataset.n = e.n; li.dataset.claim = m.claim || '';
+  el('span', 'ev-n', String(e.n), li);
+  var mid = el('div', null, null, li), t = el('div', 'ev-t', null, mid);
+  el('span', 'pill ag a-' + e.agent, APILL[e.agent] || e.agent, t);
+  if (m.claim) { var b = el('button', 'ev-b', e.title, t); b.type = 'button'; b.addEventListener('click', function () { selectClaim(m.claim); }); } else el('b', null, e.title, t);
+  if (e.tool) el('span', 'pill ag', e.tool, t);
+  if (e.detail) el('p', 'ev-d', e.detail, mid);
+  el('span', 'ev-h', h8(e), li);
+}
+function renderTrace(D) {
+  var ol = $('#trace'), ev = ST.run.events, was = ol.scrollTop, atEnd = ol.scrollHeight - ol.clientHeight - was < 40, fresh = ST.phase === 'play' || ST.phase === 'step';
+  if (ST.rows < 0 || ST.rows > ST.shown) { clear(ol); ST.rows = 0; fresh = false; }
+  if (!ST.shown) { clear(ol); el('li', 'empty-tr', 'No entries yet. Each agent action will be logged here as the replay reaches it.', ol); ST.rows = 0; return; }
+  if (ST.rows === 0) clear(ol);
+  var added = ST.rows < ST.shown;
+  for (; ST.rows < ST.shown; ST.rows++) addRow(ol, ev[ST.rows], fresh);
+  if (added && (fresh || atEnd) && ST.phase !== 'gate') ol.scrollTop = ol.scrollHeight;
+  else if (added && ST.decideFocus) ol.scrollTop = ol.scrollHeight;
+  markTrace(D);
+  ST.tvT && ST.tvT.refresh();
+}
+function markTrace(D) {
+  var ch = ST.chain;
+  $$('#trace li.ev').forEach(function (li) {
+    var n = +li.dataset.n; li.classList.toggle('hl', !!ST.selClaim && li.dataset.claim === ST.selClaim);
+    li.classList.toggle('unlinked', !ch.ok && n >= ch.brokenAt);
+  });
+}
+function tableTrace() {
+  return { caption: 'Audit trail', head: ['#', 'Agent', 'Action', 'Detail', 'Status', 'Hash'], rows: ST.run.events.slice(0, ST.shown).map(function (e) { return { cells: [String(e.n), APILL[e.agent], e.title, e.detail, STW[e.status] || e.status, h8(e)], cls: e.status === 'block' ? 'bad' : '' }; }) };
+}
+function renderTamper(D) {
+  var host = $('#tamper'), ch = ST.chain, vi = verdictIdx(), can = vi >= 0 && vi < ST.shown; clear(host); host.className = 'tamper' + (ST.tamper ? ' bad' : '');
+  if (ST.tamper) {
+    el('span', null, 'Chain broken at entry #' + ch.brokenAt + '. Entries ' + ch.brokenAt + ' to ' + ch.n + ' no longer link to it, and nobody had to read the text to see it.', host);
+    var rs = el('button', 'btn ghost', 'Restore entry', host); rs.type = 'button'; rs.addEventListener('click', restore);
+  } else {
+    el('span', null, ch.n ? 'Chain head ' + ch.head.slice(0, 8) + ' over ' + pl(ch.n, 'entry', 'entries') + '.' : 'Nothing logged yet.', host);
+    var tb = el('button', 'btn ghost', can ? 'Tamper test: rewrite the verdict' : 'Tamper test (after the verdict)', host); tb.type = 'button'; tb.disabled = !can; tb.addEventListener('click', tamper);
+  }
+}
+function tamper() {
+  var r = ST.run, vi = verdictIdx(); if (vi < 0 || vi >= ST.shown || ST.tamper) return;
+  var e = r.events[vi]; ST.tamper = { idx: vi, orig: { title: e.title, detail: e.detail, status: e.status } };
+  if (e.meta.verdict === 'block') { e.title = 'Verdict: PASS draft v1'; e.detail = r.res1.length + ' of ' + r.res1.length + ' figures re-derived from the ledger and matched.'; e.status = 'ok'; }
+  else e.detail = e.detail + ' (edited after the fact)';
+  ST.rows = -1; render();
+}
+function restore() {
+  if (!ST.tamper) return; var e = ST.run.events[ST.tamper.idx], o = ST.tamper.orig; e.title = o.title; e.detail = o.detail; e.status = o.status; ST.tamper = null; ST.rows = -1; render();
+}
+
+/* ---------------------------------------------------------------
+   controls
+   --------------------------------------------------------------- */
+function mkc(state, label) { var s = el('span', 'mk ' + (state || ''), state === 'pass' ? '✓' : state === 'fail' ? '✕' : state === 'hold' ? '…' : '–'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); return s; }
+function renderCtrls(D) {
+  var host = $('#ctrls'), r = ST.run, ch = ST.chain; clear(host);
+  var K = ST.K || (ST.K = WF.controlsFor(r)), v1 = D.v1done, fin = r.d2 ? D.v2done : D.v1done;
+  var hd = el('div', 'ctl hd', null, host); ['', 'Control', 'Draft v1', 'Final'].forEach(function (t) { el('span', null, t, hd); });
+  function row(id, name, note, a, b) {
+    var d = el('div', 'ctl', null, host); el('b', 'k', id, d); var m = el('div', null, null, d); el('span', 'n', name, m); el('small', null, note, m); d.appendChild(a); d.appendChild(b);
+  }
+  K.forEach(function (k) {
+    row(k.id, k.name, k.note, v1 ? mkc(k.v1 ? 'pass' : 'fail', 'Draft v1: ' + (k.v1 ? 'passed' : 'failed')) : mkc('', 'Draft v1: not reviewed yet'), fin ? mkc(k.fin ? 'pass' : 'fail', 'Final draft: ' + (k.fin ? 'passed' : 'failed')) : mkc('', 'Final draft: not reviewed yet'));
+  });
+  var dec = D.decision;
+  row('K6', 'A named human approves before anything is posted', 'Policy P-1. An agent cannot waive it.', mkc('', 'Draft v1: not applicable'),
+    dec === 'approve' ? mkc('pass', 'Final draft: approved by the CFO') : dec === 'return' ? mkc('hold', 'Final draft: returned, nothing posted') : D.gate ? mkc('hold', 'Final draft: waiting for approval') : mkc('', 'Final draft: not at the gate yet'));
+  row('K7', 'Every step is logged in a hash chain', 'Re-hashed from the first entry; any edit breaks every later link.',
+    v1 ? mkc(ch.ok ? 'pass' : 'fail', 'Draft v1: chain ' + (ch.ok ? 'intact' : 'broken')) : mkc('', 'Draft v1: not reviewed yet'), fin ? mkc(ch.ok ? 'pass' : 'fail', 'Final draft: chain ' + (ch.ok ? 'intact' : 'broken')) : mkc('', 'Final draft: not reviewed yet'));
+  el('p', 'ctl-n', r.d2 ? 'The v1 column shows what the reviewer found in the first draft. The Final column is the repaired draft that reaches the CFO. ✓ pass, ✕ fail, … waiting.' : 'No repair was needed, so both columns describe the same draft. ✓ pass, ✕ fail, … waiting.', host);
+}
+
+/* ---------------------------------------------------------------
+   integrity badge (7 checks)
+   --------------------------------------------------------------- */
+function chainCheck(chain) { return { name: 'Audit chain is intact', ok: chain.ok, detail: chain.ok ? chain.n + ' entries re-hashed from the first; head ' + chain.head.slice(0, 8) + '.' : 'Entry #' + chain.brokenAt + ' no longer matches its hash; every later entry is unlinked.' }; }
+function badge(D) {
+  var b = $('#integrity'), pop = $('#chk'); clear(b); clear(pop);
+  el('h3', null, 'Integrity checks', pop);
+  if (ST.shown < ST.run.p1len) {
+    b.className = 'badge wait'; el('span', 'bg-i', '…', b); el('span', 'bg-t', 'Integrity: at the gate', b); b.setAttribute('aria-label', 'Integrity checks run when the replay reaches the CFO gate');
+    el('p', 'muted small', 'Seven checks run on the finished run, once it reaches the CFO gate.', pop); return;
+  }
+  if (!ST.chkBase) ST.chkBase = WF.checks(ST.run, WF.verifyChain(ST.run.events.slice(0, ST.run.p1len)));
+  var ch = ST.chkBase.slice(); ch[4] = chainCheck(ST.chain);
+  var bad = ch.filter(function (c) { return !c.ok; }), n = ch.length;
+  b.className = 'badge ' + (bad.length ? 'fail' : 'ok');
+  el('span', 'bg-i', bad.length ? '✕' : '✓', b); el('span', 'bg-t', bad.length ? 'Integrity: ' + (bad[0].name.indexOf('Audit') === 0 ? 'audit chain broken' : bad[0].name) : 'Integrity ' + (n - bad.length) + '/' + n, b);
+  b.setAttribute('aria-label', bad.length ? 'Integrity check failed: ' + bad[0].name : 'All ' + n + ' integrity checks pass');
+  el('p', 'muted small', 'Recomputed from the model and the audit trail for the case on screen.', pop);
+  var ul = el('ul', null, null, pop);
+  ch.forEach(function (c) { var li = el('li', c.ok ? 'ok' : 'bad', null, ul); el('span', 'gl', c.ok ? '✓' : '✕', li); var d = el('div', null, null, li); el('b', null, c.name, d); el('small', null, c.detail, d); });
+}
+function toggleChk(force) { var pop = $('#chk'), on = force != null ? force : pop.hidden; pop.hidden = !on; $('#integrity').setAttribute('aria-expanded', on); }
+
+/* =====================================================================
+   EVIDENCE CHART (waterfall): profit bridge for the variance question,
+   month-by-month change in FRE for the two scenarios
+   ===================================================================== */
+function niceTicks(lo, hi, n) {
+  var span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag, st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  var t = [], v = Math.ceil(lo / st) * st; for (; v <= hi + 1e-9; v += st) t.push(Math.abs(v) < 1e-9 ? 0 : v);
+  return { ticks: t, step: st };
+}
+function svgBox(box, W, H) { clear(box); return sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H }, box); }
+function T(s, x, y, cls, str, anchor) { var t = sv('text', { x: x, y: y, class: cls }, s); if (anchor) t.setAttribute('text-anchor', anchor); t.textContent = str; return t; }
+function ytk(t, step) { var a = Math.abs(t); return (t < 0 ? MINUS : '') + '$' + (step < 1 ? a.toFixed(1) : Math.round(a)) + 'M'; }
+
+function evVals(E) { return E.kind === 'bridge' ? [E.budget].concat(E.steps.map(function (s) { return s.v; }), [E.actual]) : E.rows.map(function (r) { return r.v; }); }
+function evItems(E, v) {
+  var it = [], run, i;
+  if (E.kind === 'bridge') {
+    it.push({ lab: 'Budget FRE', sh: 'Budget', from: 0, to: v[0], tot: true });
+    run = v[0];
+    E.steps.forEach(function (s, k) { var d = v[1 + k]; it.push({ lab: s.name, sh: SHN[s.k] || s.name, from: run, to: run + d, d: d, ref: E.refs[s.k], note: s.tip }); run += d; });
+    it.push({ lab: 'Actual FRE', sh: 'Actual', from: 0, to: v[v.length - 1], tot: true, ref: 'C1', note: 'Cited as C1 in the draft.' });
+  } else {
+    run = 0;
+    E.rows.forEach(function (r, k) { var d = v[k]; it.push({ lab: r.label, sh: r.label, from: run, to: run + d, d: d }); run += d; });
+    it.push({ lab: 'Twelve-month total', sh: 'Total', from: 0, to: run, tot: true, ref: 'C3', note: 'Cited as C3 in the draft.' });
+  }
+  return it;
+}
+function drawEvid(box, W, v) {
+  var E = ST.evData; if (!E || !v || !W) return;
+  var narrow = W < 520, bridge = E.kind === 'bridge', items = evItems(E, v), n = items.length, i, cut = false;
+  var H = narrow ? 300 : 332, mg = { l: narrow ? 50 : 62, r: 10, t: 32, b: bridge && narrow ? 64 : 40 }, iw = W - mg.l - mg.r, ih = H - mg.t - mg.b, band = iw / n, bw = Math.min(40, band * 0.62);
+  var lo, hi;
+  if (bridge) {
+    var lv = []; items.forEach(function (x) { lv.push(x.from, x.to); }); var steps = items.slice(1, -1), sl = []; steps.forEach(function (x) { sl.push(x.from, x.to); }); sl.push(v[0], v[v.length - 1]);
+    var mn = Math.min.apply(null, sl), mx = Math.max.apply(null, sl), rng = Math.max(mx - mn, 1); lo = mn - rng * 0.6; hi = mx + rng * 0.4;
+    var tk0 = niceTicks(lo, hi, 4); lo = tk0.ticks[0] - tk0.step; cut = lo > 0;
+  } else {
+    var all = [0]; items.forEach(function (x) { all.push(x.from, x.to); }); lo = Math.min.apply(null, all); hi = Math.max.apply(null, all);
+    var span = Math.max(hi - lo, 0.2); lo = lo < 0 ? lo - span * 0.1 : 0; hi = hi > 0 ? hi + span * 0.1 : span * 0.08;
+  }
+  var s = svgBox(box, W, H), Y = function (x) { return mg.t + (hi - x) / (hi - lo) * ih; }, X = function (k) { return mg.l + band * k + band / 2; };
+  var tk = niceTicks(lo, hi, narrow ? 4 : 5);
+  tk.ticks.forEach(function (t) { sv('line', { x1: mg.l, x2: W - mg.r, y1: Y(t), y2: Y(t), class: t === 0 ? 'ax0' : 'gl' }, s); T(s, mg.l - 8, Y(t) + 4, 'tk', ytk(t, tk.step), 'end'); });
+  if (!bridge && lo < 0 && hi > 0) sv('line', { x1: mg.l, x2: W - mg.r, y1: Y(0), y2: Y(0), class: 'ax0' }, s);
+  if (cut) T(s, mg.l, 16, 'cap', 'Axis cut at ' + ytk(lo, tk.step), 'start');
+  items.forEach(function (x, k) {
+    var base = x.tot && cut ? lo : x.from, y1 = Y(Math.max(base, x.to)), y2 = Y(Math.min(base, x.to)), hh = Math.max(2, y2 - y1), cx = X(k), cls = x.tot ? 'wf-tot' : x.d >= 0 ? 'wf-up' : 'wf-dn';
+    if (k > 0) sv('line', { x1: X(k - 1) + bw / 2, x2: cx - bw / 2, y1: Y(items[k - 1].to), y2: Y(items[k - 1].to), class: 'wf-con' }, s);
+    var rect = sv('rect', { x: cx - bw / 2, y: y1, width: bw, height: hh, rx: 3, class: cls + (x.ref && x.ref === ST.selClaim ? ' selbar' : '') }, s);
+    if (x.tot && cut) { sv('line', { x1: cx - bw / 2 - 3, x2: cx + bw / 2 + 3, y1: y2 - 16, y2: y2 - 22, class: 'cut' }, s); sv('line', { x1: cx - bw / 2 - 3, x2: cx + bw / 2 + 3, y1: y2 - 24, y2: y2 - 30, class: 'cut' }, s); }
+    var lab = x.tot ? (bridge ? fm(x.to, 1) : fmS(x.to, 2)) : (bridge && !narrow) ? fmS(x.d, 2) : '';
+    if (lab) { var up = x.tot ? x.to >= 0 : x.d >= 0; T(s, cx, up ? y1 - 7 : y2 + 14, 'wf-vl halo', lab, 'middle'); }
+    var rot = bridge && narrow, lx = cx, ly = H - mg.b + 16;
+    if (!bridge && narrow && !x.tot && k % 3) { /* thin the month labels on small screens */ } else { var t = T(s, lx, ly, 'cat', rot ? x.sh : x.sh, rot ? 'end' : 'middle'); if (rot) t.setAttribute('transform', 'rotate(-40 ' + lx + ' ' + ly + ')'); }
+    if (x.ref) {
+      var sel = x.ref === ST.selClaim; sv('rect', { x: cx - 14, y: 4, width: 28, height: 17, rx: 8.5, class: 'ctag' + (sel ? ' sel' : '') }, s); T(s, cx, 16, 'cref' + (sel ? ' sel' : ''), x.ref, 'middle');
+    }
+    var hit = sv('rect', { x: mg.l + band * k, y: 2, width: band, height: H - 4, fill: 'transparent', tabindex: 0, role: x.ref ? 'button' : 'img', 'aria-label': x.lab + (x.d != null ? ': ' + fmS(x.d, 2) : ': ' + fmS(x.to, 2)) + (x.ref ? '. Cited as ' + x.ref + '. Press to highlight it in the draft.' : '') }, s);
+    tipOn(hit, function () {
+      var rows = x.tot ? [[x.lab, bridge ? fm(x.to, 1) : fmS(x.to, 2), !bridge && x.to < 0 ? 'bad' : '']] : [[bridge ? 'Effect on FRE' : 'Change in FRE', fmS(x.d, 2), x.d >= 0 ? 'good' : 'bad'], [bridge ? 'Running FRE' : 'Cumulative', bridge ? fm(x.to, 1) : fmS(x.to, 2)]];
+      return { t: x.lab, rows: rows, n: (x.note || '') + (x.note && x.ref && x.note.indexOf('Cited') < 0 ? ' Cited as ' + x.ref + ' in the draft.' : '') || null };
+    });
+    if (x.ref) hit.addEventListener('click', function () { selectClaim(x.ref); });
+    hit.addEventListener('keydown', function (e) { if (x.ref && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectClaim(x.ref); } });
+  });
+}
+function redrawEvid() { var b = $('#evid'); drawEvid(b, b.clientWidth, ST.tw.get()); }
+function updateEvid() {
+  var q = ST.q, E = ST.evData && ST.evQ === q ? ST.evData : null;
+  if (!E) {
+    E = ST.evData = QD[q].evidence(); ST.evQ = q;
+    var T0 = { var: ['Where the FRE gap comes from', 'Budget to actual FRE, ' + WF.PLAB.YTD + ', in $M. Gold tags show which statement in the draft cites each bar.'], hire: ['What faster hiring does to FRE, month by month', 'Change in FRE against the management forecast, ' + WF.PLAB.NTM + ', in $M, building to the twelve-month total the draft cites.'], shock: ['What weaker inflows do to FRE, month by month', 'Change in FRE against the management forecast, ' + WF.PLAB.NTM + ', in $M, building to the twelve-month total the draft cites.'] }[q];
+    $('#h-evid').textContent = T0[0]; $('#evid-sub').textContent = T0[1];
+    $('#evid').setAttribute('role', 'group'); $('#evid').setAttribute('aria-label', T0[0]);
+    var lg = $('#evid-lg'); clear(lg);
+    [['var(--s1)', 'Total'], ['var(--mint-f)', 'Raises FRE'], ['var(--coral-f)', 'Lowers FRE']].forEach(function (x) { var sp = el('span', null, null, lg); el('i', null, null, sp).style.background = x[0]; sp.appendChild(document.createTextNode(x[1])); });
+    var sp2 = el('span', null, null, lg); sp2.appendChild(document.createTextNode('Gold tag = the draft statement that uses this figure'));
+  }
+  ST.evVals = evVals(E); ST.tw.to(ST.evVals, 520); ST.tvE && ST.tvE.refresh();
+}
+function tableEvid() {
+  var E = ST.evData, it = evItems(E, ST.evVals), br = E.kind === 'bridge';
+  return { caption: br ? 'Budget to actual FRE, ' + WF.PLAB.YTD + ', $M' : 'Change in FRE by month, scenario vs forecast, $M', head: br ? ['Step', 'Amount', 'Running FRE'] : ['Month', 'Change in FRE', 'Cumulative'], rows: it.map(function (x) { return { cells: [x.lab, x.tot ? (br ? fm(x.to, 2) : fmS(x.to, 2)) : fmS(x.d, 2), x.tot ? '' : (br ? fm(x.to, 2) : fmS(x.to, 2))], cls: x.tot ? 'tot' : x.d < 0 ? 'bad' : '' }; }) };
+}
+
+/* ---------------------------------------------------------------
+   render + boot
+   --------------------------------------------------------------- */
+function render() {
+  ST.raf = 0;
+  ST.chain = WF.verifyChain(ST.run.events.slice(0, ST.shown));
+  var D = ST.D = derive();
+  syncVer(D);
+  renderRun(D); heroUpdate(D); updateGraph(D); renderGate(D); renderAgent(D); renderDraft(D); renderLineage(D); renderTrace(D); renderTamper(D); renderCtrls(D); badge(D);
+  if (ST.firstRender) { document.body.classList.add('ready'); ST.firstRender = false; }
+}
+function boot() {
+  tipInit();
+  segBuild($('#qs'), WF.QKEYS.map(function (k) { return { k: k, label: QD[k].short, title: QD[k].ask }; }), setQ);
+  segBuild($('#faults'), WF.FAULTS.map(function (f) { return { k: f.k, label: f.name, title: f.note }; }), setFault);
+  segBuild($('#autos'), [{ k: 'sup', label: 'Human approves', title: 'The normal path: a named person approves before anything is posted.' }, { k: 'auto', label: 'Agent tries to auto-publish', title: 'The agent asks to skip approval. Policy P-1 should refuse.' }], function (k) { setAuto(k === 'auto'); });
+  heroBuild();
+  ST.tw = makeTween(function (v) { var b = $('#evid'); drawEvid(b, b.clientWidth, v); });
+  ST.tvT = tableView($('#p-trace'), tableTrace); ST.tvE = tableView($('#p-evid'), tableEvid);
+  $('#bRun').addEventListener('click', play); $('#bStep').addEventListener('click', step); $('#bSkip').addEventListener('click', skip); $('#bReset').addEventListener('click', reset);
+  $('#themeBtn').addEventListener('click', function () { setTheme(THEME.cur === 'dark' ? 'paper' : 'dark'); });
+  $('#integrity').addEventListener('click', function (e) { e.stopPropagation(); toggleChk(); });
+  document.addEventListener('click', function (e) { if (!$('#chk').hidden && !e.target.closest('#chk')) toggleChk(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#chk').hidden) { toggleChk(false); $('#integrity').focus(); } });
+  $$('.btn, .seg button, .badge').forEach(function (b) { magnetic(b, 3); });
+  setMotion(RM.manual);
+  load();
+  mount($('#graph'), buildGraph);
+  mount($('#evid'), function (W) { drawEvid($('#evid'), W, ST.tw.get()); });
+  window.EV = { ST: ST, WF: WF, q: setQ, fault: setFault, auto: setAuto, play: play, step: step, skip: skip, reset: reset, approve: function () { decide('approve'); }, ret: function () { decide('return'); }, tamper: tamper, restore: restore, claim: selectClaim, agent: selectAgent, render: render,
+    checks: function () { var c = ST.chkBase ? ST.chkBase.slice() : []; if (c.length) c[4] = chainCheck(ST.chain); return c; } };
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+</script>
+</body>
+</html>

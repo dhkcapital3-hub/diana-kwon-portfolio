@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden Row Partners · Transaction &amp; fund-launch evaluator (fictional data)</title>
+<meta name="claude:search" content="An interactive evaluator for an invented alternative asset manager with two modes. Fund launch: NPV, IRR, payback, peak funding and break-even raise from a 120-month model with fee bases, whole-fund carry and team costs. Acquisition: per-unit accretion or dilution, return on capital, leverage against a covenant and a walk-away multiple. Sliders, tornado charts, heat maps, saved cases and live integrity checks.">
+<style>
+/* ===== SECTION 6 · TOKENS ===== */
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--d-fast:140ms;--d-base:260ms;--d-slow:520ms}
+body[data-theme=dark]{--page:#070b16;--panel:rgba(14,21,38,.78);--panel-solid:#0e1526;--panel2:#141d33;--line:rgba(255,255,255,.075);--hi:rgba(255,255,255,.075);--ink:#eef2fb;--mut:#7d89a6;--grid:rgba(125,137,166,.2);
+  --gold:#e3b55b;--mint:#4fd1a5;--coral:#ff6b81;--peri:#7aa2ff;--gold-f:#e3b55b;--mint-f:#4fd1a5;--coral-f:#ff6b81;--peri-f:#7aa2ff;--slate:#56637f;--s1:#5b8def;--s2:#d9769f;--s3:#bd9430;--amb1:rgba(122,162,255,.10);--amb2:rgba(227,181,91,.07);--shadow:0 18px 44px rgba(0,0,0,.34)}
+body[data-theme=paper]{--page:#f3eee3;--panel:rgba(255,253,248,.92);--panel-solid:#fffdf8;--panel2:#f6f0e3;--line:rgba(22,27,46,.11);--hi:rgba(255,255,255,.9);--ink:#161b2e;--mut:#58617b;--grid:rgba(22,27,46,.13);
+  --gold:#8a5d00;--mint:#0f7a58;--coral:#c0304a;--peri:#2f55bb;--gold-f:#b88414;--mint-f:#1f8f6c;--coral-f:#cf3b55;--peri-f:#3f66cc;--slate:#9aa3bb;--s1:#3a5fc4;--s2:#b8467c;--s3:#a07410;--amb1:rgba(63,102,204,.08);--amb2:rgba(184,132,20,.09);--shadow:0 14px 34px rgba(60,48,20,.12)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;transition:background-color .5s,color .5s}
+body.xfade *{transition:background-color .6s,color .6s,border-color .6s,fill .6s,stroke .6s!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s}
+.num,.nv,.tk,.vl,.el,output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em}
+.muted{color:var(--mut)}.small{font-size:12px}
+.good{color:var(--mint)}.bad{color:var(--coral)}.warn{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+button{font:inherit;color:inherit}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold-f);color:#111;padding:8px 12px;border-radius:8px;z-index:200}.skip:focus{left:8px}
+.ambient{position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(60vw 50vh at 14% 8%,var(--amb1),transparent 62%),radial-gradient(50vw 46vh at 88% 84%,var(--amb2),transparent 62%);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2.5%,0) scale(1.07)}}
+/* ===== intro ===== */
+.intro{position:fixed;inset:0;z-index:300;background:#070b16;transition:opacity .5s ease}.intro.out{opacity:0;pointer-events:none}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro-sub{position:absolute;left:0;right:0;top:calc(50% + 62px);text-align:center;color:#a9b5d1;font:500 13px var(--sans);letter-spacing:.28em;text-transform:uppercase;opacity:0}
+.intro-sub small{display:block;margin-top:14px;letter-spacing:.06em;text-transform:none;color:#6c7794;font-size:11.5px}
+/* ===== header ===== */
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:12px 28px;background:color-mix(in srgb,var(--page) 78%,transparent);backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 240px}
+.brand svg{flex:none}.brand b{display:block;font:600 17px var(--serif);letter-spacing:-.005em}.brand span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:9px;font:600 12px var(--mono);color:var(--mut);cursor:pointer;transition:background var(--d-fast),color var(--d-fast),transform var(--d-fast)}
+.seg button:hover{color:var(--ink)}.seg button:active{transform:scale(.95)}
+.seg button[aria-checked=true]{background:var(--gold-f);color:#14110a;box-shadow:0 1px 8px color-mix(in srgb,var(--gold-f) 40%,transparent)}
+.ctrl{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:8px 12px;border-radius:10px;font:600 12px var(--sans);cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:transform var(--d-fast),background var(--d-fast),border-color var(--d-fast)}
+.btn:hover{border-color:var(--mut)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;padding:6px 10px;font-weight:500;color:var(--mut)}.btn.ghost:hover{color:var(--ink)}
+kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--mut)}
+.badge{display:inline-flex;gap:8px;align-items:center;border-radius:999px;padding:7px 13px;font:600 12px var(--sans);border:1px solid;cursor:pointer;background:transparent;max-width:320px}
+.badge .bg-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge.ok{color:var(--mint);border-color:color-mix(in srgb,var(--mint-f) 45%,transparent);background:color-mix(in srgb,var(--mint-f) 10%,transparent);animation:pulse 3.2s ease-in-out infinite}
+.badge.fail{color:var(--coral);border-color:var(--coral-f);background:color-mix(in srgb,var(--coral-f) 14%,transparent)}
+@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--mint-f) 0%,transparent),0 0 14px color-mix(in srgb,var(--mint-f) 30%,transparent)}}
+#chk{position:absolute;right:28px;top:62px;z-index:60;width:min(440px,calc(100vw - 24px));background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+#chk h3{font-size:16px;margin-bottom:2px}#chk ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#chk li{display:flex;gap:10px;align-items:flex-start}#chk li .gl{font-weight:700}#chk li.ok .gl{color:var(--mint)}#chk li.bad .gl{color:var(--coral)}#chk b{font-size:12.5px;font-weight:600;display:block}#chk small{color:var(--mut);font-size:11.5px}
+.fiction{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--mut);padding:8px 16px;border-bottom:1px dashed var(--line)}.fiction b{color:var(--gold);font-weight:600}
+/* ===== layout ===== */
+main{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:20px 28px 40px}
+.hero{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:16px}
+.p-bridge{grid-column:span 7}.p-story{grid-column:span 5}.p-river{grid-column:span 7}.p-wk{grid-column:span 5}.p-scn{grid-column:span 5}.p-mc{grid-column:span 7}.p-heat{grid-column:span 12}
+.panel,.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:inset 0 1px 0 var(--hi),var(--shadow);backdrop-filter:blur(14px) saturate(1.2);transition:border-color var(--d-base),background-color .5s,box-shadow var(--d-base)}
+.panel{padding:18px 20px 16px;min-width:0}
+.panel:focus-visible,.card:focus-visible{outline-offset:2px;border-radius:16px}
+.panel.ping{animation:ping 1.1s ease}@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold-f) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+body:not(.ready) .panel,body:not(.ready) .hcard,body:not(.ready) header.top,body:not(.ready) .fiction{opacity:0}
+body.ready .panel,body.ready .hcard{animation:assemble var(--d-slow) cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes assemble{from{opacity:0;transform:translateY(18px) scale(.985)}}
+body.ready header.top{animation:fadein .6s ease backwards}@keyframes fadein{from{opacity:0}}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.ph>div{min-width:0;flex:1 1 200px}.tbl-btn{flex:none;white-space:nowrap}.ph h2{font-size:20px}.sub{margin:3px 0 0;color:var(--mut);font-size:12.5px;max-width:62ch}
+.viz{position:relative}
+.show-table .viz{display:none}.tbl{overflow:auto}
+/* ===== hero ===== */
+.hcard{padding:16px 18px 14px;display:flex;flex-direction:column;gap:7px;min-height:262px;min-width:0;transition:transform var(--d-fast),border-color var(--d-base)}
+.hcard:hover{border-color:color-mix(in srgb,var(--gold-f) 45%,var(--line))}.hcard:active{transform:scale(.985)}
+.hcard.lead{border-top:2px solid var(--gold-f)}
+.hc-top{display:flex;justify-content:space-between;align-items:center}.lbl{font:600 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}.per{font:600 11px var(--mono);color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.num.big{font-size:34px;line-height:1.08;font-weight:600;letter-spacing:-.025em;white-space:nowrap}
+.spark{height:38px;margin:2px -2px}.spark svg{display:block;overflow:visible}
+.sp-line{fill:none;stroke:var(--peri-f);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.sp-area{fill:var(--peri-f);opacity:.1}.sp-dot{fill:var(--gold-f);stroke:var(--panel-solid);stroke-width:2}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font:600 11.5px var(--mono);border:1px solid var(--line);white-space:nowrap}
+.chip.good{color:var(--mint);border-color:color-mix(in srgb,var(--mint-f) 40%,transparent);background:color-mix(in srgb,var(--mint-f) 9%,transparent)}
+.chip.bad{color:var(--coral);border-color:color-mix(in srgb,var(--coral-f) 45%,transparent);background:color-mix(in srgb,var(--coral-f) 9%,transparent)}
+.chip.flat{color:var(--mut)}.chip .gl{font-size:9px}
+.why{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink)}.def{margin:auto 0 0;font-size:11.5px;color:var(--mut)}
+/* ===== bridge ===== */
+.bridge-head{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px;margin:2px 0 6px;color:var(--mut)}.bridge-head .hl{color:var(--ink);font-weight:600;font-size:15px}.bridge-head .chip{margin-left:8px}
+svg{display:block;max-width:100%}
+svg .gl{stroke:var(--grid);stroke-width:1}svg .ax0{stroke:var(--mut);stroke-width:1.2}svg .tk{fill:var(--mut);font-size:11px}svg .cat{fill:var(--mut);font:11.5px var(--sans)}svg .cap{fill:var(--mut);font:11px var(--sans)}svg .vl{fill:var(--ink);font-size:11.5px;font-weight:600}
+svg .bar.up{fill:var(--mint-f)}svg .bar.dn{fill:var(--coral-f)}svg .bar.tot{fill:var(--gold-f)}svg .cn{stroke:var(--mut);stroke-dasharray:2 3;stroke-width:1}
+svg rect[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+/* ===== river ===== */
+.pcv{position:absolute;left:0;top:0;pointer-events:none}
+svg .lk{fill:none;stroke-opacity:.32;transition:stroke-opacity var(--d-fast)}svg .lk:hover{stroke-opacity:.62}
+svg .lk.in,svg .nd.in{stroke:var(--peri-f)}svg .lk.out,svg .nd.out{stroke:var(--slate)}svg .lk.gold,svg .nd.gold{stroke:var(--gold-f)}svg .lk.good,svg .nd.good{stroke:var(--mint-f)}svg .lk.warn,svg .nd.warn{stroke:var(--coral-f)}
+svg .nd{stroke:none}svg .nd.in{fill:var(--peri-f)}svg .nd.out{fill:var(--slate)}svg .nd.gold{fill:var(--gold-f)}svg .nd.good{fill:var(--mint-f)}svg .nd.warn{fill:var(--coral-f)}svg .nd.pool{fill:var(--gold-f)}
+svg .nl{fill:var(--ink);font:12px var(--sans)}svg .nv{fill:var(--mut);font-size:11px}
+/* ===== 13-week ===== */
+svg .floor{stroke:var(--coral-f);stroke-dasharray:6 4;stroke-width:1.5}svg .fl{fill:var(--coral);font:600 11px var(--sans)}svg .zone{fill:var(--coral-f);opacity:.09}
+svg .cash-line{fill:none;stroke:var(--gold-f);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+svg .mk{fill:var(--gold-f);stroke:var(--panel-solid);stroke-width:2}svg .mk.br{fill:var(--coral-f);animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 2px var(--coral-f))}50%{filter:drop-shadow(0 0 10px var(--coral-f))}}
+svg .ring{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+/* ===== scenario ===== */
+.sl{padding:8px 0 4px;border-bottom:1px solid var(--line)}.sl:last-child{border:0}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sl-l{font:600 13px var(--sans)}.sl-v{font-size:13px;color:var(--mut)}.sl-v.on{color:var(--gold);font-weight:700}
+.sl-e{font-size:11.5px;color:var(--mut);margin-top:-1px;min-height:17px}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;margin:0}
+.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--peri-f) var(--p,50%),var(--grid) var(--p,50%))}
+.rng::-moz-range-track{height:4px;border-radius:2px;background:var(--grid)}.rng::-moz-range-progress{height:4px;border-radius:2px;background:var(--peri-f)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold-f);border:3px solid var(--panel-solid);box-shadow:0 0 0 1.5px var(--gold-f);margin-top:-8px;transition:transform var(--d-fast)}
+.rng::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold-f);border:3px solid var(--panel-solid);box-shadow:0 0 0 1.5px var(--gold-f)}
+.rng:active::-webkit-slider-thumb{transform:scale(1.18)}
+.scn-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 12px;flex-wrap:wrap}.scn-bar .state{font:600 12px var(--mono);color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.kp{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}.kp .kv{font-size:18px;font-weight:600}.kp .chip{font-size:10.5px;padding:1px 7px;align-self:flex-start;max-width:100%;overflow:hidden}
+.saved{display:grid;gap:6px;margin-top:8px}.sv{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:7px 10px;flex-wrap:wrap}
+.sv-h{display:flex;gap:8px;align-items:baseline;min-width:0;flex:1 1 150px}.sv-h b{color:var(--ink)}.sv-b{display:flex;gap:10px;font-size:11.5px;color:var(--mut)}.sw{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;align-self:center}
+.mini{border:1px solid var(--line);background:transparent;border-radius:8px;padding:3px 9px;font:600 11px var(--sans);cursor:pointer;color:var(--mut)}.mini:hover{color:var(--ink);border-color:var(--mut)}.mini.x{padding:3px 8px}
+svg .cl{fill:none;stroke-linejoin:round;stroke-linecap:round}svg .el{fill:var(--ink);font-size:11px}svg .guide{stroke:var(--mut);stroke-width:1}
+/* ===== monte carlo ===== */
+.mc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:2px 0 8px}
+.bigp{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}.bigp.good{color:var(--mint)}.bigp.warn{color:var(--gold)}.bigp.bad{color:var(--coral)}
+.mc-cap{font-size:12.5px;color:var(--mut);max-width:32ch;margin-top:4px}.mc-prog{min-width:170px;font:600 11.5px var(--mono);color:var(--mut)}.prog{height:4px;border-radius:2px;background:var(--grid);margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--peri-f);transition:width 80ms linear}
+svg .hb{fill:var(--peri-f);opacity:.75}svg .hb.lo{fill:var(--coral-f);opacity:.9}svg .band.b1{fill:var(--peri-f);opacity:.17}svg .band.b2{fill:var(--peri-f);opacity:.3}svg .med{fill:none;stroke:var(--gold-f);stroke-width:2.5;stroke-linejoin:round}svg .hist{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}svg .now{stroke:var(--mut);stroke-dasharray:2 4}
+.stale .viz{opacity:.4;transition:opacity var(--d-base)}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* ===== heatmap ===== */
+#hm-wrap{position:relative;overflow-x:auto}
+.hm{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(12,minmax(46px,1fr)) minmax(64px,.9fr);gap:3px;min-width:720px}
+.hr{display:contents}.rl{display:flex;align-items:center;font-size:12.5px;color:var(--ink);padding-right:8px}.hh .rl{color:var(--mut);font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.ch{font:600 11px var(--mono);color:var(--mut);text-align:center;padding:2px 0}.ch.dim{opacity:.45}.ch.tot{color:var(--gold)}
+.hcell{border:0;border-radius:8px;min-height:40px;font:600 11.5px var(--mono);color:var(--ink);background:color-mix(in srgb,var(--hc,var(--grid)) var(--ha,0%),var(--panel2));cursor:pointer;transition:transform var(--d-fast),box-shadow var(--d-fast),opacity var(--d-base),background-color var(--d-slow);padding:0}
+.hcell:hover{transform:scale(1.07);z-index:2;box-shadow:0 0 0 2px var(--ink)}.hcell:active{transform:scale(.97)}.hcell.dim{opacity:.4}.hcell.flag{box-shadow:inset 0 0 0 1.5px var(--hc)}.hcell.tot{border:1px solid var(--line)}
+body[data-theme=paper] .hcell{color:var(--ink)}
+.drill{position:absolute;inset:0;background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;padding:16px 18px;z-index:5;overflow:auto;transform-origin:0 0;box-shadow:var(--shadow)}
+.drill[hidden]{display:none}.dr-h{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}.dr-t{flex:1 1 220px}.dr-t h3{font-size:20px}.dr-t p{margin:2px 0 0;font-size:12.5px}.dr-tot{font-size:16px;font-weight:700}
+.dr-tb{display:grid;gap:2px}.dr-r{display:grid;grid-template-columns:minmax(150px,1.6fr) 78px 78px minmax(140px,1.1fr) minmax(70px,.8fr);gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12.5px}
+.dr-r.dr-hd{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.dr-r .n{text-align:right;font-size:12px}.dr-r .an small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
+.bw{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}.bw i{display:block;height:100%;border-radius:4px}.bw i.o{background:var(--coral-f)}.bw i.u{background:var(--mint-f)}
+/* ===== story ===== */
+#story{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px;counter-reset:s}
+#story li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+#story li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold-f);color:var(--gold);font:700 13px var(--mono)}
+#story h3{font:600 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:2px 0 3px}#story p{margin:0;font-size:14px;line-height:1.55}
+#story p.regen{animation:regen .9s ease}@keyframes regen{0%{opacity:.15;transform:translateX(-6px);background:color-mix(in srgb,var(--gold-f) 18%,transparent)}100%{opacity:1;transform:none;background:transparent}}
+.meta{font:600 11px var(--mono);color:var(--mut);margin-top:12px}
+/* ===== tables ===== */
+.dt{width:100%;border-collapse:collapse;font-size:12px}.dt caption{text-align:left;color:var(--mut);padding:0 0 8px;font-size:12px}.dt th,.dt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}.dt thead th{font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}.dt .n{text-align:right;font-family:var(--mono)}.dt tr.bad td,.dt tr.bad th{color:var(--coral)}.dt tr.tot th,.dt tr.tot td{font-weight:700}
+/* ===== tooltip ===== */
+.tip{position:fixed;left:0;top:0;z-index:400;pointer-events:none;opacity:0;background:var(--panel-solid);border:1px solid var(--line);border-radius:10px;padding:9px 11px;box-shadow:var(--shadow);font-size:12px;max-width:270px;transition:opacity var(--d-fast)}.tip.on{opacity:1}
+.tip-t{font:600 12.5px var(--sans);margin-bottom:5px}.tip-r{display:flex;justify-content:space-between;gap:16px;padding:1.5px 0}.tip-k{color:var(--mut)}.tip-v{font-family:var(--mono);font-variant-numeric:tabular-nums}.tip-r.good .tip-v{color:var(--mint)}.tip-r.bad .tip-v{color:var(--coral)}.tip-n{margin-top:6px;color:var(--mut);font-size:11px;line-height:1.4;border-top:1px solid var(--line);padding-top:5px}
+/* ===== palette ===== */
+.pal{position:fixed;inset:0;z-index:350;background:rgba(4,7,14,.55);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}.pal[hidden]{display:none}
+.pal-b{width:min(600px,calc(100vw - 24px));background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+#pal-q{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:500 16px var(--sans);padding:16px 18px;outline:none}#pal-q:focus-visible{outline:none;box-shadow:inset 0 -2px 0 var(--gold-f)}
+#pal-l{max-height:min(52vh,420px);overflow:auto;padding:6px}.pi{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:9px;cursor:pointer}.pi.on{background:color-mix(in srgb,var(--gold-f) 14%,transparent)}.pg{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);width:64px;flex:none}.pt{font-size:14px}
+.pal-f{padding:8px 16px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}.pal-empty{padding:14px}
+/* ===== footer ===== */
+footer{max-width:1560px;margin:0 auto;padding:6px 28px 60px;position:relative;z-index:1;color:var(--mut);font-size:12px;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}footer b{color:var(--ink);font-weight:600}footer p{margin:0}.hint{grid-column:1/-1;margin-top:8px}
+/* ===== responsive ===== */
+@media (max-width:1180px){
+ .hero{grid-template-columns:repeat(6,1fr)}.hero .hcard:nth-child(-n+3){grid-column:span 2}.hero .hcard:nth-child(n+4){grid-column:span 3}
+ .p-bridge,.p-story,.p-river,.p-wk,.p-scn,.p-mc,.p-heat{grid-column:span 12}
+ header.top,main,footer{padding-left:20px;padding-right:20px}.kpis{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:700px){
+ html{scroll-snap-type:y proximity}
+ header.top{padding:10px 14px;gap:10px}.brand span{display:none}.brand{flex:1 1 auto}.brand b{font-size:16px}
+ .seg{width:100%;order:3}.seg button{flex:1;padding:8px 4px}.ctrl{margin-left:auto}.badge .bg-t{max-width:112px}.btn .kbd-l{display:none}
+ main{padding:14px 14px 30px}.hero{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -14px;padding:2px 14px 10px;-webkit-overflow-scrolling:touch}.hero .hcard{flex:0 0 84%;scroll-snap-align:center;min-height:248px}
+ .grid{gap:14px}.panel{padding:16px 14px 14px;scroll-snap-align:start;scroll-margin-top:96px}.ph{flex-wrap:wrap}.ph h2{font-size:19px}
+ .num.big{font-size:32px}.kpis{grid-template-columns:repeat(2,1fr)}.bigp{font-size:38px}
+ .dr-r{grid-template-columns:1fr 62px 62px;row-gap:4px}.dr-r .n:nth-child(4){grid-column:1/3;text-align:left}.dr-r .bw{grid-column:3}.dr-r.dr-hd span:nth-child(n+4){display:none}
+ .drill{position:fixed;inset:70px 8px 8px;z-index:60}#story p{font-size:14px}#chk{right:12px;top:108px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+
+#hm-wrap:has(.drill:not([hidden])){overflow:visible}
+
+
+/* ===== evaluator additions ===== */
+.hero{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kcard{min-height:0;gap:6px;padding:13px 17px 13px;justify-content:flex-start;border-top:2px solid transparent}.kcard.lead{border-top-color:var(--gold-f)}.kcard .hc-top{min-height:22px}
+.kcard .num.big{font-size:30px}.kcard .num.good{color:var(--mint)}.kcard .num.bad{color:var(--coral)}.kcard .num.warn{color:var(--gold)}
+.kcard .chips{min-width:0}.kcard .chip{white-space:normal;max-width:100%}
+.kcard .why{color:var(--mut);font-size:12.5px;line-height:1.4;margin:0}.kcard .def{font-size:11.5px;margin:auto 0 0}
+.cols{display:grid;grid-template-columns:minmax(330px,376px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.colL{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;border-radius:16px;scrollbar-width:thin;scrollbar-color:var(--grid) transparent;padding:2px}
+.colR{margin-top:0}
+.colR .panel{grid-column:span 12}.colR .panel.h6{grid-column:span 6}.colR .panel.h7{grid-column:span 7}.colR .panel.h5{grid-column:span 5}
+.p-asm .ph{margin-bottom:8px}
+.presets{display:flex;width:100%}.presets button{flex:1;padding:8px 4px;font-family:var(--sans);font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blurb{margin:10px 0 0;font-size:13px;color:var(--ink);line-height:1.45}
+.terms-d{margin:8px 0 2px;border-top:1px solid var(--line);padding-top:8px}.terms-d summary{cursor:pointer;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);list-style-position:inside}.terms-d summary:hover{color:var(--ink)}.terms{margin:8px 0 2px;font-size:12px;color:var(--mut);line-height:1.5}
+.p-asm .scn-bar{margin:8px 0 4px}
+.sl{padding:4px 0 1px}.p-asm .rng{height:22px}.sl-l{cursor:pointer}.sl-v{white-space:nowrap}
+.sl-e{min-height:15px;font-size:11.5px;margin-top:-2px}.sl-e b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.sl-e b.good{color:var(--mint)}.sl-e b.bad{color:var(--coral)}
+.rng:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+#p-story .ph{margin-bottom:4px}
+.meta{font-weight:500;font-family:var(--sans);line-height:1.5}
+.sv .sv-b{flex-wrap:wrap;row-gap:2px}.sv .sv-b span{white-space:nowrap}
+.sv-x{margin-left:auto;display:flex;gap:6px}
+.saved:empty{display:none}.saved .note{font-size:11.5px;color:var(--mut);margin:2px 0 0}
+/* chart classes */
+svg .s-fee{fill:var(--s1)}svg .s-perf{fill:var(--s3)}svg .s-team{fill:var(--slate)}svg .s-launch{fill:var(--s2)}
+svg .seg-r{stroke:var(--panel-solid);stroke-width:1.6}
+svg .ln-fre{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}svg .dot-fre{fill:var(--ink);stroke:var(--panel-solid);stroke-width:2}
+svg .halo{paint-order:stroke;stroke:var(--panel-solid);stroke-width:3.5px;stroke-linejoin:round}
+svg .ring-sel{fill:none;stroke:var(--gold-f);stroke-width:2}
+svg .cum{fill:none;stroke:var(--gold-f);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+svg .area-n{fill:var(--coral-f);opacity:.16}svg .area-p{fill:var(--mint-f);opacity:.16}
+svg .ov{fill:none;stroke-width:1.8;stroke-dasharray:5 4;stroke-linejoin:round}
+svg .mk.ok{fill:var(--mint-f)}svg .mk.pk{fill:var(--coral-f)}
+svg .l-c{fill:none;stroke:var(--s1);stroke-width:2;stroke-dasharray:6 4}svg .l-i{fill:none;stroke:var(--s2);stroke-width:1.8}svg .l-f{fill:none;stroke:var(--s3);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+svg .bar.base{fill:var(--s1)}svg .bar.pf{fill:var(--s1)}svg .bar.pf.over{fill:var(--coral-f)}svg .bar.sel{stroke:var(--gold-f);stroke-width:2}
+svg .sa{fill:var(--panel-solid);stroke:var(--ink);stroke-width:2}
+svg .tick-ov{stroke-width:2.4;stroke-linecap:round}
+svg .cut{stroke:var(--panel-solid);stroke-width:3.2;stroke-linecap:round}
+svg .tn.up{fill:var(--mint-f)}svg .tn.dn{fill:var(--coral-f)}svg .tn-l{fill:var(--ink);font:12px var(--sans)}svg .tn-l.halo{stroke-width:4px}
+svg .tn-v{fill:var(--ink);font:600 11px var(--mono)}svg .tn-s{fill:var(--mut);font:11px var(--sans)}svg tspan.tn-s{font-weight:400}
+svg .axl{fill:var(--mut);font:11px var(--sans)}
+/* heat grid */
+.hg{display:grid;grid-template-columns:62px repeat(var(--cols,5),minmax(0,1fr));gap:3px}
+.hg-c{font:600 10.5px var(--sans);color:var(--mut)}.hg-ch,.hg-rh{font:600 11px var(--mono);color:var(--mut);display:flex;align-items:center}.hg-ch{justify-content:center;padding:2px 0}.hg-rh{padding-right:4px}
+.hg .hcell{min-height:44px;font-size:11.5px}.hcell.base{box-shadow:0 0 0 2px var(--gold-f)}.hcell.base:hover{box-shadow:0 0 0 2px var(--ink)}
+.hg-ax{display:flex;justify-content:space-between;font:11px var(--sans);color:var(--mut);margin-top:6px;gap:12px}
+/* sources & uses */
+.su{display:grid;grid-template-columns:1fr;gap:16px}.su h3{font:600 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.su .dt td.n,.su .dt th.n{width:1%;white-space:nowrap}.su .dt th{font-weight:400;color:var(--ink);font-size:12.5px}.su .dt td{font-size:12.5px}.su .dt tr.tot th,.su .dt tr.tot td{border-top:1px solid var(--mut)}
+.su .facts{display:grid;gap:7px;margin:0;padding:12px 0 0;border-top:1px solid var(--line)}
+.fact{display:flex;justify-content:space-between;gap:16px;font-size:12.5px;align-items:baseline}.fact span:first-child{color:var(--mut)}.fact b{font:600 12.5px var(--mono);text-align:right}
+.live{display:none}
+/* ===== responsive ===== */
+@media (max-width:1180px){
+  .hero{grid-template-columns:repeat(6,minmax(0,1fr))}.hero .hcard:nth-child(-n+3){grid-column:span 2}.hero .hcard:nth-child(n+4){grid-column:span 3}
+  .cols{display:flex;flex-direction:column;gap:16px;align-items:stretch}.colL,.colR{display:contents}.colL{position:static}
+  .p-asm{order:-1;scroll-margin-top:96px}#p-story{order:-2}
+  .colR .panel,.colR .panel.h6,.colR .panel.h7,.colR .panel.h5{grid-column:auto}
+  .live{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;gap:6px;justify-content:space-between;background:color-mix(in srgb,var(--panel-solid) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);transform:translateY(140%);transition:transform var(--d-base) cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .live.on{transform:none;pointer-events:auto}.live div{display:flex;flex-direction:column;min-width:0;align-items:flex-start}.live small{font:600 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap}.live b{font:600 16px var(--mono);white-space:nowrap}
+  .live b.good{color:var(--mint)}.live b.bad{color:var(--coral)}.live b.warn{color:var(--gold)}
+  main{padding-bottom:84px}
+}
+@media (max-width:700px){
+  .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin:0;padding:0;gap:10px}.hero .hcard,.hero .hcard:nth-child(-n+3),.hero .hcard:nth-child(n+4){grid-column:auto;flex:none;min-height:0}.hero .hcard:first-child{grid-column:1/-1}
+  .kcard{padding:13px 14px 12px}.kcard .num.big{font-size:28px}.kcard .why{font-size:12px}
+  .presets button{font-size:11.5px;padding:8px 2px}
+  .hg{grid-template-columns:54px repeat(var(--cols,5),minmax(0,1fr))}.hg .hcell{min-height:40px;font-size:11px}
+  #themeLbl{display:none}#themeBtn{padding:8px 10px}.badge{padding:7px 11px}.badge .bg-t{max-width:none}
+  #modes{order:3;width:100%}#modes button{flex:1}
+}
+
+</style>
+</head>
+<body data-theme="dark">
+<a class="skip" href="#main">Skip to the evaluator</a>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="none" stroke="#e3b55b" stroke-width="1.6"/><path d="M8 24V10m6 14V14m6 10V8m6 16V16" stroke="#e3b55b" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><b>Halden Row Partners</b><span>Transaction &amp; fund-launch evaluator · illustrative · USD</span></div>
+  </div>
+  <div class="seg" id="modes" role="radiogroup" aria-label="What to evaluate">
+    <button type="button" role="radio" data-m="fund" aria-checked="true" tabindex="0">Fund launch</button>
+    <button type="button" role="radio" data-m="acq" aria-checked="false" tabindex="-1">Acquisition</button>
+  </div>
+  <div class="ctrl">
+    <button id="integrity" class="badge ok" type="button" aria-expanded="false" aria-controls="chk"><span class="bg-i">✓</span><span class="bg-t">Integrity</span></button>
+    <button id="themeBtn" class="btn" type="button" aria-pressed="false" aria-label="Switch theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="themeLbl">Board paper</span></button>
+  </div>
+  <div id="chk" hidden role="region" aria-label="Integrity checks"></div>
+</header>
+<div class="fiction"><b>Fictional data.</b> Halden Row Partners is the same invented alternative asset manager as in the CFO command centre: $187M fee-related earnings, 1.42× leverage, units at $10.00. The funds and targets here are invented. Every number is computed live by the model in this file.</div>
+
+<main id="main">
+  <section id="hero" class="hero" aria-label="Headline results"></section>
+  <div class="cols">
+    <aside class="colL" aria-label="Assumptions">
+      <section class="panel p-asm" id="p-asm">
+        <header class="ph"><div><h2 id="h-asm">Assumptions</h2></div></header>
+        <div class="seg presets" id="presets" role="radiogroup" aria-label="Starting case"></div>
+        <p class="blurb" id="blurb"></p>
+        <div class="scn-bar"><span class="state" id="scn-state">Preset terms</span><span><button id="btnReset" class="btn" type="button">Reset</button> <button id="btnSave" class="btn" type="button">Save case</button></span></div>
+        <div id="sliders"></div>
+        <details class="terms-d"><summary id="terms-s">Fixed terms</summary><p class="terms" id="terms"></p></details>
+        <div class="saved" id="saved" aria-live="polite"></div>
+      </section>
+    </aside>
+    <div class="colR grid" id="colR"></div>
+  </div>
+</main>
+<footer>
+  <p><b>Definitions.</b> FRE = fee revenue less team, non-compensation, set-up and distribution costs. NPV = the present value of monthly after-tax cash to Halden over 120 months: FRE plus performance income, taxed at 22%, plus the flows on Halden’s own commitment. No terminal value and no value for a successor fund. Accretion is the change in FRE earnings per unit, (FRE − interest) × (1 − 22%) ÷ units, versus Halden alone.</p>
+  <p><b>Fund model.</b> Commitments ramp from first close to final close; capital is drawn at a capped pace and returned over the term. Fees run from each commitment date with no retroactive catch-up, and Halden’s own commitment pays none. Carry is whole-fund over a hurdle with a full catch-up; part is paid as earned and the rest is trued up at the end. The evergreen vehicle charges a NAV fee and a monthly incentive fee above its hurdle, and Halden’s own capital in it is assumed redeemed at par in month 120.</p>
+  <p><b>Acquisition model.</b> Price is a multiple of target FRE plus 1.5% fees. Units are issued at $10.00; debt costs the rate shown and is not repaid in the model. Cost synergies phase in over three years on target costs; revenue synergies earn a 60% margin. Integration cost is spread 60/40 over years 1 and 2 and sits outside the headline bars. The walk-away multiple is the lower of year-3 accretion = 0 and year-5 return on capital = Halden’s 10.5% cost of capital.</p>
+  <p><b>Scope.</b> Illustrative parameters, not market data, and not a recommendation. Amortisation of acquired intangibles, purchase accounting and fund-level financing are ignored. The narrative is written from the model’s numbers by fixed templates; no language model is involved. Click any integrity check to see the arithmetic it re-runs.</p>
+</footer>
+<div id="live" class="live" aria-hidden="true"></div>
+<script>
+/* =====================================================================
+   TRANSACTION & FUND-LAUNCH MODEL · Halden Row Partners (fictional)
+   Pure functions, no DOM. Every number on the page comes from here.
+   Units: $M unless stated. Months m = 0..119 for fund launches, years for M&A.
+   ===================================================================== */
+var TX = (function () {
+  'use strict';
+  var H = 120;
+  /* Same fictional firm as the CFO command centre: LTM FRE $187M, net debt $266M (1.42x). */
+  var HAL = { ltmFRE: 187.0, ltmFee: 405.6, netDebt: 266.0, units: 411.4, price: 10.0, g: 0.08, rate: 0.056, tax: 0.22, wacc: 0.105, cov: 3.0 };
+  HAL.mktCap = HAL.units * HAL.price; HAL.multiple = HAL.mktCap / HAL.ltmFRE; HAL.margin = HAL.ltmFRE / HAL.ltmFee;
+
+  /* ---------------- FUND LAUNCH ---------------- */
+  var FUND_PRESETS = {
+    dl: {
+      key: 'dl', name: 'Direct lending fund', blurb: 'Drawdown fund, fees on invested capital, whole-fund carry.', kind: 'drawdown', basis: 'invested',
+      raise: 5000, fee: 1.00, stepDown: 1, carry: 15, hurdle: 6, gross: 10.5, firstClose: 6, closeMonths: 15, f1: 0.35, ip: 48, term: 96, deploy: 30,
+      hc: 22, costHead: 0.62, setup: 6, dist: 0.6, gp: 2.0, carryEarly: 0.3, disc: 11
+    },
+    hv: {
+      key: 'hv', name: 'Hybrid value fund', blurb: 'Drawdown fund, fees on commitments then invested, higher carry.', kind: 'drawdown', basis: 'cti',
+      raise: 4000, fee: 1.50, stepDown: 0.85, carry: 20, hurdle: 7, gross: 14.0, firstClose: 9, closeMonths: 18, f1: 0.3, ip: 60, term: 108, deploy: 36,
+      hc: 26, costHead: 0.65, setup: 8, dist: 0.8, gp: 3.0, carryEarly: 0.0, disc: 11
+    },
+    ev: {
+      key: 'ev', name: 'Evergreen income vehicle', blurb: 'Retirement-channel NAV fund, NAV fee plus incentive fee, upfront distribution cost.', kind: 'evergreen', basis: 'nav',
+      raise: 4000, fee: 1.25, stepDown: 1, carry: 12.5, hurdle: 5, gross: 7.5, firstClose: 6, closeMonths: 24, f1: 0.0, ip: 0, term: 0, deploy: 24,
+      hc: 20, costHead: 0.55, setup: 7, dist: 1.5, gp: 4.0, carryEarly: 1.0, disc: 11
+    }
+  };
+  var FUND_KEYS = ['raise', 'fee', 'gross', 'deploy', 'closeMonths', 'hc', 'gp', 'disc'];
+
+  function fundRun(p) {
+    var n = H, z = function () { return new Float64Array(n); };
+    var commit = z(), draw = z(), roc = z(), inv = z(), basis = z(), fee = z(), prof = z(), comp = z(), nonc = z(), setup = z(), dist = z(), fre = z(), A = z(), carryCash = z(), incent = z(), gpFlow = z(), cf = z(), cum = z(), heads = z();
+    var ever = p.kind === 'evergreen', F = Math.max(0, Math.round(p.firstClose)), R = F + Math.max(1, Math.round(p.closeMonths));
+    var g = p.gp / 100, raise = p.raise, ip = Math.round(p.ip), tE = F + Math.round(p.term), t0 = F + ip;
+    var D = ever ? Math.max(1, p.closeMonths) : Math.max(3, Math.min(p.deploy, ip - 3)), dcap = raise / D, drawn = 0;
+    var Pcum = 0, Hcum = 0, Amax = 0, earlyPaid = 0, early = z();
+    var gross = p.gross / 100, hurdle = p.hurdle / 100, feeR = p.fee / 100, carryR = p.carry / 100;
+    for (var t = 0; t < n; t++) {
+      var prevC = t ? commit[t - 1] : 0, prevI = t ? inv[t - 1] : 0;
+      if (ever) {
+        commit[t] = t < F ? 0 : raise * Math.min(1, (t - F + 1) / (R - F));
+        inv[t] = commit[t]; draw[t] = Math.max(0, inv[t] - prevI);
+      } else {
+        commit[t] = t < F ? 0 : t >= R ? raise : raise * (p.f1 + (1 - p.f1) * (t - F) / (R - F));
+        draw[t] = (t >= F + 2 && drawn < raise - 1e-9) ? Math.min(commit[t] - drawn, dcap) : 0;
+        drawn += draw[t];
+        roc[t] = (t >= t0 && t < tE) ? prevI / (tE - t) : 0;
+        inv[t] = prevI + draw[t] - roc[t];
+        if (t >= tE) inv[t] = 0;
+      }
+      /* fee basis and fees (GP capital pays no fee) */
+      var rate = feeR;
+      if (ever) basis[t] = inv[t];
+      else if (p.basis === 'invested') basis[t] = inv[t];
+      else { basis[t] = t < t0 ? commit[t] : inv[t]; if (t >= t0) rate = feeR * p.stepDown; }
+      fee[t] = rate / 12 * (1 - g) * basis[t];
+      prof[t] = inv[t] * gross / 12;
+      var lpProfit = (1 - g) * prof[t] - fee[t];
+      if (ever) {
+        var net = (gross - feeR) / 12 - hurdle / 12;
+        incent[t] = net > 0 ? carryR * (1 - g) * inv[t] * net : 0;
+      } else {
+        Pcum += lpProfit; Hcum += hurdle / 12 * (1 - g) * inv[t];
+        A[t] = Pcum > 0 ? Math.min(Math.max(0, Pcum - Hcum), carryR * Pcum) : 0;
+        if (A[t] > Amax) Amax = A[t];
+        var tgt = p.carryEarly * Amax; early[t] = tgt - earlyPaid; earlyPaid = tgt; carryCash[t] = early[t];
+      }
+      /* team and costs */
+      var hc;
+      if (ever) hc = p.hc * Math.min(1, 0.5 + 0.5 * t / 12);
+      else hc = t < t0 ? p.hc * Math.min(1, 0.5 + 0.5 * t / 12) : t < tE ? p.hc * 0.5 : 0;
+      heads[t] = hc;
+      comp[t] = hc * p.costHead / 12 * Math.pow(1.04, Math.floor(t / 12));
+      nonc[t] = 0.4 * comp[t];
+      setup[t] = t < Math.max(F, 1) ? p.setup / Math.max(F, 1) : 0;
+      dist[t] = p.dist / 100 * Math.max(0, commit[t] - prevC);
+      fre[t] = fee[t] - comp[t] - nonc[t] - setup[t] - dist[t];
+    }
+    var tLast = ever ? n - 1 : Math.min(n - 1, tE - 1);
+    var carryTotal = 0, earlyTotal = 0, i;
+    if (!ever) { for (i = 0; i < n; i++) earlyTotal += early[i]; carryTotal = A[tLast]; carryCash[tLast] += carryTotal - earlyTotal; }
+    /* GP capital flows and after-tax cash */
+    for (t = 0; t < n; t++) {
+      if (ever) { gpFlow[t] = -g * draw[t] + g * inv[t] * gross / 12 + (t === n - 1 ? g * inv[t] : 0); }
+      else gpFlow[t] = -g * draw[t] + g * roc[t] + g * inv[t] * gross / 12;
+      var perf = ever ? incent[t] : carryCash[t];
+      var op = fre[t] + perf;
+      cf[t] = op * (1 - HAL.tax) + gpFlow[t];
+      cum[t] = (t ? cum[t - 1] : 0) + cf[t];
+    }
+    var r = p.disc / 100, npv = 0, tmin = 0, minC = 0, pay = -1;
+    for (t = 0; t < n; t++) { npv += cf[t] * Math.pow(1 + r, -t / 12); if (cum[t] < minC) { minC = cum[t]; tmin = t; } }
+    for (t = tmin; t < n; t++) if (cum[t] >= 0 && minC < 0) { pay = t; break; }
+    if (minC >= 0) pay = 0;
+    /* annual roll-ups */
+    var Y = 10, yr = { fee: [], perf: [], team: [], launch: [], fre: [], net: [] };
+    for (var y = 0; y < Y; y++) {
+      var a = 0, b = 0, c = 0, d = 0, e = 0;
+      for (t = y * 12; t < y * 12 + 12; t++) { a += fee[t]; b += (ever ? incent[t] : carryCash[t]); c += comp[t] + nonc[t]; d += setup[t] + dist[t]; e += fre[t]; }
+      yr.fee.push(a); yr.perf.push(b); yr.team.push(c); yr.launch.push(d); yr.fre.push(e); yr.net.push(e + b);
+    }
+    var peakFee = 0, peakInv = 0; for (t = 0; t < n; t++) { if (basis[t] * (1 - g) > peakFee) peakFee = basis[t] * (1 - g); if (inv[t] > peakInv) peakInv = inv[t]; }
+    var out = {
+      p: p, n: n, commit: commit, draw: draw, roc: roc, inv: inv, basis: basis, fee: fee, prof: prof, comp: comp, nonc: nonc, setup: setup, dist: dist, fre: fre, A: A, carryCash: carryCash, incent: incent, gpFlow: gpFlow, cf: cf, cum: cum, heads: heads,
+      yr: yr, npv: npv, peak: -minC, tmin: tmin, pay: pay, F: F, R: R, t0: t0, tE: tE, tLast: tLast, carryTotal: carryTotal, Pfinal: Pcum, peakFee: peakFee, peakInv: peakInv, ever: ever,
+      fre3: yr.fre[2], fre5: yr.fre[4], up3: yr.fre[2] / HAL.ltmFRE, up5: yr.fre[4] / HAL.ltmFRE,
+      totFee: sum(fee), totPerf: sum(ever ? incent : carryCash), totCost: sum(comp) + sum(nonc) + sum(setup) + sum(dist), totCF: sum(cf), finalCum: cum[n - 1]
+    };
+    out.irr = irr(cf);
+    out.margin3 = yr.fee[2] > 0 ? yr.fre[2] / yr.fee[2] : null;
+    out.firmMargin3 = (HAL.ltmFRE * Math.pow(1 + HAL.g, 3) + yr.fre[2]) / (HAL.ltmFee * Math.pow(1 + HAL.g, 3) + yr.fee[2]);
+    out.baseMargin3 = HAL.margin;
+    return out;
+  }
+  function sum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+  function npvAt(cf, r) { var v = 0; for (var t = 0; t < cf.length; t++) v += cf[t] * Math.pow(1 + r, -t / 12); return v; }
+  function irr(cf) {
+    var lo = -0.6, hi = 6, flo = npvAt(cf, lo), fhi = npvAt(cf, hi);
+    if (!(flo * fhi < 0)) return null;
+    for (var i = 0; i < 80; i++) { var mid = (lo + hi) / 2, f = npvAt(cf, mid); if (f * flo > 0) { lo = mid; flo = f; } else { hi = mid; } }
+    return (lo + hi) / 2;
+  }
+  function fundRaiseBreakeven(p) {
+    var q = function (x) { var c = {}; for (var k in p) c[k] = p[k]; c.raise = x; return c; };
+    var lo = 100, hi = 40000, flo = fundRun(q(lo)).npv, fhi = fundRun(q(hi)).npv;
+    if (flo >= 0) return lo; if (fhi < 0) return null;
+    for (var i = 0; i < 50; i++) { var mid = (lo + hi) / 2, f = fundRun(q(mid)).npv; if (f < 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  function withP(p, delta) { var c = {}; for (var k in p) c[k] = p[k]; for (k in delta) c[k] = delta[k]; return c; }
+
+  /* Tornado drivers for a fund: low / high perturbation of one input at a time. */
+  function fundDrivers(p) {
+    return [
+      { id: 'raise', name: 'Amount raised', lo: { raise: p.raise * 0.75 }, hi: { raise: p.raise * 1.25 }, loL: '−25%', hiL: '+25%' },
+      { id: 'fee', name: 'Fee rate', lo: { fee: Math.max(0.2, p.fee - 0.15) }, hi: { fee: p.fee + 0.15 }, loL: '−15bp', hiL: '+15bp' },
+      { id: 'gross', name: 'Gross return', lo: { gross: Math.max(1, p.gross - 2) }, hi: { gross: p.gross + 2 }, loL: '−2 pts', hiL: '+2 pts' },
+      { id: 'deploy', name: 'Deployment pace', lo: { deploy: p.deploy + 12 }, hi: { deploy: Math.max(6, p.deploy - 12) }, loL: '+12 mo slower', hiL: '12 mo faster' },
+      { id: 'close', name: 'Time to final close', lo: { closeMonths: p.closeMonths + 6 }, hi: { closeMonths: Math.max(3, p.closeMonths - 6) }, loL: '+6 mo', hiL: '−6 mo' },
+      { id: 'team', name: 'Team size', lo: { hc: p.hc * 1.3 }, hi: { hc: p.hc * 0.7 }, loL: '+30%', hiL: '−30%' }
+    ];
+  }
+  function tornado(drivers, runFn, base) {
+    return drivers.map(function (d) { var a = runFn(d.lo), b = runFn(d.hi); return { id: d.id, name: d.name, lo: a - base, hi: b - base, loL: d.loL, hiL: d.hiL, swing: Math.abs(b - a) }; }).sort(function (x, y) { return y.swing - x.swing; });
+  }
+  function snapTo(v, st, lo, hi) { return +Math.min(hi, Math.max(lo, Math.round(v / st) * st)).toFixed(4); }
+  function fundGrid(p) {
+    var rs = [0.6, 0.8, 1, 1.2, 1.4], fs = [-0.2, -0.1, 0, 0.1, 0.2], cells = [];
+    fs.forEach(function (df) {
+      var row = [];
+      rs.forEach(function (rr) {
+        var raise = snapTo(p.raise * rr, 250, 1000, 10000), fee = snapTo(p.fee + df, 0.05, 0.5, 2.5), o = fundRun(withP(p, { raise: raise, fee: fee }));
+        row.push({ raise: raise, fee: fee, npv: o.npv, pay: o.pay, base: rr === 1 && df === 0 });
+      });
+      cells.push(row);
+    });
+    return { rs: rs, fs: fs, cells: cells };
+  }
+  /* Fee rate (%) at which NPV is zero, other inputs held. */
+  function fundFeeBreakeven(p) {
+    var q = function (x) { return fundRun(withP(p, { fee: x })).npv; }, lo = 0.05, hi = 8;
+    if (q(lo) >= 0) return lo; if (q(hi) < 0) return null;
+    for (var i = 0; i < 50; i++) { var mid = (lo + hi) / 2; if (q(mid) < 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+
+  function fundChecks(o) {
+    var p = o.p, eps = 1e-6, c = [], n = o.n, t, ok;
+    var maxInv = 0; for (t = 0; t < n; t++) if (o.inv[t] > maxInv) maxInv = o.inv[t];
+    ok = o.ever ? Math.abs(o.commit[o.R] - p.raise) < 1e-6 && maxInv <= p.raise + 1e-6 : Math.abs(o.commit[o.R] - p.raise) < 1e-6 && maxInv <= p.raise + 1e-6 && o.inv[Math.min(n - 1, o.tE)] < 1e-6;
+    c.push({ ok: ok, name: 'Capital roll-forward', detail: o.ever ? 'Commitments reach the target; invested capital never exceeds it' : 'Commitments reach the target, invested never exceeds it, all capital returned by term end' });
+    var sd = sum(o.draw), sr = sum(o.roc);
+    c.push({ ok: o.ever ? true : Math.abs(sd - p.raise) < 1e-6 && Math.abs(sr - sd) < 1e-4, name: 'Draws = returns of capital', detail: o.ever ? 'Not applicable to an open-ended vehicle' : 'Total drawn ' + sd.toFixed(1) + ', returned ' + sr.toFixed(1) });
+    c.push({ ok: o.ever ? true : Math.abs(sum(o.carryCash) - o.carryTotal) < 1e-6 && o.carryTotal >= -1e-9 && o.carryTotal <= p.carry / 100 * Math.max(0, o.Pfinal) + 1e-6, name: 'Carry waterfall', detail: o.ever ? 'Incentive fee accrues monthly above the hurdle' : 'Cash carry received equals carry earned, and never exceeds the carry share of profit' });
+    var yrFee = sum(o.yr.fee), yrPerf = sum(o.yr.perf), yrFre = sum(o.yr.fre);
+    c.push({ ok: Math.abs(yrFee - o.totFee) < 1e-6 && Math.abs(yrPerf - o.totPerf) < 1e-6 && Math.abs(yrFre - (o.totFee - o.totCost)) < 1e-6, name: 'Annual = monthly', detail: 'Ten annual totals tie to 120 monthly values for fees, performance income and FRE' });
+    var v = o.cf[n - 1], rr = Math.pow(1 + p.disc / 100, -1 / 12); /* NPV recomputed by backward recursion */
+    var vv = o.cf[n - 1]; for (t = n - 2; t >= 0; t--) vv = o.cf[t] + vv * rr;
+    c.push({ ok: Math.abs(vv - o.npv) < 1e-6, name: 'NPV two ways', detail: 'Forward discounting and backward recursion agree to $' + Math.abs(vv - o.npv).toExponential(1) + 'M' });
+    c.push({ ok: Math.abs(o.finalCum - o.totCF) < 1e-6, name: 'Cash identity', detail: 'Cumulative cash equals the sum of monthly after-tax flows' });
+    ok = o.pay < 0 ? true : (o.pay === 0 ? o.peak <= 1e-9 : o.cum[o.pay] >= 0 && o.cum[o.pay - 1] < 0 && o.peak > 0);
+    c.push({ ok: ok, name: 'Payback month', detail: o.pay < 0 ? 'No payback inside ten years' : 'Cumulative cash crosses zero in month ' + o.pay });
+    return c;
+  }
+
+  /* ---------------- ACQUISITION ---------------- */
+  var ACQ_PRESETS = {
+    pc: { key: 'pc', name: 'Private credit boutique', blurb: 'Direct-lending manager, $8bn fee-paying AUM.', rev0: 68, margin: 38, g: 12, feeBps: 85, mult: 14.5, stock: 60, costSyn: 10, revSyn: 1.0, synReal: 100, integ: 5, debtRate: 6.1 },
+    ra: { key: 'ra', name: 'Real assets manager', blurb: 'Infrastructure and real-estate debt, $14bn.', rev0: 133, margin: 42, g: 8, feeBps: 95, mult: 18, stock: 60, costSyn: 8, revSyn: 1.5, synReal: 100, integ: 5, debtRate: 6.1 },
+    wd: { key: 'wd', name: 'Wealth distribution platform', blurb: 'Adviser-channel distribution platform, $90M revenue.', rev0: 90, margin: 30, g: 18, feeBps: 60, mult: 19, stock: 70, costSyn: 8, revSyn: 2.0, synReal: 100, integ: 6, debtRate: 6.1 }
+  };
+  var ACQ_KEYS = ['mult', 'stock', 'g', 'costSyn', 'revSyn', 'synReal', 'integ', 'debtRate'];
+  var PHASE = [1 / 3, 2 / 3, 1];
+  function phase(y) { return y >= 3 ? 1 : PHASE[y - 1]; }
+
+  function acqRun(p) {
+    var Yn = 15, fre0 = p.rev0 * p.margin / 100, P = p.mult * fre0, fees = 0.015 * P, uses = P + fees, stockV = p.stock / 100 * uses, debt = uses - stockV;
+    var newUnits = stockV / HAL.price, unitsPF = HAL.units + newUnits, integTot = p.integ / 100 * P, real = p.synReal / 100, tax = HAL.tax;
+    var yrs = [], cumInc = 0, earn = null;
+    var intH = HAL.netDebt * HAL.rate, intN = debt * p.debtRate / 100;
+    for (var y = 1; y <= Yn; y++) {
+      var freH = HAL.ltmFRE * Math.pow(1 + HAL.g, y), grow = Math.pow(1 + p.g / 100, y), freT = fre0 * grow, revT = p.rev0 * grow, opex = revT - freT;
+      var cs = p.costSyn / 100 * opex * phase(y) * real, rs = p.revSyn * 1000 * p.feeBps / 10000 * 0.6 * phase(y) * real;
+      var integ = y === 1 ? 0.6 * integTot : y === 2 ? 0.4 * integTot : 0;
+      var frePF = freH + freT + cs + rs;
+      var earnSA = (freH - intH) * (1 - tax), earnPF = (frePF - intH - intN) * (1 - tax);
+      var epuSA = earnSA / HAL.units, epuPF = earnPF / unitsPF, acc = epuPF / epuSA - 1;
+      var earnPFi = earnPF - integ * (1 - tax), accI = earnPFi / unitsPF / epuSA - 1;
+      var inc = (freT + cs + rs) * (1 - tax); cumInc += inc - integ * (1 - tax);
+      yrs.push({ y: y, freH: freH, freT: freT, cs: cs, rs: rs, integ: integ, frePF: frePF, earnSA: earnSA, earnPF: earnPF, epuSA: epuSA, epuPF: epuPF, acc: acc, accI: accI, roic: inc / (uses + integTot), cumInc: cumInc });
+    }
+    var back = 0, cum = 0; for (y = 0; y < Yn; y++) { var yy = yrs[y]; var before = cum; cum += (yy.freT + yy.cs + yy.rs) * (1 - tax) - yy.integ * (1 - tax); if (back === 0 && cum >= uses) { back = y + (uses - before) / (cum - before); } }
+    var lev0 = (HAL.netDebt + debt) / (HAL.ltmFRE + fre0);
+    var o = {
+      p: p, fre0: fre0, P: P, fees: fees, uses: uses, stockV: stockV, debt: debt, newUnits: newUnits, unitsPF: unitsPF, integTot: integTot, yrs: yrs, intH: intH, intN: intN,
+      acc3: yrs[2].acc, acc1: yrs[0].acc, acc5: yrs[4].acc, roic3: yrs[2].roic, roic5: yrs[4].roic, earnBack: back || null, lev0: lev0, levPF1: (HAL.netDebt + debt) / yrs[0].frePF, ownPct: newUnits / unitsPF,
+      arb: HAL.multiple / p.mult
+    };
+    var y3 = yrs[2];
+    o.bridge = { sa: y3.freH, t0: fre0, tg: y3.freT - fre0, cs: y3.cs, rs: y3.rs, pf: y3.frePF };
+    return o;
+  }
+  /* Walk-away multiple: the lower of (a) year-3 accretion = 0 and (b) year-5 return on price paid = Halden's cost of capital. */
+  function walkAway(p) {
+    function solve(f, target) {
+      var lo = 2, hi = 80; if (f(lo) < target) return null; if (f(hi) > target) return hi;
+      for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (f(mid) > target) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
+    var a = solve(function (m) { return acqRun(withP(p, { mult: m })).acc3; }, 0);
+    var r = solve(function (m) { return acqRun(withP(p, { mult: m })).roic5; }, HAL.wacc);
+    var m = (a == null || r == null) ? (a == null ? r : a) : Math.min(a, r);
+    return { acc: a, roic: r, min: m, binding: (a == null || r == null) ? (a == null ? 'roic' : 'acc') : (r < a ? 'roic' : 'acc') };
+  }
+  function acqDrivers(p) {
+    return [
+      { id: 'mult', name: 'Purchase multiple', lo: { mult: p.mult + 3 }, hi: { mult: Math.max(5, p.mult - 3) }, loL: '+3×', hiL: '−3×' },
+      { id: 'stock', name: 'Share of stock', lo: { stock: Math.max(0, p.stock - 25) }, hi: { stock: Math.min(100, p.stock + 25) }, loL: '−25 pts', hiL: '+25 pts' },
+      { id: 'g', name: 'Target growth', lo: { g: Math.max(0, p.g - 5) }, hi: { g: p.g + 5 }, loL: '−5 pts', hiL: '+5 pts' },
+      { id: 'cs', name: 'Cost synergies', lo: { costSyn: Math.max(0, p.costSyn - 10) }, hi: { costSyn: p.costSyn + 10 }, loL: '−10 pts', hiL: '+10 pts' },
+      { id: 'rs', name: 'Revenue synergies', lo: { revSyn: Math.max(0, p.revSyn - 1) }, hi: { revSyn: p.revSyn + 1 }, loL: '−$1bn', hiL: '+$1bn' },
+      { id: 'dr', name: 'Cost of debt', lo: { debtRate: p.debtRate + 1.5 }, hi: { debtRate: Math.max(2, p.debtRate - 1.5) }, loL: '+150bp', hiL: '−150bp' }
+    ];
+  }
+  function acqGrid(p) {
+    var ms = [-4, -2, 0, 2, 4].map(function (d) { return snapTo(p.mult + d, 0.5, 6, 28); }), ss = [0, 50, 100, 150], cells = [];
+    ms.forEach(function (m, i) { var row = []; ss.forEach(function (sy) { var o = acqRun(withP(p, { mult: m, synReal: sy })); row.push({ mult: m, syn: sy, acc: o.acc3, base: i === 2 && sy === p.synReal }); }); cells.push(row); });
+    return { ms: ms, ss: ss, cells: cells };
+  }
+  function acqChecks(o) {
+    var c = [], p = o.p, y3 = o.yrs[2];
+    c.push({ ok: Math.abs(o.uses - (o.stockV + o.debt)) < 1e-9, name: 'Sources = uses', detail: 'Price + fees $' + o.uses.toFixed(1) + 'M funded by stock $' + o.stockV.toFixed(1) + 'M and debt $' + o.debt.toFixed(1) + 'M' });
+    c.push({ ok: Math.abs(o.newUnits * HAL.price - o.stockV) < 1e-9, name: 'Units issued', detail: o.newUnits.toFixed(2) + 'M new units at $' + HAL.price.toFixed(2) + ' equal the stock consideration' });
+    var b = o.bridge, tot = b.sa + b.t0 + b.tg + b.cs + b.rs;
+    c.push({ ok: Math.abs(tot - y3.frePF) < 1e-9, name: 'FRE bridge', detail: 'Standalone + target + growth + synergies equals pro forma year-3 FRE, residual $' + Math.abs(tot - y3.frePF).toExponential(1) + 'M' });
+    var viaParts = ((y3.freH + y3.freT + y3.cs + y3.rs - o.intH - o.intN) * (1 - HAL.tax)) / o.unitsPF;
+    c.push({ ok: Math.abs(viaParts - y3.epuPF) < 1e-9, name: 'Accretion two ways', detail: 'Per-unit earnings rebuilt from FRE, interest and tax match the model to $' + Math.abs(viaParts - y3.epuPF).toExponential(1) });
+    c.push({ ok: Math.abs(o.debt - (1 - p.stock / 100) * o.uses) < 1e-9 && o.debt >= -1e-9, name: 'Net debt roll', detail: 'Pro forma net debt $' + (HAL.netDebt + o.debt).toFixed(1) + 'M = existing $' + HAL.netDebt.toFixed(1) + 'M + new debt' });
+    return c;
+  }
+
+  return { H: H, HAL: HAL, FUND_PRESETS: FUND_PRESETS, FUND_KEYS: FUND_KEYS, ACQ_PRESETS: ACQ_PRESETS, ACQ_KEYS: ACQ_KEYS, fundRun: fundRun, fundChecks: fundChecks, fundDrivers: fundDrivers, tornado: tornado, fundGrid: fundGrid, fundRaiseBreakeven: fundRaiseBreakeven, fundFeeBreakeven: fundFeeBreakeven, acqRun: acqRun, acqChecks: acqChecks, acqDrivers: acqDrivers, acqGrid: acqGrid, walkAway: walkAway, withP: withP };
+})();
+if (typeof module !== 'undefined') module.exports = TX;
+
+/* =====================================================================
+   SECTION 2 · MOTION TOKENS & CORE HELPERS
+   ===================================================================== */
+var MOTION = {
+  dur: { fast: 140, base: 260, slow: 520, morph: 620, roll: 900, hero: 1100 },
+  ease: {
+    out: function (t) { return 1 - Math.pow(1 - t, 3); },
+    inOut: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+    spring: function (t) { var c = 1.70158 * 1.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  }
+};
+var RM = { on: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, manual: false };
+function setMotion(off) { RM.manual = off; RM.on = off || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); document.documentElement.classList.toggle('rm', RM.on); }
+if (window.matchMedia) matchMedia('(prefers-reduced-motion: reduce)').addEventListener && matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () { setMotion(RM.manual); });
+function dur(ms) { return RM.on ? 0 : ms; }
+(function () { var r = document.documentElement.style; for (var k in MOTION.dur) r.setProperty('--d-' + k, MOTION.dur[k] + 'ms'); document.documentElement.classList.toggle('rm', RM.on); })();
+
+/* ---- tiny DOM helpers ---- */
+var NS = 'http://www.w3.org/2000/svg';
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function el(tag, cls, txt, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (parent) parent.appendChild(e); return e; }
+function sv(tag, attrs, parent) { var e = document.createElementNS(NS, tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+/* ---- number formatting (tabular figures live in CSS) ---- */
+var MINUS = '−';
+function sgn(v, s) { return v < 0 ? MINUS + s : '+' + s; }
+function fm(v, d) { d = d == null ? 1 : d; var a = Math.abs(v), s = a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); return (v < 0 ? MINUS : '') + '$' + s + 'M'; }
+function fmS(v, d) { d = d == null ? 1 : d; return sgn(v, '$' + Math.abs(v).toFixed(d) + 'M'); }
+function fk(v) { var a = Math.abs(v); if (a >= 1) return fm(v, 2); return (v < 0 ? MINUS : '') + '$' + Math.round(a * 1000) + 'K'; }
+function fkS(v) { var a = Math.abs(v); if (a < 0.0005) return '$0'; return v < 0 ? MINUS + (a >= 1 ? '$' + a.toFixed(2) + 'M' : '$' + Math.round(a * 1000) + 'K') : '+' + (a >= 1 ? '$' + a.toFixed(2) + 'M' : '$' + Math.round(a * 1000) + 'K'); }
+function fp(v, d) { d = d == null ? 1 : d; return (v < 0 ? MINUS : '') + Math.abs(v).toFixed(d) + '%'; }
+function fpS(v, d) { d = d == null ? 1 : d; return sgn(v, Math.abs(v).toFixed(d) + '%'); }
+function fx(v, d) { return (v < 0 ? MINUS : '') + Math.abs(v).toFixed(d == null ? 1 : d) + '×'; }
+function fbn(v) { return '$' + (v / 1000).toFixed(1) + 'bn'; }
+
+/* ---- tweening: every chart draws from a "display" array that eases toward its target ---- */
+function makeTween(onFrame) {
+  var cur = null, raf = 0;
+  return {
+    get: function () { return cur; },
+    set: function (t) { cancelAnimationFrame(raf); cur = Array.prototype.slice.call(t); onFrame(cur); },
+    to: function (t, ms) {
+      t = Array.prototype.slice.call(t);
+      if (!cur || cur.length !== t.length || RM.on || !ms) { this.set(t); return; }
+      var from = cur.slice(), t0 = performance.now();
+      cancelAnimationFrame(raf);
+      (function step(now) { var k = Math.min(1, (now - t0) / ms), e = MOTION.ease.out(k); cur = from.map(function (a, i) { return a + (t[i] - a) * e; }); onFrame(cur); if (k < 1) raf = requestAnimationFrame(step); })(t0);
+    }
+  };
+}
+/* number roll: counts from the value currently on screen to the new value */
+function roll(node, to, format, ms) {
+  var from = node._v == null ? 0 : node._v; node._v = to;
+  cancelAnimationFrame(node._raf);
+  if (RM.on || !(ms > 0)) { node.textContent = format(to); return; }
+  var t0 = performance.now();
+  (function step(now) { var k = Math.min(1, (now - t0) / ms); node.textContent = format(from + (to - from) * MOTION.ease.out(k)); if (k < 1) node._raf = requestAnimationFrame(step); })(t0);
+}
+/* draw a path on, left to right */
+function drawOn(path, ms) {
+  if (RM.on || !path.getTotalLength) return;
+  var len = 0; try { len = path.getTotalLength(); } catch (e) { return; }
+  if (!len) return;
+  path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  path.getBoundingClientRect();
+  path.style.transition = 'stroke-dashoffset ' + (ms || MOTION.dur.hero) + 'ms cubic-bezier(.2,.7,.2,1)';
+  path.style.strokeDashoffset = 0;
+  setTimeout(function () { path.style.strokeDasharray = ''; path.style.strokeDashoffset = ''; path.style.transition = ''; }, (ms || MOTION.dur.hero) + 60);
+}
+
+/* ---- responsive mount: calls draw(w,h) now and whenever the box resizes ---- */
+function mount(node, draw) {
+  var last = 0, raf = 0;
+  function go() { var w = Math.round(node.clientWidth); if (w && w !== last) { last = w; draw(w); } }
+  var ro = new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(go); });
+  ro.observe(node); go();
+  return { redraw: function () { last = 0; go(); } };
+}
+
+/* ---- shared cursor-following tooltip: textContent only ---- */
+var tipEl;
+function tipInit() { tipEl = el('div', 'tip'); tipEl.setAttribute('role', 'tooltip'); tipEl.id = 'tip'; document.body.appendChild(tipEl); }
+function tipFill(spec) {
+  clear(tipEl);
+  if (spec.t) el('div', 'tip-t', spec.t, tipEl);
+  (spec.rows || []).forEach(function (r) { var row = el('div', 'tip-r' + (r[2] ? ' ' + r[2] : ''), null, tipEl); el('span', 'tip-k', r[0], row); el('span', 'tip-v', r[1], row); });
+  if (spec.n) el('div', 'tip-n', spec.n, tipEl);
+}
+function tipPlace(x, y) {
+  var w = tipEl.offsetWidth, h = tipEl.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+  var px = x + 16, py = y + 14; if (px + w > vw - 8) px = x - w - 16; if (py + h > vh - 8) py = y - h - 14; if (px < 8) px = 8; if (py < 8) py = 8;
+  tipEl.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px)';
+}
+function tipShow(spec, x, y) { tipFill(spec); tipEl.classList.add('on'); tipPlace(x, y); }
+function tipHide() { if (tipEl) tipEl.classList.remove('on'); }
+function tipOn(node, fn) {
+  node.addEventListener('pointerenter', function (e) { tipShow(fn(e), e.clientX, e.clientY); });
+  node.addEventListener('pointermove', function (e) { tipShow(fn(e), e.clientX, e.clientY); });
+  node.addEventListener('pointerleave', tipHide);
+  node.addEventListener('focus', function () { var r = node.getBoundingClientRect(); tipShow(fn({}), r.left + r.width / 2, r.top); });
+  node.addEventListener('blur', tipHide);
+}
+
+/* ---- "View as table" on every chart ---- */
+function tableView(panel, getTable) {
+  var btn = $('.tbl-btn', panel), box = $('.tbl', panel), viz = $('.viz', panel);
+  function build() {
+    var t = getTable(); clear(box);
+    var tb = el('table', 'dt', null, box); tb.setAttribute('aria-label', t.caption);
+    el('caption', null, t.caption, tb);
+    var th = el('thead', null, null, tb), tr = el('tr', null, null, th);
+    t.head.forEach(function (h, i) { var c = el('th', i ? 'n' : '', h, tr); c.scope = 'col'; });
+    var tbd = el('tbody', null, null, tb);
+    t.rows.forEach(function (r) { var tr2 = el('tr', r.cls || '', null, tbd); r.cells.forEach(function (c, i) { var td = el(i ? 'td' : 'th', i ? 'n' : '', c, tr2); if (!i) td.scope = 'row'; }); });
+  }
+  btn.addEventListener('click', function () {
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'View as chart' : 'View as table';
+    panel.classList.toggle('show-table', on); box.hidden = !on; if (on) build();
+  });
+  return { refresh: function () { if (!box.hidden) build(); } };
+}
+
+/* ---- magnetic hover + press states ---- */
+function magnetic(node, strength) {
+  strength = strength || 5;
+  node.addEventListener('pointermove', function (e) {
+    if (RM.on || e.pointerType === 'touch') return;
+    var r = node.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+    node.style.transform = 'translate(' + (dx * strength).toFixed(1) + 'px,' + (dy * strength).toFixed(1) + 'px)';
+  });
+  node.addEventListener('pointerleave', function () { node.style.transform = ''; });
+}
+
+/* ---- theme ---- */
+var THEME = { cur: 'dark' };
+function readColors() {
+  var cs = getComputedStyle(document.body), g = function (n) { return cs.getPropertyValue(n).trim(); };
+  return { ink: g('--ink'), mut: g('--mut'), gold: g('--gold-f'), mint: g('--mint-f'), coral: g('--coral-f'), peri: g('--peri-f'), panel: g('--panel-solid'), grid: g('--grid') };
+}
+function setTheme(name, instant) {
+  var apply = function () { THEME.cur = name; document.body.setAttribute('data-theme', name); document.documentElement.style.colorScheme = name === 'dark' ? 'dark' : 'light'; $('#themeBtn') && ($('#themeBtn').setAttribute('aria-pressed', name !== 'dark'), $('#themeLbl').textContent = name === 'dark' ? 'Board paper' : 'Night desk'); window.dispatchEvent(new Event('themechange')); };
+  if (!instant && !RM.on && document.startViewTransition) { try { document.startViewTransition(apply); return; } catch (e) { } }
+  if (!instant && !RM.on) { document.body.classList.add('xfade'); setTimeout(function () { document.body.classList.remove('xfade'); }, 700); }
+  apply();
+}
+
+/* ---- keyboard-first nav helper: roving tabindex on a 2-D grid of buttons ---- */
+function gridNav(root, sel, cols, onEnter) {
+  root.addEventListener('keydown', function (e) {
+    var items = $$(sel, root), i = items.indexOf(document.activeElement); if (i < 0) return;
+    var n = i;
+    if (e.key === 'ArrowRight') n = i + 1; else if (e.key === 'ArrowLeft') n = i - 1; else if (e.key === 'ArrowDown') n = i + cols; else if (e.key === 'ArrowUp') n = i - cols;
+    else if (e.key === 'Home') n = i - (i % cols); else if (e.key === 'End') n = i - (i % cols) + cols - 1;
+    else if (e.key === 'Enter' || e.key === ' ') { if (onEnter) { e.preventDefault(); onEnter(items[i]); } return; } else return;
+    if (n >= 0 && n < items.length) { e.preventDefault(); e.stopPropagation(); items[i].tabIndex = -1; items[n].tabIndex = 0; items[n].focus(); }
+  });
+}
+
+/* =====================================================================
+   EVALUATOR APP · state, analysis, narrative, tiles, sliders, saved cases
+   ===================================================================== */
+var ST = { mode: 'fund', fund: null, acq: null, saved: [], cur: null, checks: [], panels: [], tiles: [], raf: 0, firstRender: true, lastRegen: 0 };
+var HAL = TX.HAL;
+var SHORT = { dl: 'Direct lending', hv: 'Hybrid value', ev: 'Evergreen', pc: 'Private credit', ra: 'Real assets', wd: 'Wealth platform' };
+var SAVE_COL = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+
+function cs() { return ST[ST.mode]; }
+function presetsOf() { return ST.mode === 'fund' ? TX.FUND_PRESETS : TX.ACQ_PRESETS; }
+function bn(v) { return Math.abs(v) >= 1000 ? fbn(v) : fm(v, 0); }
+function sum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+function ym(m) { m = Math.round(m); if (m < 12) return m + ' mo'; var y = Math.floor(m / 12), r = m - y * 12; return y + 'y ' + r + 'm'; }
+function fpp(v, d) { return sgn(v, Math.abs(v * 100).toFixed(d == null ? 1 : d) + ' pts'); }
+
+/* ---- slider specs ---- */
+var FS = [
+  { k: 'raise', lab: 'Capital raised', min: 1000, max: 10000, step: 250, fmt: function (v) { return fbn(v); } },
+  { k: 'fee', lab: 'Management fee', min: 0.5, max: 2.5, step: 0.05, fmt: function (v) { return v.toFixed(2) + '%'; } },
+  { k: 'gross', lab: 'Gross asset return', min: 4, max: 16, step: 0.5, fmt: function (v) { return v.toFixed(1) + '%'; } },
+  { k: 'deploy', lab: 'Deployment period', min: 12, max: 48, step: 3, fmt: function (v) { return Math.round(v) + ' months'; }, only: 'drawdown' },
+  { k: 'closeMonths', lab: 'Time to final close', min: 6, max: 30, step: 1, fmt: function (v) { return Math.round(v) + ' months'; } },
+  { k: 'hc', lab: 'Team size', min: 6, max: 40, step: 1, fmt: function (v) { return Math.round(v) + ' people'; } },
+  { k: 'gp', lab: 'Halden’s own commitment', min: 0, max: 5, step: 0.25, fmt: function (v) { return v.toFixed(2) + '%'; } },
+  { k: 'disc', lab: 'Discount rate', min: 8, max: 14, step: 0.5, fmt: function (v) { return v.toFixed(1) + '%'; } }
+];
+var AS = [
+  { k: 'mult', lab: 'Purchase multiple', min: 6, max: 28, step: 0.5, fmt: function (v) { return v.toFixed(1) + '× FRE'; } },
+  { k: 'stock', lab: 'Paid in Halden units', min: 0, max: 100, step: 5, fmt: function (v) { return Math.round(v) + '%'; } },
+  { k: 'g', lab: 'Target FRE growth', min: 0, max: 20, step: 1, fmt: function (v) { return Math.round(v) + '% a year'; } },
+  { k: 'costSyn', lab: 'Cost synergies', min: 0, max: 30, step: 1, fmt: function (v) { return Math.round(v) + '% of target costs'; } },
+  { k: 'revSyn', lab: 'Revenue synergies', min: 0, max: 4, step: 0.25, fmt: function (v) { return '$' + v.toFixed(2) + 'bn new AUM'; } },
+  { k: 'synReal', lab: 'Synergy delivery', min: 0, max: 150, step: 10, fmt: function (v) { return Math.round(v) + '% of plan'; } },
+  { k: 'integ', lab: 'Integration cost', min: 0, max: 8, step: 0.5, fmt: function (v) { return v.toFixed(1) + '% of price'; } },
+  { k: 'debtRate', lab: 'Cost of new debt', min: 3, max: 9, step: 0.1, fmt: function (v) { return v.toFixed(1) + '%'; } }
+];
+function sliderSpecs() { var p = cs().p; return (ST.mode === 'fund' ? FS : AS).filter(function (s) { return !s.only || s.only === p.kind; }); }
+function snap(v, s) { return +(Math.min(s.max, Math.max(s.min, Math.round((v - s.min) / s.step) * s.step + s.min))).toFixed(4); }
+
+/* ---- analysis: one pass produces everything the page shows ---- */
+function analyse() {
+  var c = cs(), p = c.p, C = { mode: ST.mode, p: p, key: c.key }, i, k;
+  if (ST.mode === 'fund') {
+    var o = TX.fundRun(p); C.o = o; C.checks = TX.fundChecks(o);
+    C.be = TX.fundRaiseBreakeven(p); C.feeBE = o.npv < 0 ? TX.fundFeeBreakeven(p) : null;
+    var tf = function (d) { return TX.fundRun(TX.withP(p, d)).npv; };
+    C.tor = TX.tornado(TX.fundDrivers(p), tf, o.npv); C.torFmt = function (v) { return fmS(v, 0); }; C.torTiny = 0.5;
+    C.grid = TX.fundGrid(p);
+    C.metric = function (q) { return TX.fundRun(q).npv; }; C.base = o.npv;
+    var bq = C.be == null ? null : TX.fundRun(TX.withP(p, { raise: C.be })).npv;
+    C.checks.push({ ok: C.be == null || C.be <= 100.0001 || Math.abs(bq) < 0.01, name: 'Break-even raise solves to zero', detail: C.be == null ? 'No raise up to $40bn reaches zero NPV' : C.be <= 100.0001 ? 'NPV is already positive at the smallest raise tested' : 'NPV at a ' + bn(C.be) + ' raise is ' + fm(bq, 3) });
+  } else {
+    var a = TX.acqRun(p); C.o = a; C.checks = TX.acqChecks(a);
+    C.walk = TX.walkAway(p);
+    C.noSyn = TX.acqRun(TX.withP(p, { synReal: 0 })).acc3;
+    var ta = function (d) { return TX.acqRun(TX.withP(p, d)).acc3; };
+    C.tor = TX.tornado(TX.acqDrivers(p), ta, a.acc3); C.torFmt = function (v) { return fpp(v, 1); }; C.torTiny = 0.0005;
+    C.grid = TX.acqGrid(p);
+    C.metric = function (q) { return TX.acqRun(q).acc3; }; C.base = a.acc3;
+    var w = C.walk, wv = null;
+    if (w.min != null && w.min < 80) { var wo = TX.acqRun(TX.withP(p, { mult: w.min })); wv = w.binding === 'roic' ? wo.roic5 - HAL.wacc : wo.acc3; }
+    C.checks.push({ ok: wv == null || Math.abs(wv) < 1e-6, name: 'Walk-away multiple solves to its limit', detail: w.min == null ? 'Neither test binds in the range tested' : fx(w.min, 1) + ' puts ' + (w.binding === 'roic' ? 'year-5 return on capital at the cost of capital' : 'year-3 accretion at zero') + ', residual ' + (wv == null ? '0' : Math.abs(wv).toExponential(1)) });
+  }
+  /* one-notch sensitivity for every slider */
+  C.hints = {};
+  sliderSpecs().forEach(function (s) {
+    var v = +p[s.k], up = v + s.step <= s.max + 1e-9, nv = up ? v + s.step : v - s.step, q = TX.withP(p, {}); q[s.k] = nv;
+    C.hints[s.k] = { up: up, d: C.metric(q) - C.base };
+  });
+  C.hero = ST.mode === 'fund' ? heroFund(C) : heroAcq(C);
+  C.story = ST.mode === 'fund' ? storyFund(C) : storyAcq(C);
+  C.live = C.hero.slice(0, 3).map(function (h) { return { l: h.per ? h.lbl : h.lbl, t: h.text != null ? h.text : h.fmt(h.val), c: h.cls || '' }; });
+  return C;
+}
+
+/* ---- headline tiles ---- */
+function heroFund(C) {
+  var o = C.o, p = C.p, ok = o.npv >= 0, irr = o.irr == null ? null : o.irr * 100, beRatio = C.be ? p.raise / C.be : null;
+  return [
+    { lbl: 'Value created', per: 'NPV', val: o.npv, fmt: function (v) { return fmS(v, 0); }, cls: ok ? 'good' : 'bad',
+      chips: [irr != null ? { t: 'IRR ' + fp(irr, 0), c: irr >= p.disc ? 'good' : 'bad' } : { t: 'IRR n/a', c: 'flat' }, { t: 'hurdle ' + p.disc.toFixed(1) + '%', c: 'flat' }],
+      why: 'After-tax cash to Halden over ten years, discounted at ' + p.disc.toFixed(1) + '%.', def: 'Includes Halden’s own ' + p.gp.toFixed(2) + '% commitment.' },
+    { lbl: 'Year-3 FRE added', val: o.fre3, fmt: function (v) { return fmS(v, 1); }, cls: o.fre3 >= 0 ? 'good' : 'bad',
+      chips: [{ t: fpS(o.up3 * 100, 0) + ' on today', c: o.fre3 >= 0 ? 'good' : 'bad' }, o.margin3 != null && o.yr.fee[2] >= 5 ? { t: fp(o.margin3 * 100, 0) + ' fund margin', c: 'flat' } : { t: 'costs exceed fees', c: 'bad' }],
+      why: 'Fees of ' + fm(o.yr.fee[2], 0) + ' less team ' + fm(o.yr.team[2], 0) + ' and launch cost ' + fm(o.yr.launch[2], 0) + '.', def: 'Against Halden’s ' + fm(HAL.ltmFRE, 0) + ' of FRE today.' },
+    o.pay < 0 ? { lbl: 'Payback', text: '> 10 years', val: 0, fmt: function () { return ''; }, cls: 'bad', chips: [{ t: 'peak funding ' + fm(o.peak, 0), c: 'flat' }], why: 'Cumulative after-tax cash does not return to zero inside the model.', def: 'Measured from launch, not first close.' }
+      : { lbl: 'Payback', val: o.pay, fmt: function (v) { return v < 0.5 ? 'Day one' : ym(v); }, cls: o.pay <= 60 ? 'good' : o.pay <= 84 ? 'warn' : 'bad',
+        chips: [{ t: 'peak funding ' + fm(o.peak, 0), c: 'flat' }], why: 'Cumulative after-tax cash turns positive after the trough of ' + fm(o.peak, 0) + ' in month ' + o.tmin + '.', def: 'Measured from launch, not first close.' },
+    { lbl: 'Fee-paying capital', val: o.peakFee, fmt: function (v) { return fbn(v); }, cls: '',
+      chips: [{ t: 'fees ' + fm(o.yr.fee[2], 0) + ' in yr 3', c: 'flat' }], why: 'Peak base the fee is charged on, net of Halden’s own commitment.', def: p.kind === 'evergreen' ? 'Net asset value.' : p.basis === 'cti' ? 'Commitments, then invested capital.' : 'Invested capital.' },
+    C.be == null ? { lbl: 'Break-even raise', text: 'None', val: 0, fmt: function () { return ''; }, cls: 'bad', chips: [{ t: 'to $40bn', c: 'flat' }], why: 'No raise up to $40bn reaches zero NPV on these terms.', def: 'Other inputs held.' }
+      : { lbl: 'Break-even raise', val: C.be, fmt: function (v) { return bn(v); }, cls: beRatio >= 1 ? '' : 'bad',
+        chips: [beRatio != null ? { t: fx(beRatio, 1) + ' plan', c: beRatio >= 1.5 ? 'good' : beRatio >= 1 ? 'flat' : 'bad' } : { t: 'n/a', c: 'flat' }], why: 'Smallest raise at which the vehicle earns its cost of capital.', def: 'Plan is ' + bn(p.raise) + '; other inputs held.' }
+  ];
+}
+function heroAcq(C) {
+  var o = C.o, p = C.p, w = C.walk, wm = w.min, head = wm == null ? null : wm - p.mult, hw = HAL.cov - o.lev0;
+  return [
+    { lbl: 'Year-3 accretion', per: 'per unit', val: o.acc3 * 100, fmt: function (v) { return fpS(v, 1); }, cls: o.acc3 >= 0 ? 'good' : 'bad',
+      chips: [{ t: 'yr 1 ' + fpS(o.acc1 * 100, 1), c: o.acc1 >= 0 ? 'good' : 'bad' }, { t: 'yr 5 ' + fpS(o.acc5 * 100, 1), c: o.acc5 >= 0 ? 'good' : 'bad' }],
+      why: 'Change in FRE earnings per Halden unit versus doing nothing.', def: 'Before ' + fm(o.integTot, 0) + ' of one-time integration cost.' },
+    { lbl: 'Price paid', val: o.P, fmt: function (v) { return fm(v, 0); }, cls: '',
+      chips: [{ t: fx(p.mult, 1) + ' FRE', c: 'flat' }, { t: 'Halden ' + fx(HAL.multiple, 1), c: 'flat' }], why: fm(o.uses, 0) + ' with fees; ' + o.newUnits.toFixed(1) + 'M units issued and ' + fm(o.debt, 0) + ' of new debt.', def: 'Target FRE ' + fm(o.fre0, 1) + ' today.' },
+    { lbl: 'Year-5 return on capital', val: o.roic5 * 100, fmt: function (v) { return fp(v, 1); }, cls: o.roic5 >= HAL.wacc ? 'good' : 'bad',
+      chips: [{ t: (o.roic5 >= HAL.wacc ? 'clears ' : 'below ') + fp(HAL.wacc * 100, 1) + ' hurdle', c: o.roic5 >= HAL.wacc ? 'good' : 'bad' }],
+      why: 'After-tax FRE added by the target and synergies over price, fees and integration cost, against Halden’s ' + fp(HAL.wacc * 100, 1) + ' cost of capital.', def: o.earnBack ? 'Cash earned back in year ' + o.earnBack.toFixed(1) + '.' : 'Not earned back inside 15 years.' },
+    { lbl: 'Leverage at close', val: o.lev0, fmt: function (v) { return fx(v, 2); }, cls: o.lev0 > HAL.cov ? 'bad' : o.lev0 > HAL.cov - 0.3 ? 'warn' : '',
+      chips: [{ t: o.lev0 <= HAL.cov ? fx(hw, 2) + ' to covenant' : fx(-hw, 2) + ' over covenant', c: o.lev0 <= HAL.cov ? (hw > 0.3 ? 'good' : 'flat') : 'bad' }], why: 'Net debt over FRE, pro forma for the new debt. Today ' + fx(HAL.netDebt / HAL.ltmFRE, 2) + '.', def: 'Covenant ' + fx(HAL.cov, 1) + '.' },
+    wm == null ? { lbl: 'Walk-away multiple', text: '> 80×', val: 0, fmt: function () { return ''; }, cls: 'good', chips: [{ t: 'no limit found', c: 'flat' }], why: 'Neither test binds at any multiple tested.', def: 'Lower of accretion = 0 and return = cost of capital.' }
+      : { lbl: 'Walk-away multiple', val: wm, fmt: function (v) { return fx(v, 1); }, cls: head >= 0 ? '' : 'bad',
+        chips: [{ t: head >= 0 ? fx(head, 1) + ' headroom' : fx(-head, 1) + ' over the line', c: head >= 1 ? 'good' : head >= 0 ? 'flat' : 'bad' }], why: w.binding === 'roic' ? 'Above this, year-5 return on capital falls below Halden’s cost of capital.' : 'Above this, year-3 accretion turns negative.', def: 'Lower of the two tests.' }
+  ];
+}
+
+/* ---- narrative: fixed templates over the model's numbers ---- */
+function storyFund(C) {
+  var o = C.o, p = C.p, nl = TX.FUND_PRESETS[C.key].name.toLowerCase(), yBE = -1, i;
+  for (i = 0; i < 10; i++) if (o.yr.fre[i] > 0) { yBE = i + 1; break; }
+  var a = 'The ' + nl + ' at ' + bn(p.raise) + (o.npv >= 0 ? ' creates ' + fm(o.npv, 0) + ' of value after tax' : ' destroys ' + fm(-o.npv, 0) + ' of value after tax') + ' (NPV at ' + p.disc.toFixed(1) + '%)' + (o.irr != null ? ' on a ' + fp(o.irr * 100, 0) + ' IRR' : '') + '. ';
+  a += yBE > 0 ? 'Fee-related earnings turn positive in year ' + yBE + '; year 3 is ' + fm(o.fre3, 1) + ', ' + fp(o.up3 * 100, 0) + ' of Halden’s ' + fm(HAL.ltmFRE, 0) + ' today.' : 'Fee-related earnings stay negative for all ten years.';
+  var fee3 = o.yr.fee[2], cost3 = o.yr.team[2] + o.yr.launch[2], b = '';
+  b += fee3 >= 5 && o.margin3 != null ? 'By year 3 the fund earns ' + fm(fee3, 0) + ' of fees against ' + fm(cost3, 0) + ' of team and launch cost, a ' + fp(o.margin3 * 100, 0) + ' margin (Halden’s is ' + fp(HAL.margin * 100, 0) + ' today). ' : 'By year 3 team and launch costs of ' + fm(cost3, 0) + ' still exceed fee revenue of ' + fm(fee3, 0) + '. ';
+  var fs = sum(o.yr.fre), pt = o.totPerf + fs;
+  if (o.totPerf > 0.5 && fs > 0 && pt > 0) {
+    var share = o.totPerf / pt, yP = 0; for (i = 1; i < 10; i++) if (o.yr.perf[i] > o.yr.perf[yP]) yP = i;
+    b += Math.round(share * 100) + '% of lifetime pre-tax earnings is ' + (o.ever ? 'incentive fee, earned steadily. ' : 'carry, mostly paid in year ' + (yP + 1) + '. ');
+  } else if (o.totPerf > 0.5 && fs <= 0) b += 'Fees do not cover costs over the ten years, so the value is all carry. ';
+  var t = C.tor[0]; b += 'The result moves most with ' + t.name.toLowerCase() + ': ' + t.loL + ' takes NPV ' + fmS(t.lo, 0) + ', ' + t.hiL + ' takes it ' + fmS(t.hi, 0) + '.';
+  var cl = C.tor.filter(function (x) { return x.id === 'close'; })[0], c;
+  if (C.be == null) c = 'No raise up to $40bn earns the cost of capital on these terms, so the fee, cost base or return has to change, not the size.';
+  else if (C.be <= 101) c = 'The vehicle earns its cost of capital at almost any size; the risk is execution and timing, not scale.';
+  else if (p.raise >= C.be) c = 'Proceed if you can credibly raise at least ' + bn(C.be) + ': the plan is ' + fx(p.raise / C.be, 1) + ' that, so there is room to miss.' + (cl && cl.lo < -0.5 ? ' Each six months of delay to final close costs about ' + fm(-cl.lo, 0) + ' of NPV.' : '');
+  else c = 'Do not launch at ' + bn(p.raise) + ': below ' + bn(C.be) + ' the fund cannot carry its team and launch costs' + (C.feeBE && C.feeBE > 0.06 && C.feeBE <= 8 ? ', or the fee has to rise to at least ' + C.feeBE.toFixed(2) + '%' : '') + '.';
+  return [a, b, c];
+}
+function storyAcq(C) {
+  var o = C.o, p = C.p, nl = TX.ACQ_PRESETS[C.key].name.toLowerCase(), w = C.walk, y3 = o.yrs[2], arb = o.arb;
+  var a = 'Buying the ' + nl + ' for ' + fm(o.P, 0) + ' (' + fx(p.mult, 1) + ' FRE; ' + fm(o.uses, 0) + ' with fees) is ' + (o.acc3 >= 0 ? 'accretive' : 'dilutive') + ' to Halden’s FRE earnings per unit: ' + fpS(o.acc3 * 100, 1) + ' in year 3, ' + fpS(o.acc1 * 100, 1) + ' in year 1 and ' + fpS(o.acc5 * 100, 1) + ' in year 5, before ' + fm(o.integTot, 0) + ' of one-time integration cost.';
+  var b = 'Halden’s units trade at ' + fx(HAL.multiple, 1) + ' FRE' + (arb >= 1 ? ' and the target costs ' + fx(p.mult, 1) + ', so each dollar of units issued buys ' + fx(arb, 1) + ' the FRE it hands over. ' : ' but the target costs ' + fx(p.mult, 1) + ', so units issued buy less FRE than they give up and stock deals dilute before synergies. ');
+  var syn = y3.cs + y3.rs;
+  b += syn > 0.05 ? 'Synergies add ' + fm(syn, 0) + ' of FRE by year 3 and are worth ' + Math.abs((o.acc3 - C.noSyn) * 100).toFixed(1) + ' points of the year-3 result; without them it would be ' + fpS(C.noSyn * 100, 1) + '.' : 'No synergies are assumed.';
+  var c = '';
+  if (w.min == null) c = 'Neither test binds at any multiple tested. ';
+  else { var head = w.min - p.mult; c = 'Walk away above ' + fx(w.min, 1) + ' FRE, ' + (w.binding === 'roic' ? 'where year-5 return on capital falls to Halden’s ' + fp(HAL.wacc * 100, 1) + ' cost of capital' : 'where year-3 accretion reaches zero') + '. ' + (head >= 0 ? 'At ' + fx(p.mult, 1) + ' that leaves ' + fx(head, 1) + ' of headroom. ' : 'At ' + fx(p.mult, 1) + ' the price is ' + fx(-head, 1) + ' beyond that line. '); }
+  c += 'Leverage at close is ' + fx(o.lev0, 2) + ' against the ' + fx(HAL.cov, 1) + ' covenant' + (o.lev0 > HAL.cov ? ', a breach, so more of the price has to be paid in units.' : '.');
+  return [a, b, c];
+}
+
+/* ---- tiles ---- */
+function heroBuild() {
+  var h = $('#hero'); clear(h); ST.tiles = [];
+  for (var i = 0; i < 5; i++) {
+    var c = el('article', 'card hcard kcard' + (i === 0 ? ' lead' : ''), null, h); c.tabIndex = 0; c.style.setProperty('--i', i);
+    var top = el('div', 'hc-top', null, c), t = { c: c, lbl: el('span', 'lbl', null, top), per: el('span', 'per', null, top), num: el('div', 'num big', null, c), chips: el('div', 'chips', null, c), why: el('p', 'why', null, c), def: el('p', 'def', null, c) };
+    ST.tiles.push(t);
+  }
+}
+function heroUpdate() {
+  ST.cur.hero.forEach(function (s, i) {
+    var t = ST.tiles[i]; t.lbl.textContent = s.lbl; t.per.textContent = s.per || ''; t.per.hidden = !s.per;
+    if (s.text != null) { cancelAnimationFrame(t.num._raf); t.num.textContent = s.text; t.num._v = null; } else roll(t.num, s.val, s.fmt, MOTION.dur.roll * 0.55);
+    t.num.className = 'num big ' + (s.cls || ''); clear(t.chips);
+    s.chips.forEach(function (c) { el('span', 'chip ' + (c.c || 'flat'), c.t, t.chips); });
+    t.why.textContent = s.why; t.def.textContent = s.def;
+    t.c.setAttribute('aria-label', s.lbl + ': ' + (s.text != null ? s.text : s.fmt(s.val)) + '. ' + s.chips.map(function (c) { return c.t; }).join(', '));
+  });
+}
+function liveUpdate() {
+  var L = $('#live'); clear(L);
+  ST.cur.live.forEach(function (x) { var d = el('div', null, null, L); el('small', null, x.l, d); el('b', x.c, x.t, d); });
+}
+
+/* ---- story ---- */
+function storyUpdate() {
+  var ps = $$('#story p'), S = ST.cur.story, now = performance.now(), allow = now - ST.lastRegen > 900 && !ST.firstRender;
+  S.forEach(function (t, i) { if (ps[i].textContent !== t) { ps[i].textContent = t; if (allow) { ps[i].classList.remove('regen'); void ps[i].offsetWidth; ps[i].classList.add('regen'); } } });
+  if (allow) ST.lastRegen = now;
+}
+
+/* ---- assumptions panel ---- */
+function termsText() {
+  var p = cs().p;
+  if (ST.mode === 'fund') {
+    var f = p.kind === 'evergreen' ? 'A ' + p.fee.toFixed(2) + '% fee on net asset value and a ' + p.carry + '% incentive fee over a ' + p.hurdle + '% hurdle. Open-ended; no redemptions modelled.' : (p.basis === 'cti' ? 'Fee on commitments, then ' + (p.fee * p.stepDown).toFixed(2) + '% on invested capital. ' : 'Fee on invested capital. ') + p.carry + '% carry over a ' + p.hurdle + '% hurdle, whole fund. ' + (p.ip / 12) + '-year investment period, ' + (p.term / 12) + '-year term.';
+    return f + ' $' + p.setup + 'M set-up; ' + p.dist.toFixed(2) + '% of new commitments paid away to distributors.';
+  }
+  return 'Target: ' + fm(p.rev0, 0) + ' revenue, ' + p.margin + '% FRE margin, ' + p.feeBps + 'bp fee rate. 1.5% deal fees. Units issued at ' + fm(HAL.price, 2).replace('M', '') + '. Halden today: ' + fx(HAL.multiple, 1) + ' FRE, ' + fx(HAL.netDebt / HAL.ltmFRE, 2) + ' leverage.';
+}
+function asmBuild() {
+  var PR = presetsOf(), c = cs(), seg = $('#presets'); clear(seg);
+  var keys = Object.keys(PR);
+  keys.forEach(function (k, i) {
+    var b = el('button', null, SHORT[k], seg); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.k = k; b.title = PR[k].name;
+    b.addEventListener('click', function () { setPreset(k); });
+    b.addEventListener('keydown', function (e) { var j = i; if (e.key === 'ArrowRight') j = (i + 1) % keys.length; else if (e.key === 'ArrowLeft') j = (i - 1 + keys.length) % keys.length; else return; e.preventDefault(); seg.children[j].focus(); setPreset(keys[j]); });
+  });
+  slidersBuild();
+}
+function slidersBuild() {
+  var host = $('#sliders'); clear(host); ST.sl = {};
+  sliderSpecs().forEach(function (s) {
+    var row = el('div', 'sl', null, host), top = el('div', 'sl-top', null, row), l = el('label', 'sl-l', s.lab, top); l.htmlFor = 'sl-' + s.k;
+    var out = el('output', 'sl-v', null, top); out.htmlFor = 'sl-' + s.k;
+    var i = el('input', 'rng', null, row); i.type = 'range'; i.id = 'sl-' + s.k; i.min = s.min; i.max = s.max; i.step = s.step;
+    var e = el('div', 'sl-e', null, row);
+    i.addEventListener('input', function () { cs().p[s.k] = +i.value; markDirty(); schedule(); syncOne(s.k); });
+    i.addEventListener('dblclick', function () { cs().p[s.k] = TX[ST.mode === 'fund' ? 'FUND_PRESETS' : 'ACQ_PRESETS'][cs().key][s.k]; markDirty(); schedule(); syncOne(s.k); });
+    ST.sl[s.k] = { i: i, out: out, e: e, s: s };
+  });
+  syncSliders();
+}
+function syncOne(k) { var o = ST.sl[k], v = +cs().p[k]; o.i.value = v; o.out.textContent = o.s.fmt(v); o.i.setAttribute('aria-valuetext', o.s.fmt(v)); o.i.style.setProperty('--p', ((v - o.s.min) / (o.s.max - o.s.min) * 100) + '%'); }
+function syncSliders() { Object.keys(ST.sl).forEach(syncOne); }
+function isDirty() {
+  var c = cs(), base = presetsOf()[c.key]; return sliderSpecs().some(function (s) { return Math.abs(+c.p[s.k] - base[s.k]) > 1e-9; });
+}
+function markDirty() { /* state label updated in asmUpdate */ }
+function asmUpdate() {
+  var c = cs(), PR = presetsOf(), C = ST.cur;
+  $$('#presets button').forEach(function (b) { var on = b.dataset.k === c.key; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  $('#blurb').textContent = PR[c.key].name + '. ' + PR[c.key].blurb;
+  $('#terms').textContent = termsText() + ' Double-click any slider to restore its preset value.';
+  $('#terms-s').textContent = ST.mode === 'fund' ? 'Fund terms' : 'Deal terms';
+  var d = isDirty(); $('#scn-state').textContent = d ? 'Edited from preset' : 'Preset terms'; $('#btnReset').disabled = !d;
+  sliderSpecs().forEach(function (s) {
+    var o = ST.sl[s.k]; if (!o) return; var h = C.hints[s.k]; clear(o.e);
+    var mag = ST.mode === 'fund' ? fmS(h.d, 0) + ' NPV' : fpp(h.d, 1) + ' accretion';
+    var tiny = ST.mode === 'fund' ? Math.abs(h.d) < 0.5 : Math.abs(h.d) < 0.0005;
+    el('span', null, (h.up ? 'One notch up: ' : 'One notch down: '), o.e); el('b', tiny ? '' : (h.d > 0 ? 'good' : 'bad'), tiny ? 'no change' : mag, o.e);
+  });
+}
+function setPreset(k) {
+  var c = cs(), PR = presetsOf(); c.key = k; c.p = Object.assign({}, PR[k]);
+  slidersBuild(); schedule();
+}
+function resetCase() { var c = cs(); c.p = Object.assign({}, presetsOf()[c.key]); syncSliders(); schedule(); }
+function applyParams(d) { var c = cs(), specs = sliderSpecs(); Object.keys(d).forEach(function (k) { var s = specs.filter(function (x) { return x.k === k; })[0]; c.p[k] = s ? snap(d[k], s) : d[k]; }); syncSliders(); schedule(); }
+
+/* ---- saved cases ---- */
+function saveCase() {
+  var mine = ST.saved.filter(function (s) { return s.mode === ST.mode; });
+  if (mine.length >= 3) { ST.saveMsg = 'Three cases saved. Remove one to save another.'; renderSaved(); return; }
+  var used = mine.map(function (s) { return s.slot; }), slot = [0, 1, 2].filter(function (x) { return used.indexOf(x) < 0; })[0], C = ST.cur, c = cs(), p = Object.assign({}, c.p), r;
+  if (ST.mode === 'fund') r = { label: SHORT[c.key] + ' · ' + bn(p.raise) + ' · ' + p.fee.toFixed(2) + '%', bits: [['NPV', fmS(C.o.npv, 0)], ['Yr-3 FRE', fm(C.o.fre3, 1)], ['Payback', C.o.pay < 0 ? '>10y' : C.o.pay < 1 ? 'day one' : ym(C.o.pay)]], series: Array.prototype.slice.call(C.o.cum) };
+  else r = { label: SHORT[c.key] + ' · ' + fx(p.mult, 1) + ' · ' + Math.round(p.stock) + '% units', bits: [['Yr-3', fpS(C.o.acc3 * 100, 1)], ['Return yr 5', fp(C.o.roic5 * 100, 1)], ['Leverage', fx(C.o.lev0, 2)]], series: C.o.yrs.slice(0, 10).map(function (y) { return y.acc * 100; }) };
+  r.mode = ST.mode; r.slot = slot; r.key = c.key; r.p = p; ST.saved.push(r); ST.saveMsg = ''; renderSaved(); ST.panels.forEach(function (P) { if (P.spec.overlay) P.redraw(); });
+}
+function renderSaved() {
+  var host = $('#saved'); clear(host); var mine = ST.saved.filter(function (s) { return s.mode === ST.mode; }).sort(function (a, b) { return a.slot - b.slot; });
+  mine.forEach(function (s) {
+    var r = el('div', 'sv', null, host); r.style.setProperty('--c', SAVE_COL[s.slot]);
+    var h = el('div', 'sv-h', null, r); el('span', 'sw', null, h); el('b', null, s.label, h);
+    var b = el('div', 'sv-b', null, r); s.bits.forEach(function (x) { el('span', null, x[0] + ' ' + x[1], b); });
+    var x = el('div', 'sv-x', null, r), ld = el('button', 'mini', 'Load', x), rm = el('button', 'mini x', '✕', x); ld.type = rm.type = 'button'; rm.setAttribute('aria-label', 'Remove saved case ' + s.label);
+    ld.addEventListener('click', function () { var c = cs(); c.key = s.key; c.p = Object.assign({}, s.p); slidersBuild(); schedule(); });
+    rm.addEventListener('click', function () { ST.saved.splice(ST.saved.indexOf(s), 1); ST.saveMsg = ''; renderSaved(); ST.panels.forEach(function (P) { if (P.spec.overlay) P.redraw(); }); });
+  });
+  if (ST.saveMsg) el('p', 'note', ST.saveMsg, host);
+  else if (!mine.length) { /* empty */ }
+  $('#btnSave').textContent = mine.length >= 3 ? 'Cases full' : 'Save case';
+}
+function savedOf() { return ST.saved.filter(function (s) { return s.mode === ST.mode; }); }
+
+/* ---- integrity badge ---- */
+function badge() {
+  var b = $('#integrity'), ch = ST.cur.checks, bad = ch.filter(function (c) { return !c.ok; }), n = ch.length;
+  b.className = 'badge ' + (bad.length ? 'fail' : 'ok'); clear(b);
+  el('span', 'bg-i', bad.length ? '✕' : '✓', b); el('span', 'bg-t', bad.length ? 'Integrity: ' + bad[0].name : 'Integrity ' + (n - bad.length) + '/' + n, b);
+  b.setAttribute('aria-label', bad.length ? 'Integrity check failed: ' + bad[0].name : 'All ' + n + ' integrity checks pass');
+  var pop = $('#chk'); clear(pop); el('h3', null, 'Live integrity checks', pop); el('p', 'muted small', 'Recomputed from the model after every change, for the case on screen.', pop);
+  var ul = el('ul', null, null, pop); ch.forEach(function (c) { var li = el('li', c.ok ? 'ok' : 'bad', null, ul); el('span', 'gl', c.ok ? '✓' : '✕', li); var d = el('div', null, null, li); el('b', null, c.name, d); el('small', null, c.detail, d); });
+}
+function toggleChk(force) { var pop = $('#chk'), on = force != null ? force : pop.hidden; pop.hidden = !on; $('#integrity').setAttribute('aria-expanded', on); }
+
+/* =====================================================================
+   PANELS & CHARTS
+   ===================================================================== */
+function niceTicks(lo, hi, n) {
+  var span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  var t = [], v = Math.ceil(lo / step) * step; for (; v <= hi + 1e-9; v += step) t.push(Math.abs(v) < 1e-9 ? 0 : v);
+  return { ticks: t, step: step };
+}
+function svgBox(box, W, H) { clear(box); return sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H }, box); }
+function T(s, x, y, cls, str, anchor) { var t = sv('text', { x: x, y: y, class: cls }, s); if (anchor) t.setAttribute('text-anchor', anchor); t.textContent = str; return t; }
+function mt(t, step) { var a = Math.abs(t), s = a >= 1000 ? '$' + (a / 1000).toFixed(a % 1000 === 0 ? 0 : 1) + 'bn' : '$' + (step < 1 ? a.toFixed(1) : Math.round(a)) + 'M'; return (t < 0 ? MINUS : '') + s; }
+function pt(t, step) { return (t < 0 ? MINUS : t > 0 ? '+' : '') + Math.abs(t).toFixed(step < 1 ? 1 : 0) + '%'; }
+function gridY(s, mg, W, Y, lo, hi, n, fmt) {
+  var tk = niceTicks(lo, hi, n);
+  tk.ticks.forEach(function (t) { sv('line', { x1: mg.l, x2: W - mg.r, y1: Y(t), y2: Y(t), class: t === 0 ? 'ax0' : 'gl' }, s); T(s, mg.l - 8, Y(t) + 4, 'tk', fmt(t, tk.step), 'end'); });
+  if (lo < 0 && hi > 0) sv('line', { x1: mg.l, x2: W - mg.r, y1: Y(0), y2: Y(0), class: 'ax0' }, s);
+  return tk;
+}
+function scrub(s, mg, W, H, n, xOf, yOf, idxOf, tipFn, label) {
+  var iw = W - mg.l - mg.r, ih = H - mg.t - mg.b, idx = Math.floor(n / 2);
+  var guide = sv('line', { class: 'guide', y1: mg.t, y2: mg.t + ih, opacity: 0 }, s), dot = sv('circle', { r: 4.5, class: 'mk', opacity: 0 }, s);
+  var hit = sv('rect', { x: mg.l, y: mg.t, width: iw, height: ih, fill: 'transparent', tabindex: 0, 'aria-label': label }, s);
+  function show(i, cx, cy) { idx = clamp(i, 0, n - 1); var x = xOf(idx), y = yOf(idx); guide.setAttribute('x1', x); guide.setAttribute('x2', x); guide.setAttribute('opacity', 1); dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('opacity', 1); var sr = s.getBoundingClientRect(); tipShow(tipFn(idx), cx == null ? sr.left + x : cx, cy == null ? sr.top + y : cy); }
+  function off() { guide.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); tipHide(); }
+  hit.addEventListener('pointermove', function (e) { var sr = s.getBoundingClientRect(); show(idxOf(e.clientX - sr.left), e.clientX, e.clientY); });
+  hit.addEventListener('pointerleave', off); hit.addEventListener('blur', off); hit.addEventListener('focus', function () { show(idx); });
+  hit.addEventListener('keydown', function (e) { var st = e.shiftKey ? 12 : 3; if (e.key === 'ArrowRight') { show(idx + st); e.preventDefault(); } else if (e.key === 'ArrowLeft') { show(idx - st); e.preventDefault(); } else if (e.key === 'Home') { show(0); e.preventDefault(); } else if (e.key === 'End') { show(n - 1); e.preventDefault(); } });
+}
+function yrTicks(s, X, H, mg, narrow) { for (var k = 0; k <= 10; k++) { if (narrow && k % 2) continue; T(s, X(12 * k), H - mg.b + 16, 'cat', String(k), 'middle'); } T(s, mg.l + (X(120) - mg.l) / 2, H - 4, 'cap', 'Years from launch', 'middle'); }
+
+/* ---- fund: annual economics ---- */
+function drawAnnual(box, W, v, C) {
+  var narrow = W < 520, H = narrow ? 300 : 332, mg = { l: narrow ? 46 : 58, r: 10, t: 30, b: 34 }, iw = W - mg.l - mg.r, ih = H - mg.t - mg.b, N = 10, i, o = C.o;
+  var s = svgBox(box, W, H), fee = v.slice(0, 10), perf = v.slice(10, 20), team = v.slice(20, 30), lau = v.slice(30, 40), fre = v.slice(40, 50), pos = [], neg = [];
+  for (i = 0; i < N; i++) { pos.push(fee[i] + Math.max(0, perf[i])); neg.push(team[i] + lau[i]); }
+  var sp = pos.slice().sort(function (a, b) { return b - a; }), cap = Infinity; if (sp[0] > 2.2 * sp[1] && sp[1] > 1) cap = sp[1] * 1.55;
+  var hi = Math.max(Math.min(sp[0], cap), Math.max.apply(null, fre)) * 1.1, lo = Math.min(0, Math.min.apply(null, fre), -Math.max.apply(null, neg)) * 1.12;
+  if (hi < 1) hi = 1; if (lo > -hi * 0.06) lo = -hi * 0.06;
+  var Y = function (x) { return mg.t + (hi - x) / (hi - lo) * ih; }, band = iw / N, bw = Math.min(30, band * 0.6), X = function (k) { return mg.l + band * k + band / 2; };
+  gridY(s, mg, W, Y, lo, hi, narrow ? 4 : 5, mt);
+  function seg(x, a, b, cls) { var top = Math.min(Math.max(a, b), hi), bot = Math.max(Math.min(a, b), lo); if (top <= bot + 1e-9) return; var y1 = Y(top), y2 = Y(bot); if (y2 - y1 < 0.6) return; sv('rect', { x: x - bw / 2, y: y1, width: bw, height: y2 - y1, rx: 2.5, class: cls + ' seg-r' }, s); }
+  for (i = 0; i < N; i++) {
+    var x = X(i); seg(x, 0, fee[i], 's-fee'); seg(x, fee[i], fee[i] + Math.max(0, perf[i]), 's-perf'); seg(x, 0, -team[i], 's-team'); seg(x, -team[i], -(team[i] + lau[i]), 's-launch');
+    if (pos[i] > hi) { var yc = Y(hi); sv('line', { x1: x - bw / 2 - 3, x2: x + bw / 2 + 3, y1: yc + 14, y2: yc + 8, class: 'cut' }, s); sv('line', { x1: x - bw / 2 - 3, x2: x + bw / 2 + 3, y1: yc + 22, y2: yc + 16, class: 'cut' }, s); T(s, x, yc - 6, 'vl', '▲ ' + fm(pos[i], 0), 'middle'); }
+    T(s, x, H - mg.b + 16, 'cat', 'Y' + (i + 1), 'middle');
+  }
+  T(s, mg.l, 12, 'cap', 'Axis cut at the tallest bar', 'start').style.display = (sp[0] > hi) ? '' : 'none';
+  var d = ''; for (i = 0; i < N; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(fre[i]).toFixed(1);
+  sv('path', { d: d, class: 'ln-fre' }, s); for (i = 0; i < N; i++) sv('circle', { cx: X(i), cy: Y(fre[i]), r: 3.4, class: 'dot-fre' }, s);
+  sv('circle', { cx: X(2), cy: Y(fre[2]), r: 8, class: 'ring-sel' }, s); T(s, X(2), Y(fre[2]) + (fre[2] >= 0 ? -13 : 22), 'vl halo', 'FRE ' + fmS(fre[2], 0), 'middle');
+  for (i = 0; i < N; i++) {
+    (function (k) {
+      var hit = sv('rect', { x: mg.l + band * k, y: mg.t - 6, width: band, height: ih + 12, fill: 'transparent', tabindex: 0, 'aria-label': 'Year ' + (k + 1) }, s);
+      tipOn(hit, function () { var y = o.yr; return { t: 'Year ' + (k + 1) + ' from launch', rows: [['Fee revenue', fm(y.fee[k], 1)], ['Performance income', fm(y.perf[k], 1)], ['Team & overhead', fm(-y.team[k], 1)], ['Launch costs', fm(-y.launch[k], 1)], ['Fee-related earnings', fmS(y.fre[k], 1), y.fre[k] >= 0 ? 'good' : 'bad'], ['FRE + performance', fmS(y.net[k], 1)]], n: k === 0 ? 'First close in month ' + o.F + '; final close in month ' + o.R + '.' : null }; });
+    })(i);
+  }
+}
+function tableAnnual(C) {
+  var y = C.o.yr, rows = []; for (var k = 0; k < 10; k++) rows.push({ cells: ['Year ' + (k + 1), fm(y.fee[k], 1), fm(y.perf[k], 1), fm(-y.team[k], 1), fm(-y.launch[k], 1), fmS(y.fre[k], 1), fmS(y.net[k], 1)], cls: y.fre[k] < 0 ? 'bad' : '' });
+  rows.push({ cls: 'tot', cells: ['Ten years', fm(sum(y.fee), 1), fm(sum(y.perf), 1), fm(-sum(y.team), 1), fm(-sum(y.launch), 1), fmS(sum(y.fre), 1), fmS(sum(y.net), 1)] });
+  return { caption: 'Annual fund economics, $M, years from launch', head: ['Year', 'Fee revenue', 'Performance income', 'Team & overhead', 'Launch costs', 'FRE', 'FRE + performance'], rows: rows };
+}
+
+/* ---- fund: J-curve ---- */
+function drawJ(box, W, v, C) {
+  var narrow = W < 520, H = narrow ? 262 : 292, mg = { l: narrow ? 46 : 56, r: 14, t: 24, b: 40 }, iw = W - mg.l - mg.r, ih = H - mg.t - mg.b, n = 120, o = C.o, sav = savedOf(), i;
+  var s = svgBox(box, W, H), mn = 0, mx = 0;
+  for (i = 0; i < n; i++) { mn = Math.min(mn, v[i]); mx = Math.max(mx, v[i]); }
+  sav.forEach(function (x) { x.series.forEach(function (y) { mn = Math.min(mn, y); mx = Math.max(mx, y); }); });
+  var hi = mx > 0 ? mx * 1.1 : 1, lo = mn < 0 ? mn * 1.2 : -hi * 0.06;
+  var X = function (m) { return mg.l + iw * m / 120; }, Y = function (x) { return mg.t + (hi - x) / (hi - lo) * ih; };
+  gridY(s, mg, W, Y, lo, hi, 4, mt); yrTicks(s, X, H, mg, narrow);
+  var dn = 'M' + X(0) + ',' + Y(0), dp = dn, line = '';
+  for (i = 0; i < n; i++) { dn += 'L' + X(i).toFixed(1) + ',' + Y(Math.min(v[i], 0)).toFixed(1); dp += 'L' + X(i).toFixed(1) + ',' + Y(Math.max(v[i], 0)).toFixed(1); line += (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v[i]).toFixed(1); }
+  dn += 'L' + X(n - 1) + ',' + Y(0) + 'Z'; dp += 'L' + X(n - 1) + ',' + Y(0) + 'Z';
+  sv('path', { d: dn, class: 'area-n' }, s); sv('path', { d: dp, class: 'area-p' }, s);
+  sav.forEach(function (x) { var d = ''; x.series.forEach(function (y, k) { d += (k ? 'L' : 'M') + X(k).toFixed(1) + ',' + Y(y).toFixed(1); }); sv('path', { d: d, class: 'ov', style: 'stroke:' + SAVE_COL[x.slot] }, s); });
+  var pl = sv('path', { d: line, class: 'cum' }, s);
+  if (o.peak > 0.05) { var m = o.tmin, yy = Math.min(Y(v[m]) + 20, H - mg.b - 4); sv('circle', { cx: X(m), cy: Y(v[m]), r: 5, class: 'mk pk' }, s); T(s, X(m) + (m < 60 ? 9 : -9), yy, 'vl halo', 'Peak funding ' + fm(o.peak, 0), m < 60 ? 'start' : 'end'); }
+  if (o.pay > 0) { sv('circle', { cx: X(o.pay), cy: Y(0), r: 5, class: 'mk ok' }, s); T(s, X(o.pay) + (X(o.pay) > W * 0.7 ? -9 : 9), Y(0) - 10, 'vl halo', 'Payback ' + ym(o.pay), X(o.pay) > W * 0.7 ? 'end' : 'start'); }
+  scrub(s, mg, W, H, n, function (k) { return X(k); }, function (k) { return Y(v[k]); }, function (x) { return clamp(Math.round((x - mg.l) / iw * 120), 0, n - 1); }, function (k) {
+    return { t: 'Year ' + (Math.floor(k / 12) + 1) + ', month ' + (k % 12 + 1), rows: [['Cumulative cash', fmS(o.cum[k], 1), o.cum[k] >= 0 ? 'good' : 'bad'], ['Cash that month', fmS(o.cf[k], 2)], ['Fee-paying capital', fm(o.basis[k] * (1 - C.p.gp / 100), 0)]], n: k < o.F ? 'Before first close' : k === o.tmin ? 'Deepest point' : k === n - 1 && o.ever ? 'Includes Halden’s own capital, redeemed at par.' : null };
+  }, 'Cumulative cash by month. Arrow keys move along the curve.');
+}
+function tableJ(C) {
+  var o = C.o, rows = []; for (var k = 0; k < 10; k++) { var a = 0; for (var m = k * 12; m < k * 12 + 12; m++) a += o.cf[m]; rows.push({ cells: ['End of year ' + (k + 1), fmS(a, 1), fmS(o.cum[k * 12 + 11], 1)], cls: o.cum[k * 12 + 11] < 0 ? 'bad' : '' }); }
+  return { caption: 'After-tax cash to Halden, $M', head: ['Period', 'Cash in the year', 'Cumulative cash'], rows: rows };
+}
+
+/* ---- fund: capital ---- */
+function drawCap(box, W, v, C) {
+  var narrow = W < 520, H = narrow ? 262 : 292, mg = { l: narrow ? 46 : 56, r: 14, t: 24, b: 40 }, iw = W - mg.l - mg.r, n = 120, o = C.o, i, mx = 1;
+  var s = svgBox(box, W, H); for (i = 0; i < 3 * n; i++) mx = Math.max(mx, v[i]);
+  var hi = mx * 1.1, lo = 0, X = function (m) { return mg.l + iw * m / 120; }, Y = function (x) { return mg.t + (hi - x) / (hi - lo) * (H - mg.t - mg.b); };
+  gridY(s, mg, W, Y, lo, hi, 4, mt); yrTicks(s, X, H, mg, narrow);
+  [2, 0, 1].forEach(function (q) { var d = ''; for (i = 0; i < n; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v[q * n + i]).toFixed(1); sv('path', { d: d, class: ['l-c', 'l-i', 'l-f'][q] }, s); });
+  scrub(s, mg, W, H, n, function (k) { return X(k); }, function (k) { return Y(v[2 * n + k]); }, function (x) { return clamp(Math.round((x - mg.l) / iw * 120), 0, n - 1); }, function (k) {
+    return { t: 'Year ' + (Math.floor(k / 12) + 1) + ', month ' + (k % 12 + 1), rows: [['Committed', bn(o.commit[k])], ['Invested', bn(o.inv[k])], ['Fee-paying', bn(o.basis[k] * (1 - C.p.gp / 100))]], n: 'Fee-paying excludes Halden’s own ' + C.p.gp.toFixed(2) + '% commitment.' };
+  }, 'Committed, invested and fee-paying capital by month. Arrow keys move along the lines.');
+}
+function tableCap(C) {
+  var o = C.o, g = C.p.gp / 100, rows = []; for (var k = 0; k < 10; k++) { var m = k * 12 + 11; rows.push({ cells: ['End of year ' + (k + 1), fm(o.commit[m], 0), fm(o.inv[m], 0), fm(o.basis[m] * (1 - g), 0), fm(o.fee[m] * 12, 1)] }); }
+  return { caption: 'Capital and fee base, $M', head: ['Period', 'Committed', 'Invested', 'Fee-paying', 'Annualised fee, last month'], rows: rows };
+}
+
+/* ---- tornado (both modes) ---- */
+function drawTornado(box, W, v, C) {
+  var narrow = W < 520, K = C.tor.length, rowH = narrow ? 54 : 46, mg = { l: narrow ? 8 : 136, r: 8, t: 8, b: 28 }, H = mg.t + K * rowH + mg.b, s = svgBox(box, W, H), i, mx = 1e-9;
+  for (i = 0; i < 2 * K; i++) mx = Math.max(mx, Math.abs(v[i]));
+  var lab = narrow ? 52 : 118, cx = (mg.l + W - mg.r) / 2, half = (W - mg.r - mg.l) / 2, sc = Math.max(10, half - lab) / mx;
+  sv('line', { x1: cx, x2: cx, y1: mg.t, y2: H - mg.b, class: 'ax0' }, s);
+  C.tor.forEach(function (t, k) {
+    var y0 = mg.t + k * rowH, by = narrow ? y0 + 22 : y0 + rowH / 2 - 12, vals = [v[2 * k], v[2 * k + 1]], lb = [t.loL, t.hiL];
+    if (narrow) { var nt = T(s, mg.l, y0 + 13, 'tn-l halo', t.name, 'start'), sp = sv('tspan', { class: 'tn-s' }, nt); sp.textContent = '   ' + t.loL + ' / ' + t.hiL; } else T(s, mg.l - 10, y0 + rowH / 2 + 4, 'tn-l', t.name, 'end');
+    if (k) sv('line', { x1: mg.l, x2: W - mg.r, y1: y0, y2: y0, class: 'gl' }, s);
+    vals.forEach(function (d, q) {
+      var y = by + q * 13, w = Math.abs(d) * sc, x = d >= 0 ? cx : cx - w;
+      if (w > 0.4) sv('rect', { x: x, y: y, width: w, height: 10, rx: 3, class: 'tn ' + (d >= 0 ? 'up' : 'dn') + ' seg-r' }, s);
+      var none = Math.abs(d) < C.torTiny; T(s, none ? cx + 6 : d >= 0 ? cx + w + 6 : cx - w - 6, y + 9, none ? 'tn-s' : 'tn-v', none ? (narrow ? '' : lb[q] + '  ') + 'no effect' : (narrow ? '' : lb[q] + '  ') + C.torFmt(d), none || d >= 0 ? 'start' : 'end');
+    });
+    var hit = sv('rect', { x: mg.l, y: y0, width: W - mg.l - mg.r, height: rowH, fill: 'transparent', tabindex: 0, 'aria-label': t.name }, s);
+    tipOn(hit, function () { return { t: t.name, rows: [[t.loL, C.torFmt(t.lo), t.lo >= 0 ? 'good' : 'bad'], [t.hiL, C.torFmt(t.hi), t.hi >= 0 ? 'good' : 'bad']], n: 'Change from the case on screen, other inputs held.' }; });
+  });
+  T(s, cx, H - 8, 'cap', 'Change from the case on screen', 'middle');
+}
+function tableTor(C) {
+  return { caption: (C.mode === 'fund' ? 'Change in NPV' : 'Change in year-3 accretion') + ' when one input moves', head: ['Driver', 'Adverse case', 'Change', 'Favourable case', 'Change'], rows: C.tor.map(function (t) { return { cells: [t.name, t.loL, C.torFmt(t.lo), t.hiL, C.torFmt(t.hi)] }; }) };
+}
+
+/* ---- acquisition: accretion by year ---- */
+function drawAcc(box, W, v, C) {
+  var narrow = W < 520, H = narrow ? 282 : 312, mg = { l: narrow ? 48 : 56, r: 10, t: 26, b: 34 }, iw = W - mg.l - mg.r, ih = H - mg.t - mg.b, N = 10, o = C.o, sav = savedOf(), i;
+  var s = svgBox(box, W, H), acc = v.slice(0, 10), accI = v.slice(10, 20), mn = 0, mx = 0;
+  for (i = 0; i < N; i++) { mn = Math.min(mn, acc[i], accI[i]); mx = Math.max(mx, acc[i], accI[i]); }
+  sav.forEach(function (x) { x.series.forEach(function (y) { mn = Math.min(mn, y); mx = Math.max(mx, y); }); });
+  var hi = Math.max(mx * 1.2, 1), lo = mn < 0 ? mn * 1.25 : -hi * 0.05;
+  var Y = function (x) { return mg.t + (hi - x) / (hi - lo) * ih; }, band = iw / N, bw = Math.min(30, band * 0.6), X = function (k) { return mg.l + band * k + band / 2; };
+  gridY(s, mg, W, Y, lo, hi, 5, pt);
+  for (i = 0; i < N; i++) {
+    var a = acc[i], y1 = Y(Math.max(a, 0)), y2 = Y(Math.min(a, 0)); if (y2 - y1 < 1) y2 = y1 + 1;
+    sv('rect', { x: X(i) - bw / 2, y: y1, width: bw, height: y2 - y1, rx: 3, class: 'bar ' + (a >= 0 ? 'up' : 'dn') + (i === 2 ? ' sel' : '') }, s);
+    sv('circle', { cx: X(i), cy: Y(accI[i]), r: 4.2, class: 'sa' }, s);
+    sav.forEach(function (x) { sv('line', { x1: X(i) - bw / 2 - 3, x2: X(i) + bw / 2 + 3, y1: Y(x.series[i]), y2: Y(x.series[i]), class: 'tick-ov', style: 'stroke:' + SAVE_COL[x.slot] }, s); });
+    if (i === 0 || i === 2 || i === 4 || (!narrow && i === 9)) T(s, X(i), a >= 0 ? y1 - 7 : y2 + 15, 'vl halo', fpS(a, 1), 'middle');
+    T(s, X(i), H - mg.b + 16, 'cat', 'Y' + (i + 1), 'middle');
+    (function (k) { var hit = sv('rect', { x: mg.l + band * k, y: mg.t - 6, width: band, height: ih + 12, fill: 'transparent', tabindex: 0, 'aria-label': 'Year ' + (k + 1) }, s);
+      tipOn(hit, function () { var y = o.yrs[k]; return { t: 'Year ' + (k + 1) + (k === 2 ? ' · headline' : ''), rows: [['Accretion', fpS(y.acc * 100, 1), y.acc >= 0 ? 'good' : 'bad'], ['With integration cost', fpS(y.accI * 100, 1), y.accI >= 0 ? 'good' : 'bad'], ['Pro forma FRE', fm(y.frePF, 0)], ['Earnings per unit', '$' + y.epuSA.toFixed(3) + ' → $' + y.epuPF.toFixed(3)]], n: y.integ > 0 ? 'Includes ' + fm(y.integ, 1) + ' of integration cost in the ring.' : null }; }); })(i);
+  }
+}
+function tableAcc(C) {
+  return { caption: 'Accretion to FRE earnings per Halden unit', head: ['Year', 'Accretion', 'With integration cost', 'Pro forma FRE', 'EPU alone', 'EPU pro forma'], rows: C.o.yrs.slice(0, 10).map(function (y) { return { cells: ['Year ' + y.y, fpS(y.acc * 100, 1), fpS(y.accI * 100, 1), fm(y.frePF, 1), '$' + y.epuSA.toFixed(3), '$' + y.epuPF.toFixed(3)], cls: y.acc < 0 ? 'bad' : '' }; }) };
+}
+
+/* ---- acquisition: year-3 FRE bridge ---- */
+var BR_N = ['Halden alone', 'Target today', 'Target growth', 'Cost synergies', 'Revenue synergies', 'Combined'], BR_S = ['Halden alone', 'Target today', 'Target growth', 'Cost syn.', 'Rev. syn.', 'Combined'];
+function drawBridge(box, W, v, C) {
+  var narrow = W < 520, H = narrow ? 270 : 300, mg = { l: narrow ? 44 : 50, r: 8, t: 26, b: 46 }, iw = W - mg.l - mg.r, ih = H - mg.t - mg.b, n = 6, o = C.o, i;
+  var s = svgBox(box, W, H), run = [0], vals = v.slice(0, 5); for (i = 0; i < 5; i++) run.push(run[i] + vals[i]);
+  var tot = run[5], hi = Math.max(tot, 1) * 1.14, lo = 0, Y = function (x) { return mg.t + (hi - x) / (hi - lo) * ih; }, band = iw / n, bw = Math.min(32, band * 0.56), X = function (k) { return mg.l + band * k + band / 2; };
+  gridY(s, mg, W, Y, lo, hi, 4, mt);
+  var tips = ['Halden’s own year-3 FRE, growing ' + fp(HAL.g * 100, 0) + ' a year.', 'Target FRE at the date of the deal.', 'Growth in target FRE to year 3 at ' + C.p.g + '% a year.', C.p.costSyn + '% of target costs, phased ⅓, ⅔, 100% and delivered at ' + C.p.synReal + '% of plan.', '$' + C.p.revSyn.toFixed(2) + 'bn of cross-sold AUM at ' + C.p.feeBps + 'bp and a 60% margin, delivered at ' + C.p.synReal + '% of plan.', 'Pro forma FRE in year 3.'];
+  for (i = 0; i < n; i++) {
+    var isT = i === 5, from = isT ? 0 : run[i], to = isT ? tot : run[i + 1], y1 = Y(Math.max(from, to)), y2 = Y(Math.min(from, to)), hh = Math.max(2, y2 - y1), x = X(i);
+    if (i > 0) sv('line', { x1: X(i - 1) + bw / 2, x2: x - bw / 2, y1: Y(run[i]), y2: Y(run[i]), class: 'cn' }, s);
+    sv('rect', { x: x - bw / 2, y: y1, width: bw, height: hh, rx: 4, class: 'bar ' + (i === 0 ? 'base' : isT ? 'tot' : 'up') }, s);
+    var val = isT ? tot : vals[i]; T(s, x, y1 - 7, 'vl', (i === 0 || isT ? '' : '+') + fm(val, 0).replace('$', '$'), 'middle');
+    var nm = narrow ? BR_S[i] : BR_N[i], words = nm.split(' '), tx = sv('text', { x: x, y: H - mg.b + 16, class: 'cat', 'text-anchor': 'middle' }, s);
+    if (words.length > 1) { var a = sv('tspan', { x: x, dy: 0 }, tx); a.textContent = words[0]; var b = sv('tspan', { x: x, dy: 13 }, tx); b.textContent = words.slice(1).join(' '); } else tx.textContent = nm;
+    (function (k) { var hit = sv('rect', { x: mg.l + band * k, y: mg.t - 6, width: band, height: ih + 12, fill: 'transparent', tabindex: 0, 'aria-label': BR_N[k] }, s); tipOn(hit, function () { return { t: BR_N[k], rows: [[k === 0 || k === 5 ? 'Year-3 FRE' : 'Adds', k === 5 ? fm(o.bridge.pf, 1) : k === 0 ? fm(o.bridge.sa, 1) : fmS([0, o.bridge.t0, o.bridge.tg, o.bridge.cs, o.bridge.rs][k], 1)]], n: tips[k] }; }); })(i);
+  }
+}
+function tableBridge(C) {
+  var b = C.o.bridge, rows = [['Halden alone', b.sa, 'Own FRE, growing 8% a year'], ['Target today', b.t0, 'Target FRE at close'], ['Target growth', b.tg, 'Growth to year 3'], ['Cost synergies', b.cs, 'Phased ⅓, ⅔, 100%'], ['Revenue synergies', b.rs, 'At a 60% margin']].map(function (r) { return { cells: [r[0], fm(r[1], 1), r[2]] }; });
+  rows.push({ cls: 'tot', cells: ['Combined year-3 FRE', fm(b.pf, 1), 'Sum of the above'] });
+  return { caption: 'Year-3 fee-related earnings bridge, $M', head: ['Step', 'FRE', 'Note'], rows: rows };
+}
+
+/* ---- acquisition: sources & uses ---- */
+function renderSU(P, C) {
+  var o = C.o, p = C.p, box = P.box; clear(box);
+  var wrap = el('div', 'su', null, box);
+  function tbl(title, rows) {
+    var d = el('div', null, null, wrap); el('h3', null, title, d); var t = el('table', 'dt', null, d), tb = el('tbody', null, null, t);
+    rows.forEach(function (r) { var tr = el('tr', r[2] || '', null, tb); var th = el('th', null, r[0], tr); th.scope = 'row'; el('td', 'n', r[1], tr); });
+  }
+  tbl('Uses', [['Purchase price', fm(o.P, 1)], ['Fees and expenses (1.5%)', fm(o.fees, 1)], ['Total uses', fm(o.uses, 1), 'tot']]);
+  tbl('Sources', [['New Halden units (' + o.newUnits.toFixed(1) + 'M at ' + fm(HAL.price, 2).replace('M', '') + ')', fm(o.stockV, 1)], ['New debt at ' + p.debtRate.toFixed(1) + '%', fm(o.debt, 1)], ['Total sources', fm(o.stockV + o.debt, 1), 'tot']]);
+  var f = el('div', 'facts', null, wrap);
+  [['Target holders own', fp(o.ownPct * 100, 1) + ' of the combined firm'], ['Units outstanding', HAL.units.toFixed(1) + 'M → ' + o.unitsPF.toFixed(1) + 'M'], ['Net debt', fm(HAL.netDebt, 0) + ' → ' + fm(HAL.netDebt + o.debt, 0)], ['Net debt ÷ FRE', fx(HAL.netDebt / HAL.ltmFRE, 2) + ' → ' + fx(o.lev0, 2)], ['Integration cost, years 1–2', fm(o.integTot, 1) + ', outside headline'], ['Price earned back from after-tax contribution', o.earnBack ? 'year ' + o.earnBack.toFixed(1) : 'not within 15 years']].forEach(function (r) { var d = el('div', 'fact', null, f); el('span', null, r[0], d); el('b', null, r[1], d); });
+}
+
+/* ---- acquisition: leverage ---- */
+var LV_N = ['Close', 'Yr 1', 'Yr 2', 'Yr 3', 'Yr 4', 'Yr 5'];
+function drawLev(box, W, v, C) {
+  var narrow = W < 520, H = narrow ? 262 : 292, mg = { l: narrow ? 40 : 46, r: 12, t: 26, b: 34 }, iw = W - mg.l - mg.r, ih = H - mg.t - mg.b, n = 6, o = C.o, i;
+  var s = svgBox(box, W, H), pf = v.slice(0, 6), sa = v.slice(6, 12), mx = HAL.cov * 1.3; for (i = 0; i < 6; i++) mx = Math.max(mx, pf[i] * 1.12);
+  var Y = function (x) { return mg.t + (mx - x) / mx * ih; }, band = iw / n, bw = Math.min(40, band * 0.56), X = function (k) { return mg.l + band * k + band / 2; };
+  gridY(s, mg, W, Y, 0, mx, 4, function (t, st) { return t.toFixed(st < 1 ? 1 : 0) + '×'; });
+  for (i = 0; i < n; i++) {
+    var y1 = Y(pf[i]), y0 = Y(0); sv('rect', { x: X(i) - bw / 2, y: y1, width: bw, height: Math.max(1, y0 - y1), rx: 4, class: 'bar pf' + (pf[i] > HAL.cov ? ' over' : '') }, s);
+    sv('circle', { cx: X(i), cy: Y(sa[i]), r: 4.6, class: 'sa' }, s); T(s, X(i), y1 - 8, 'vl halo', pf[i].toFixed(2) + '×', 'middle'); T(s, X(i), H - mg.b + 16, 'cat', LV_N[i], 'middle');
+    (function (k) { var hit = sv('rect', { x: mg.l + band * k, y: mg.t - 6, width: band, height: ih + 12, fill: 'transparent', tabindex: 0, 'aria-label': LV_N[k] }, s); tipOn(hit, function () { return { t: LV_N[k] === 'Close' ? 'At close' : 'Year ' + k, rows: [['With the deal', fx(pf[k], 2), pf[k] > HAL.cov ? 'bad' : ''], ['Halden alone', fx(sa[k], 2)], ['Covenant', fx(HAL.cov, 1)], ['Headroom', fx(HAL.cov - pf[k], 2), HAL.cov - pf[k] >= 0 ? 'good' : 'bad']], n: 'Net debt held flat; no paydown assumed.' }; }); })(i);
+  }
+  sv('line', { x1: mg.l, x2: W - mg.r, y1: Y(HAL.cov), y2: Y(HAL.cov), class: 'floor' }, s); T(s, W - mg.r, Y(HAL.cov) - 6, 'fl', 'Covenant ' + fx(HAL.cov, 1), 'end');
+}
+function levSeries(C) { var o = C.o, nd = HAL.netDebt + o.debt, pf = [o.lev0], sa = [HAL.netDebt / HAL.ltmFRE]; for (var k = 0; k < 5; k++) { pf.push(nd / o.yrs[k].frePF); sa.push(HAL.netDebt / o.yrs[k].freH); } return pf.concat(sa); }
+function tableLev(C) { var l = levSeries(C); return { caption: 'Net debt ÷ FRE', head: ['When', 'With the deal', 'Halden alone', 'Headroom to covenant'], rows: LV_N.map(function (nm, k) { return { cells: [nm, fx(l[k], 2), fx(l[6 + k], 2), fx(HAL.cov - l[k], 2)], cls: l[k] > HAL.cov ? 'bad' : '' }; }) }; }
+
+/* ---- heat grid (both modes) ---- */
+function renderHeat(P, C) {
+  var G = C.grid, R = G.cells.length, Cc = G.cells[0].length, isF = C.mode === 'fund', i, j;
+  if (!P.built || P.bm !== C.mode) {
+    clear(P.box); P.bm = C.mode; var wrap = el('div', 'hg', null, P.box); wrap.style.setProperty('--cols', Cc);
+    el('div', 'hg-c', null, wrap); P.ch = []; for (j = 0; j < Cc; j++) P.ch.push(el('div', 'hg-ch', null, wrap));
+    P.rh = []; P.cells = [];
+    for (i = 0; i < R; i++) { P.rh.push(el('div', 'hg-rh', null, wrap)); for (j = 0; j < Cc; j++) { (function (a, b) { var btn = el('button', 'hcell', null, wrap); btn.type = 'button'; btn.tabIndex = -1; btn.addEventListener('click', function () { var c = ST.cur.grid.cells[a][b]; applyParams(ST.mode === 'fund' ? { raise: c.raise, fee: c.fee } : { mult: c.mult, synReal: c.syn }); }); P.cells.push(btn); })(i, j); } }
+    var ax = el('div', 'hg-ax', null, P.box); el('span', null, isF ? 'Columns: capital raised' : 'Columns: synergies delivered, % of plan', ax); el('span', null, isF ? 'Rows: management fee' : 'Rows: purchase multiple', ax);
+    gridNav(wrap, '.hcell', Cc, null); P.built = true;
+  }
+  var mx = 1e-9; G.cells.forEach(function (row) { row.forEach(function (c) { mx = Math.max(mx, Math.abs(isF ? c.npv : c.acc)); }); });
+  for (j = 0; j < Cc; j++) P.ch[j].textContent = isF ? fbn(G.cells[0][j].raise) : G.cells[0][j].syn + '%';
+  for (i = 0; i < R; i++) {
+    P.rh[i].textContent = isF ? G.cells[i][0].fee.toFixed(2) + '%' : fx(G.cells[i][0].mult, 1);
+    for (j = 0; j < Cc; j++) {
+      var c = G.cells[i][j], v = isF ? c.npv : c.acc, b = P.cells[i * Cc + j], a = Math.round(14 + 62 * clamp(Math.abs(v) / mx, 0, 1));
+      b.style.setProperty('--hc', v >= 0 ? 'var(--mint-f)' : 'var(--coral-f)'); b.style.setProperty('--ha', a + '%');
+      b.textContent = isF ? sgn(v, String(Math.abs(Math.round(v)))) : fpS(v * 100, 1); b.tabIndex = c.base ? 0 : -1; b.classList.toggle('base', !!c.base);
+      b.setAttribute('aria-label', isF ? 'Raise ' + fbn(c.raise) + ', fee ' + c.fee.toFixed(2) + '%: NPV ' + fmS(v, 0) + (c.base ? ', current case' : '') + '. Press to load.' : 'Multiple ' + fx(c.mult, 1) + ', synergies ' + c.syn + '%: year-3 accretion ' + fpS(v * 100, 1) + (c.base ? ', current case' : '') + '. Press to load.');
+      b.title = isF ? 'NPV ' + fmS(v, 0) + (c.pay < 0 ? ', no payback' : ', payback ' + (c.pay < 1 ? 'day one' : ym(c.pay))) : 'Year-3 accretion ' + fpS(v * 100, 1);
+    }
+  }
+}
+function tableHeat(C) {
+  var G = C.grid, isF = C.mode === 'fund';
+  return { caption: isF ? 'NPV ($M) by management fee (rows) and capital raised (columns)' : 'Year-3 accretion by purchase multiple (rows) and synergies delivered (columns)', head: [isF ? 'Fee \\ Raised' : 'Multiple \\ Synergies'].concat(G.cells[0].map(function (c) { return isF ? fbn(c.raise) : c.syn + '%'; })), rows: G.cells.map(function (row) { return { cells: [isF ? row[0].fee.toFixed(2) + '%' : fx(row[0].mult, 1)].concat(row.map(function (c) { return isF ? fmS(c.npv, 0) : fpS(c.acc * 100, 1); })) }; }) };
+}
+
+/* ---- panel factory ---- */
+function makePanel(spec) {
+  var P = { spec: spec, W: 520 }, node = P.node = el('section', 'panel ' + (spec.cls || ''), null);
+  node.id = spec.id; node.tabIndex = 0; node.setAttribute('aria-labelledby', spec.id + '-h');
+  var ph = el('header', 'ph', null, node), d = el('div', null, null, ph), h = el('h2', null, spec.title, d); h.id = spec.id + '-h'; P.sub = el('p', 'sub', null, d);
+  if (!spec.noTable) { var tb = el('button', 'tbl-btn btn ghost', 'View as table', ph); tb.type = 'button'; tb.setAttribute('aria-pressed', 'false'); magnetic(tb, 3); }
+  P.box = el('div', 'viz', null, node); if (!spec.render) P.box.setAttribute('role', 'img');
+  if (!spec.noTable) { P.tblBox = el('div', 'tbl', null, node); P.tblBox.hidden = true; }
+  if (spec.legend) {
+    var lg = el('div', 'legend', null, node);
+    spec.legend.forEach(function (x) { var sp = el('span', null, null, lg), i = el('i', null, null, sp); if (x.dash) { i.style.cssText = 'background:transparent;height:0;border-top:2.5px dashed ' + x.c + ';border-radius:0'; } else if (x.ring) { i.style.cssText = 'background:var(--panel-solid);border:2px solid ' + x.c + ';width:10px;height:10px;border-radius:50%'; } else i.style.background = x.c; sp.appendChild(document.createTextNode(x.t)); });
+  }
+  ST.colR.appendChild(node);
+  P.draw = function (v) { if (P.dead) return; spec.draw(P.box, P.W, v, ST.cur, P); };
+  if (!spec.render) { P.tw = makeTween(P.draw); P.m = mount(P.box, function (w) { P.W = w; if (!P.dead && P.tw.get()) P.draw(P.tw.get()); }); }
+  else P.m = mount(P.box, function (w) { P.W = w; });
+  if (!spec.noTable) P.tbl = tableView(node, function () { return spec.table(ST.cur); });
+  P.update = function () {
+    if (P.dead) return; var C = ST.cur; P.sub.textContent = typeof spec.sub === 'function' ? spec.sub(C) : spec.sub;
+    if (spec.render) spec.render(P, C);
+    else { var t = spec.vals(C); if (!P.tw.get() || P.tw.get().length !== t.length) P.tw.set(t.map(function () { return 0; })); P.tw.to(t, MOTION.dur.morph + 80); }
+    if (P.tbl) P.tbl.refresh(); if (spec.aria) P.box.setAttribute('aria-label', spec.aria(C));
+  };
+  P.redraw = function () { if (P.tw && P.tw.get()) P.draw(P.tw.get()); else if (spec.render) spec.render(P, ST.cur); };
+  return P;
+}
+function storyPanel() {
+  var node = el('section', 'panel', null); node.id = 'p-story'; node.tabIndex = 0; node.setAttribute('aria-labelledby', 'h-story');
+  var ph = el('header', 'ph', null, node), d = el('div', null, null, ph); el('h2', null, 'Narrative', d).id = 'h-story'; el('p', 'sub', 'What the numbers say, what drives them, and what to decide. Rewritten from the model whenever a number moves.', d);
+  var ol = el('ol', null, null, node); ol.id = 'story'; ol.setAttribute('aria-live', 'polite');
+  ['What it is', 'Why', 'What to decide'].forEach(function (t) { var li = el('li', null, null, ol), dv = el('div', null, null, li); el('h3', null, t, dv); el('p', null, '', dv); });
+  el('div', 'meta', 'Written from this model’s numbers by fixed templates. No language model is involved.', node);
+  ST.colR.appendChild(node); return node;
+}
+var PANELS = {
+  fund: [
+    { id: 'p-annual', title: 'Annual economics', cls: '', sub: 'Fee revenue and performance income above the line; team and launch costs below. The black line is fee-related earnings, with year 3 circled.', legend: [{ c: 'var(--s1)', t: 'Fee revenue' }, { c: 'var(--s3)', t: 'Performance income' }, { c: 'var(--slate)', t: 'Team & overhead' }, { c: 'var(--s2)', t: 'Launch costs' }, { c: 'var(--ink)', t: 'FRE' }], vals: function (C) { var y = C.o.yr; return y.fee.concat(y.perf, y.team, y.launch, y.fre); }, draw: drawAnnual, table: tableAnnual, aria: function (C) { return 'Annual economics: year-3 FRE ' + fmS(C.o.fre3, 1) + ' million'; } },
+    { id: 'p-j', title: 'Cash J-curve', cls: 'h6', overlay: true, sub: 'Cumulative after-tax cash to Halden, including its own commitment. Dashed lines are saved cases.', legend: [{ c: 'var(--gold-f)', t: 'This case' }, { c: 'var(--s1)', t: 'Saved cases', dash: true }], vals: function (C) { return Array.prototype.slice.call(C.o.cum); }, draw: drawJ, table: tableJ, aria: function (C) { return 'Cumulative cash: trough ' + fm(C.o.peak, 0) + ', payback ' + (C.o.pay < 0 ? 'beyond ten years' : ym(C.o.pay)); } },
+    { id: 'p-cap', title: 'Capital and fee base', cls: 'h6', sub: 'Fees are charged on the fee-paying line, which excludes Halden’s own commitment.', legend: [{ c: 'var(--s1)', t: 'Committed', dash: true }, { c: 'var(--s2)', t: 'Invested' }, { c: 'var(--s3)', t: 'Fee-paying' }], vals: function (C) { var o = C.o, g = 1 - C.p.gp / 100, a = Array.prototype.slice.call(o.commit), b = Array.prototype.slice.call(o.inv), f = []; for (var i = 0; i < 120; i++) f.push(o.basis[i] * g); return a.concat(b, f); }, draw: drawCap, table: tableCap, aria: function (C) { return 'Committed, invested and fee-paying capital over ten years, peak fee-paying ' + bn(C.o.peakFee); } },
+    { id: 'p-tor', title: 'What moves NPV', cls: 'h6', sub: 'Change in NPV when one input moves and the rest stay put. Sorted by swing.', vals: function (C) { var a = []; C.tor.forEach(function (t) { a.push(t.lo, t.hi); }); return a; }, draw: drawTornado, table: tableTor, aria: function (C) { return 'Tornado chart of NPV drivers; largest is ' + C.tor[0].name; } },
+    { id: 'p-heat', title: 'Raise × fee', cls: 'h6', sub: 'NPV in $M by amount raised and fee rate. Click a cell to load it into the sliders.', noViz: true, render: renderHeat, draw: function () { }, table: tableHeat }
+  ],
+  acq: [
+    { id: 'p-acc', title: 'Accretion by year', cls: 'h7', overlay: true, sub: 'Change in FRE earnings per Halden unit versus doing nothing. Bars exclude one-time integration cost; rings include it. Year 3 is outlined.', legend: [{ c: 'var(--mint-f)', t: 'Accretive' }, { c: 'var(--coral-f)', t: 'Dilutive' }, { c: 'var(--ink)', t: 'With integration cost', ring: true }, { c: 'var(--s1)', t: 'Saved cases', dash: true }], vals: function (C) { return C.o.yrs.slice(0, 10).map(function (y) { return y.acc * 100; }).concat(C.o.yrs.slice(0, 10).map(function (y) { return y.accI * 100; })); }, draw: drawAcc, table: tableAcc, aria: function (C) { return 'Accretion by year: year 3 ' + fpS(C.o.acc3 * 100, 1); } },
+    { id: 'p-br', title: 'Year-3 FRE bridge', cls: 'h5', sub: 'From Halden alone to the combined firm, in $M.', vals: function (C) { var b = C.o.bridge; return [b.sa, b.t0, b.tg, b.cs, b.rs]; }, draw: drawBridge, table: tableBridge, aria: function (C) { return 'Year-3 FRE bridge to ' + fm(C.o.bridge.pf, 0); } },
+    { id: 'p-su', title: 'Sources and uses', cls: 'h5', sub: 'How the price is paid, and what it does to the cap table and balance sheet.', noTable: true, render: renderSU, draw: function () { } },
+    { id: 'p-lev', title: 'Leverage against the covenant', cls: 'h7', sub: 'Net debt over FRE. Bars include the deal; rings are Halden alone. Debt is held flat, with no paydown.', legend: [{ c: 'var(--s1)', t: 'With the deal' }, { c: 'var(--coral-f)', t: 'Over covenant' }, { c: 'var(--ink)', t: 'Halden alone', ring: true }], vals: levSeries, draw: drawLev, table: tableLev, aria: function (C) { return 'Leverage at close ' + fx(C.o.lev0, 2) + ' against a covenant of ' + fx(HAL.cov, 1); } },
+    { id: 'p-tor', title: 'What moves year-3 accretion', cls: 'h6', sub: 'Change in year-3 accretion, in percentage points, when one input moves.', vals: function (C) { var a = []; C.tor.forEach(function (t) { a.push(t.lo, t.hi); }); return a; }, draw: drawTornado, table: tableTor, aria: function (C) { return 'Tornado chart of accretion drivers; largest is ' + C.tor[0].name; } },
+    { id: 'p-heat', title: 'Multiple × synergies', cls: 'h6', sub: 'Year-3 accretion by price paid and share of synergies delivered. Click a cell to load it into the sliders.', render: renderHeat, draw: function () { }, table: tableHeat }
+  ]
+};
+function buildPanels() {
+  ST.panels.forEach(function (P) { P.dead = true; if (P.tw && P.tw.get()) P.tw.set(P.tw.get()); });
+  clear(ST.colR); storyPanel(); ST.panels = PANELS[ST.mode].map(makePanel);
+}
+
+/* =====================================================================
+   RENDER LOOP, MODES, BOOT
+   ===================================================================== */
+function render() {
+  ST.raf = 0; ST.cur = analyse(); ST.checks = ST.cur.checks;
+  heroUpdate(); asmUpdate(); storyUpdate(); ST.panels.forEach(function (P) { P.update(); }); badge(); liveUpdate();
+  if (ST.firstRender) { document.body.classList.add('ready'); ST.firstRender = false; }
+}
+function schedule() { if (!ST.raf) ST.raf = requestAnimationFrame(render); }
+function setMode(m) {
+  if (m === ST.mode && ST.built) return;
+  ST.mode = m; ST.built = true; ST.saveMsg = '';
+  $$('#modes button').forEach(function (b) { var on = b.dataset.m === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  cancelAnimationFrame(ST.raf); ST.raf = 0;
+  heroBuild(); asmBuild(); renderSaved(); buildPanels(); render();
+}
+function boot() {
+  tipInit(); ST.colR = $('#colR');
+  ST.fund = { key: 'dl', p: Object.assign({}, TX.FUND_PRESETS.dl) }; ST.acq = { key: 'pc', p: Object.assign({}, TX.ACQ_PRESETS.pc) };
+  $$('#modes button').forEach(function (b, i, all) {
+    b.addEventListener('click', function () { setMode(b.dataset.m); });
+    b.addEventListener('keydown', function (e) { var j = i; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') j = (i + 1) % all.length; else return; e.preventDefault(); all[j].focus(); setMode(all[j].dataset.m); });
+  });
+  $('#themeBtn').addEventListener('click', function () { setTheme(THEME.cur === 'dark' ? 'paper' : 'dark'); });
+  $('#integrity').addEventListener('click', function (e) { e.stopPropagation(); toggleChk(); });
+  document.addEventListener('click', function (e) { if (!$('#chk').hidden && !e.target.closest('#chk')) toggleChk(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#chk').hidden) { toggleChk(false); $('#integrity').focus(); } });
+  $('#btnReset').addEventListener('click', resetCase); $('#btnSave').addEventListener('click', saveCase);
+  $$('.btn, .seg button, .badge').forEach(function (b) { magnetic(b, 3); });
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { $('#live').classList.toggle('on', !es[0].isIntersecting); }, { threshold: 0 }).observe($('#hero'));
+  setMotion(RM.manual);
+  window.EV = { ST: ST, TX: TX, mode: setMode, preset: setPreset, set: function (o) { Object.assign(cs().p, o); syncSliders(); render(); }, checks: function () { return ST.checks; }, render: render, save: saveCase };
+  setMode('fund');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+</script>
+</body>
+</html>
