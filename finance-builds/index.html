@@ -5,73 +5,78 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diana Kwon · Finance builds</title>
 <meta name="claude:search" content="Diana Kwon, strategic finance and AI practitioner. A portfolio of finance builds: a CFO command centre for an alternative asset manager (one driver-based model, integrity checks, scenario cockpit, Monte Carlo liquidity), a transaction and fund-launch evaluator (fund NPV and break-even raise, acquisition accretion and walk-away multiple) a board-ready workforce and headcount review, and an agentic analysis workflow in which a reviewer agent re-derives every figure and a human approves. All data is fictional.">
+<link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--u:8px;--ease:cubic-bezier(.2,.7,.2,1)}
-body[data-theme=dark]{--page:#070b16;--panel:#0e1526;--panel2:#141d33;--line:rgba(255,255,255,.09);--ink:#eef2fb;--mut:#98a3bd;--gold:#e3b55b;--goldInk:#1a1305;--mint:#4fd1a5;--glow1:rgba(227,181,91,.13);--glow2:rgba(122,162,255,.10);--shadow:0 24px 60px rgba(0,0,0,.45)}
-body[data-theme=paper]{--page:#f3eee3;--panel:#fffdf8;--panel2:#f6f0e3;--line:rgba(22,27,46,.12);--ink:#161b2e;--mut:#555e78;--gold:#8a5d00;--goldInk:#fffdf8;--mint:#0b7a5a;--glow1:rgba(176,126,20,.14);--glow2:rgba(58,95,196,.08);--shadow:0 24px 50px rgba(60,45,10,.16)}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader-latin-wght-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{--serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:"Hanken Grotesk",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
+body[data-theme=dark]{--page:#070b16;--panel:#0e1526;--panel2:#141d33;--line:rgba(255,255,255,.10);--ink:#eef2fb;--mut:#a3aec6;--gold:#e3b55b;--goldInk:#1a1305;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 60px -28px rgba(0,0,0,.7)}
+body[data-theme=paper]{--page:#f3eee3;--panel:#fffdf8;--panel2:#f6f0e3;--line:rgba(22,27,46,.14);--ink:#161b2e;--mut:#505974;--gold:#8a5d00;--goldInk:#fffdf8;--shadow:0 30px 50px -30px rgba(60,45,10,.35)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}#page{overflow-x:clip}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;transition:background .5s var(--ease),color .5s var(--ease)}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background .5s var(--ease),color .5s var(--ease)}
 a{color:inherit}
 .skip{position:absolute;left:16px;top:-48px;background:var(--gold);color:var(--goldInk);padding:8px 16px;border-radius:8px;z-index:50;font-weight:600;text-decoration:none}.skip:focus{top:16px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 /* top bar */
-.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0}
 .mark{display:flex;align-items:center;gap:12px;text-decoration:none}
-.mark b{white-space:nowrap;font:600 20px/1 var(--serif);letter-spacing:.01em}
-.mark i{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--gold);border-radius:9px;color:var(--gold);font:700 13px/1 var(--serif);font-style:normal}
+.mark b{white-space:nowrap;font:500 21px/1 var(--serif);letter-spacing:.005em}
+.mark i{display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--gold);border-radius:9px;color:var(--gold);font:600 14px/1 var(--serif);font-style:normal}
 .nav{display:flex;align-items:center;gap:8px}
-.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 var(--sans);cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s}
 .btn:hover{background:var(--panel2);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .btn.pri{background:var(--gold);color:var(--goldInk);border-color:transparent;font-weight:650}
-.btn.pri:hover{background:color-mix(in srgb,var(--gold) 88%,#fff);transform:translateY(-1px)}
+.btn.pri:hover{background:color-mix(in srgb,var(--gold) 88%,#fff)}
 /* hero */
-.hero{position:relative;padding:clamp(56px,10vw,120px) 0 clamp(56px,8vw,96px);isolation:isolate}
-.hero::before{content:"";pointer-events:none;position:absolute;top:-120px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;background:radial-gradient(60% 55% at 78% 8%,var(--glow1),transparent 70%),radial-gradient(48% 50% at 8% 70%,var(--glow2),transparent 70%)}
-.eyebrow{font:600 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 24px}
-h1{font:500 clamp(42px,7vw,92px)/1.02 var(--serif);letter-spacing:-.02em;margin:0;max-width:15ch}
-h1 em{font-style:italic;color:var(--gold)}
-.lede{max-width:62ch;margin:32px 0 0;font-size:clamp(17px,1.6vw,20px);line-height:1.65;color:var(--mut)}
-.lede strong{color:var(--ink);font-weight:500}.lede+.lede{margin-top:16px}
-.rise{opacity:0;transform:translateY(14px);animation:rise .8s var(--ease) forwards}
-.rise:nth-child(2){animation-delay:.08s}.rise:nth-child(3){animation-delay:.18s}.rise:nth-child(4){animation-delay:.28s}
-@keyframes rise{to{opacity:1;transform:none}}
+.hero{padding:clamp(56px,9vw,120px) 0 clamp(64px,9vw,120px);animation:fade .8s var(--ease) both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.eyebrow{font:500 16px/1.4 var(--sans);letter-spacing:.01em;color:var(--mut);margin:0 0 clamp(20px,3vw,36px)}
+.hero-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px;align-items:end}
+h1{grid-column:1/span 8;font:400 clamp(46px,7.4vw,112px)/.98 var(--serif);letter-spacing:-.03em;margin:0}
+h1 span{display:block}
+h1 em{font-style:italic;letter-spacing:-.025em}
+.hero-copy{grid-column:9/span 4;padding-bottom:.6em}
+.lede{margin:0;font-size:17px;line-height:1.6;color:var(--mut)}
+.lede strong{display:block;color:var(--ink);font:400 clamp(21px,1.8vw,24px)/1.3 var(--serif);letter-spacing:-.005em;margin-bottom:20px}
 /* builds */
-.sec{padding:0 0 clamp(56px,8vw,104px)}
-.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:24px;margin-bottom:40px}
-.sec-h h2{font:500 14px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin:0;color:var(--mut)}
-.sec-h span{font:12px/1 var(--mono);color:var(--mut)}
-.build{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:clamp(56px,8vw,96px)}
-.build:last-child{margin-bottom:0}
-.build.flip .shot{order:2}
-.shot{position:sticky;top:24px;display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);text-decoration:none;aspect-ratio:16/10}
-.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .8s var(--ease)}
-.shot::after{content:"Open the build  \2192";position:absolute;right:16px;bottom:16px;padding:8px 16px;border-radius:999px;background:var(--gold);color:var(--goldInk);font:650 13px/1 var(--sans);opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s var(--ease)}
-.shot:hover img,.shot:focus-visible img{transform:scale(1.025)}
-.shot:hover::after,.shot:focus-visible::after{opacity:1;transform:none}
-.num{font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--gold);margin:0 0 16px}
-.build h3{font:500 clamp(28px,3.4vw,42px)/1.12 var(--serif);letter-spacing:-.01em;margin:0 0 16px}
-.build p.d{margin:0 0 24px;color:var(--mut);font-size:17px}
-.build ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px}
-.build li{position:relative;padding-left:24px;font-size:15px;line-height:1.55}
-.build li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:1.5px;background:var(--gold)}
-.build ul.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-.build .tags li{padding:4px 12px;border:1px solid var(--line);border-radius:999px;font:12px/1.5 var(--mono);color:var(--mut)}
+.sec{padding:0 0 clamp(64px,8vw,112px)}
+.sec-h{border-top:1px solid var(--line);padding-top:28px;margin-bottom:clamp(36px,5vw,56px)}
+.sec-h h2{margin:0;font:400 clamp(30px,3vw,38px)/1.1 var(--serif);letter-spacing:-.015em}
+.builds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,80px)}
+.build{grid-row:span 8;display:grid;grid-template-rows:subgrid;min-width:0;margin-bottom:clamp(64px,8vw,104px)}
+.build:nth-last-child(-n+2){margin-bottom:0}
+.build>div{display:contents}
+.shot{display:block;position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);margin-bottom:28px;transition:border-color .2s}
+.shot:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.ctx{margin:0 0 10px;font:500 15px/1.4 var(--sans);color:var(--mut)}
+.build h3{font:400 clamp(30px,3vw,40px)/1.08 var(--serif);letter-spacing:-.018em;margin:0 0 16px}
+.build p.d{margin:0 0 24px;font:400 19px/1.5 var(--serif);color:color-mix(in srgb,var(--ink) 86%,var(--page))}
+.build ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px;align-content:start}
+.build li{position:relative;padding-left:22px;font-size:15px;line-height:1.6;color:var(--mut)}
+.build li::before{content:"";position:absolute;left:0;top:.8em;width:10px;height:1.5px;background:var(--mut);opacity:.7}
+.build ul.tags{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;margin:0 0 28px}
+.build .tags li{padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;line-height:1.5;color:var(--mut)}
 .build .tags li::before{display:none}
-.fic{display:flex;gap:8px;align-items:flex-start;margin:24px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
-.fic b{color:var(--gold);font-weight:650;white-space:nowrap}
+.build .btn.pri{justify-self:start;align-self:start}
+.fic{margin:20px 0 0;font-size:13.5px;line-height:1.55;color:var(--mut);max-width:52ch}
+.fic b{color:var(--ink);font-weight:600}
 /* viewer */
 #viewer{position:fixed;inset:0;z-index:40;background:var(--page);display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
 .vbar{display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);min-height:56px}
-.vbar h2{margin:0;font:500 17px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vtag{margin-left:auto;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);padding:6px 8px;border-radius:6px;white-space:nowrap}
+.vbar h2{margin:0;font:500 18px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtag{margin-left:auto;font:600 12px/1 var(--sans);letter-spacing:.02em;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);padding:6px 10px;border-radius:6px;white-space:nowrap}
 #frame{flex:1;width:100%;border:0;background:var(--page)}
 body.viewing{overflow:hidden}
-@media (max-width:900px){.build,.build.flip{grid-template-columns:1fr}.build.flip .shot{order:0}.shot{position:relative;top:auto}.shot::after{opacity:1;transform:none}}
+@media (max-width:1000px){h1{grid-column:1/-1}.hero-copy{grid-column:1/-1;max-width:56ch;padding-bottom:0}}
+@media (max-width:900px){.builds{display:block}.build{display:flex;flex-direction:column;align-items:flex-start;max-width:680px;margin-bottom:72px}.build:last-child{margin-bottom:0}.shot{width:100%}.build ul:not(.tags){max-width:62ch}}
 @media (max-width:600px){.top{flex-wrap:wrap;row-gap:12px}}
-@media (max-width:520px){.top{padding:16px 0}.nav .btn.li span{display:none}.vtag{display:none}.btn{padding:8px 12px}.mark b{font-size:18px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rise{opacity:1;transform:none}}
+@media (max-width:520px){.top{padding:16px 0}.nav .btn.li span{display:none}.vtag{display:none}.btn{padding:8px 14px}.mark b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body data-theme="dark">
@@ -89,19 +94,24 @@ body.viewing{overflow:hidden}
 
   <main>
   <section class="hero" aria-labelledby="h">
-    <p class="eyebrow rise">Strategic finance &middot; AI practitioner</p>
-    <h1 id="h" class="rise">Strategic Finance <em>&amp; AI</em></h1>
-    <p class="lede rise"><strong>Combining forecasting models and FP&amp;A workflows with practical AI tools.</strong></p>
-    <p class="lede rise">I built these projects to create stronger FP&amp;A workflows, dashboards, and decision tools that reduce manual work and turn numbers into clearer, more actionable insight.</p>
+    <p class="eyebrow">Strategic finance &middot; AI practitioner</p>
+    <div class="hero-grid">
+      <h1 id="h"><span>Strategic Finance</span> <em>&amp; AI</em></h1>
+      <div class="hero-copy">
+        <p class="lede"><strong>Combining forecasting models and FP&amp;A workflows with practical AI tools.</strong>I built these projects to create stronger FP&amp;A workflows, dashboards, and decision tools that reduce manual work and turn numbers into clearer, more actionable insight.</p>
+      </div>
+    </div>
   </section>
 
   <section class="sec" id="builds" aria-labelledby="bh">
     <div class="sec-h"><h2 id="bh">Builds</h2></div>
 
+    <div class="builds">
+
     <article class="build">
       <a class="shot" href="#command-centre" aria-label="Open the CFO command centre"><img src="thumb-command-centre.webp" width="1200" height="750" alt="Dark dashboard with five headline metrics, a profit bridge and a CFO narrative for an alternative asset manager" fetchpriority="high"></a>
       <div>
-        <p class="num">01 &middot; Alternative asset manager</p>
+        <p class="ctx">Alternative asset manager</p>
         <h3>CFO command centre</h3>
         <p class="d">One driver-based model behind every number. Move a lever and the profit bridge, cash, liquidity risk and the written narrative all respond.</p>
         <ul>
@@ -116,10 +126,10 @@ body.viewing{overflow:hidden}
       </div>
     </article>
 
-    <article class="build flip">
+    <article class="build">
       <a class="shot" href="#evaluator" aria-label="Open the transaction and fund-launch evaluator"><img src="thumb-evaluator.webp" width="1200" height="750" alt="Dark evaluator with five headline results for a fund launch, assumption sliders and a written narrative on value created and break-even raise" loading="lazy"></a>
       <div>
-        <p class="num">02 &middot; Fund launches &amp; M&amp;A</p>
+        <p class="ctx">Fund launches &amp; M&amp;A</p>
         <h3>Transaction &amp; fund-launch evaluator</h3>
         <p class="d">The two questions a strategic-finance team is asked most: should we launch this fund, and should we buy this firm? Change the terms and the answer, the written reasoning and the integrity checks all move.</p>
         <ul>
@@ -137,7 +147,7 @@ body.viewing{overflow:hidden}
     <article class="build">
       <a class="shot" href="#headcount" aria-label="Open the workforce and headcount review"><img src="thumb-headcount.webp" width="1200" height="750" alt="Board and investor pack with filters, headline workforce KPIs and entity scorecards for headcount against budget" loading="lazy"></a>
       <div>
-        <p class="num">03 &middot; Board &amp; investor pack</p>
+        <p class="ctx">Board &amp; investor pack</p>
         <h3>Workforce &amp; headcount review</h3>
         <p class="d">The people-cost pack a CFO takes to the board: headcount against plan, what it costs, who is leaving and why.</p>
         <ul>
@@ -151,10 +161,10 @@ body.viewing{overflow:hidden}
       </div>
     </article>
 
-    <article class="build flip">
+    <article class="build">
       <a class="shot" href="#agent-workflow" aria-label="Open the agentic analysis workflow"><img src="thumb-agent-workflow.webp" width="1200" height="750" alt="Eight agent roles in a row with the reviewer marked blocked, above a draft commentary with one failed figure underlined in red and an audit trail of hashed log entries" loading="lazy"></a>
       <div>
-        <p class="num">04 &middot; Agentic AI workflow</p>
+        <p class="ctx">Agentic AI workflow</p>
         <h3>Agentic analysis workflow</h3>
         <p class="d">How an AI agent workflow can answer a CFO question without anyone having to take it on trust. Eight roles with separate permissions, an independent reviewer that re-derives every figure from the ledger, and a human who approves before anything reaches the board.</p>
         <ul>
@@ -168,6 +178,7 @@ body.viewing{overflow:hidden}
         <p class="fic"><b>Fictional data, and a replay.</b> The same invented firm as the command centre. The drafter&rsquo;s wording is replayed from fixed templates; no language model is called, and the page says so.</p>
       </div>
     </article>
+    </div>
   </section>
   </main>
 </div>
