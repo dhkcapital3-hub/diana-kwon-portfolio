@@ -563,7 +563,7 @@ details.sx-tv summary{display:flex;align-items:center;min-height:44px;cursor:poi
 #sxTip .r.big b{font-size:15px}
 #sxTip .r span{color:var(--mute)}
 /* corporate builds */
-.bld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.bld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:900px;margin-inline:auto}
 .bld a{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:6px;overflow:hidden;text-decoration:none;transition:box-shadow .2s,border-color .2s}
 .bld a:hover{border-color:var(--slate);box-shadow:0 14px 32px -18px rgba(41,51,45,.35)}
 .bld img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--panel);border-bottom:1px solid var(--rule)}
@@ -572,7 +572,7 @@ details.sx-tv summary{display:flex;align-items:center;min-height:44px;cursor:poi
 .bld span:not(.tag){color:var(--mute);font-size:14.5px;margin:8px 18px 0}
 .bld i{font-style:normal;margin:auto 18px 0;padding:14px 0 18px;color:var(--slate);font-weight:600;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.bld a{transition:none}}
-@media(max-width:980px){.bld{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:900px){.sx-kpis,.sx-stats,.sx-st6{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-kpi:nth-child(3),.sx-stats>div:nth-child(3),.sx-st6>div:nth-child(3){border-left:0}.sx-kpi:nth-child(n+3),.sx-stats>div:nth-child(n+3),.sx-st6>div:nth-child(n+3){border-top:1px solid var(--rule)}.sx-cols,.sx-dtl{grid-template-columns:minmax(0,1fr)}.sx-cols>.sx-pn+.sx-pn{border-left:0;border-top:1px solid var(--rule)}.sx-ctl{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.sx-tabs{flex-wrap:nowrap;padding:10px 12px}.sx-tabs [role=tab]{padding:0 12px;font-size:13.5px}.sx-hm{min-width:0;grid-template-columns:84px repeat(12,minmax(0,1fr));gap:2px}.sx-hm .agg,.sx-hm .sx-fc{display:none}.sx-hh{font-size:10px;letter-spacing:0}.sx-hh .l{display:none}.sx-hh .s{display:inline}.sx-hm .sx-hc{font-size:0;height:38px;border-radius:3px}.sx-hm .sx-hc.fl{box-shadow:inset 0 0 0 2px var(--ink)}.sx-rl{font-size:12.5px}.sx-ch{min-width:0;grid-template-columns:80px repeat(7,minmax(0,1fr))}.sx-ch .sx-hc{font-size:11.5px;height:42px}.sx-ch .pcs,.sx-rl .hs{display:none}.sx-skw .sx-fig{min-width:600px}.sx-brw .sx-fig{min-width:520px}.sx-hint{display:block}.sx-ph{padding:18px 14px 14px}.sx-pn{padding:14px}}
 @media(max-width:560px){.bld,.sx-kpis,.sx-stats{grid-template-columns:minmax(0,1fr)}.sx-kpi,.sx-stats>div{border-left:0!important;border-top:1px solid var(--rule)}.sx-kpi:first-child,.sx-stats>div:first-child{border-top:0}.sx-frow{padding:8px 12px}}
@@ -757,11 +757,9 @@ details.sx-tv summary{display:flex;align-items:center;min-height:44px;cursor:poi
 </div></section>
 
 <section class="band" id="builds"><div class="wrap">
- <div class="head"><div><div class="label">Corporate finance builds</div><h2>Larger models, built with AI and checked by hand</h2><p>Four full-screen builds on fictional data, each with reconciliations and integrity checks you can inspect.</p></div></div>
+ <div class="head"><div><h2>Larger models, built with AI and checked by hand</h2><p>Full-screen builds on fictional data, each with reconciliations and integrity checks you can inspect.</p></div></div>
  <div class="bld">
   <a href="finance-builds/#command-centre"><img src="finance-builds/thumb-command-centre.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"><span class="tag">01 · Business Snapshot</span><b>CFO command centre</b><span>One driver-based model behind every number. Move a lever and the profit bridge, cash, liquidity risk and the written narrative all respond.</span><i>Open build →</i></a>
-  <a href="finance-builds/#evaluator"><img src="finance-builds/thumb-evaluator.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"><span class="tag">02 · Mergers &amp; Acquisitions</span><b>Strategic Investment Analysis</b><span>Evaluate opportunities, assess financial implications, and make informed decisions.</span><i>Open build →</i></a>
-  <a href="finance-builds/#headcount"><img src="finance-builds/thumb-headcount.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"><span class="tag">03 · People &amp; Cost Analytics</span><b>Workforce &amp; headcount review</b><span>The people-cost pack a CFO takes to the board: headcount against plan, what it costs, who is leaving and why.</span><i>Open build →</i></a>
   <a href="finance-builds/#agent-workflow"><img src="finance-builds/thumb-agent-workflow.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"><span class="tag">04 · Agentic AI workflow</span><b>Agentic analysis workflow</b><span>How an AI agent workflow can answer a CFO question without anyone having to take it on trust.</span><i>Open build →</i></a>
  </div>
 </div></section>
