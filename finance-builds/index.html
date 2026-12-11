@@ -47,6 +47,7 @@ h1 em{font-style:italic;font-weight:300;color:var(--gold);white-space:nowrap}
 .lede{max-width:58ch;margin:36px 0 0;font-size:clamp(17px,1.5vw,19px);line-height:1.65;color:var(--mut);text-wrap:pretty}
 .lede strong{display:block;color:var(--ink);font:400 clamp(21px,2vw,26px)/1.35 var(--serif);letter-spacing:-.01em;max-width:34ch}
 .lede+.lede{margin-top:16px}
+.lede.first{color:var(--ink)}.lede.go{margin-top:28px;color:var(--ink);font-weight:500}
 .rise{opacity:0;transform:translateY(14px);animation:rise 1s var(--ease) forwards}
 .rise:nth-child(2){animation-delay:.08s}.rise:nth-child(3){animation-delay:.18s}.rise:nth-child(4){animation-delay:.28s}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -147,9 +148,10 @@ body.viewing{overflow:hidden}
   <main>
   <section class="hero" aria-labelledby="h">
     <p class="eyebrow rise">Finance &middot; AI &middot; Decision Systems</p>
-    <h1 id="h" class="rise">Interactive financial <em>models</em></h1>
-    <p class="lede rise"><strong>Combining forecasting models and FP&amp;A workflows with practical AI tools.</strong></p>
-    <p class="lede rise">I built these projects to create stronger FP&amp;A workflows, dashboards, and decision tools that reduce manual work and turn numbers into clearer, more actionable insight.</p>
+    <h1 id="h" class="rise">Hi, I&rsquo;m <em>Diana.</em></h1>
+    <p class="lede first rise">I&rsquo;m an enterprise finance professional exploring how AI can make financial analysis, planning, and business decision-making more effective through practical, AI-powered tools.</p>
+    <p class="lede rise">My work combines financial expertise with hands-on experimentation in AI, automation, and analytics, with an emphasis on practical utility, transparency, and auditability.</p>
+    <p class="lede go rise">Explore some of my builds below</p>
     <ol class="strip" aria-label="Builds">
       <li><a href="#b-command-centre"><figure><span class="pic"><img src="thumb-command-centre.webp" width="1200" height="750" alt=""></span><figcaption><span>01</span>CFO command centre</figcaption></figure></a></li>
       <li><a href="#b-evaluator"><figure><span class="pic"><img src="thumb-evaluator.webp" width="1200" height="750" alt=""></span><figcaption><span>02</span>Strategic Investment Analysis</figcaption></figure></a></li>
