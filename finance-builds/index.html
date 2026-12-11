@@ -142,7 +142,7 @@ body.viewing{overflow:hidden}
     <nav class="nav" aria-label="Site">
       <a class="btn li" href="https://www.linkedin.com/in/diana-k-b6a6501/" target="_blank" rel="noopener">My LinkedIn<span aria-hidden="true"> &#8599;</span></a>
       <a class="btn li" href="https://github.com/dhkcapital3-hub" target="_blank" rel="noopener">My GitHub<span aria-hidden="true"> &#8599;</span></a>
-      <button class="btn" id="theme" type="button" aria-pressed="false">Light</button>
+      <button class="btn" id="theme" type="button" aria-pressed="false">Light Mode</button>
     </nav>
   </header>
 
@@ -283,7 +283,7 @@ body.viewing{overflow:hidden}
   var th=$('#theme');
   th.addEventListener('click',function(){
     var next=document.body.dataset.theme==='dark'?'paper':'dark';
-    var apply=function(){document.body.dataset.theme=next;th.textContent=next==='dark'?'Light':'Dark';th.setAttribute('aria-pressed',next==='paper');};
+    var apply=function(){document.body.dataset.theme=next;th.textContent=next==='dark'?'Light Mode':'Dark Mode';th.setAttribute('aria-pressed',next==='paper');};
     if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(apply);else apply();
   });
 })();
