@@ -269,7 +269,7 @@ svg .axl{fill:var(--mut);font:11px var(--sans)}
   </div>
   <div class="ctrl">
     <button id="integrity" class="badge ok" type="button" aria-expanded="false" aria-controls="chk"><span class="bg-i">✓</span><span class="bg-t">Integrity</span></button>
-    <button id="themeBtn" class="btn" type="button" aria-pressed="false" aria-label="Switch theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="themeLbl">Board paper</span></button>
+    <button id="themeBtn" class="btn" type="button" aria-pressed="false" aria-label="Switch theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="themeLbl">Light</span></button>
   </div>
   <div id="chk" hidden role="region" aria-label="Integrity checks"></div>
 </header>
@@ -711,7 +711,7 @@ function readColors() {
   return { ink: g('--ink'), mut: g('--mut'), gold: g('--gold-f'), mint: g('--mint-f'), coral: g('--coral-f'), peri: g('--peri-f'), panel: g('--panel-solid'), grid: g('--grid') };
 }
 function setTheme(name, instant) {
-  var apply = function () { THEME.cur = name; document.body.setAttribute('data-theme', name); document.documentElement.style.colorScheme = name === 'dark' ? 'dark' : 'light'; $('#themeBtn') && ($('#themeBtn').setAttribute('aria-pressed', name !== 'dark'), $('#themeLbl').textContent = name === 'dark' ? 'Board paper' : 'Night desk'); window.dispatchEvent(new Event('themechange')); };
+  var apply = function () { THEME.cur = name; document.body.setAttribute('data-theme', name); document.documentElement.style.colorScheme = name === 'dark' ? 'dark' : 'light'; $('#themeBtn') && ($('#themeBtn').setAttribute('aria-pressed', name !== 'dark'), $('#themeLbl').textContent = name === 'dark' ? 'Light' : 'Dark'); window.dispatchEvent(new Event('themechange')); };
   if (!instant && !RM.on && document.startViewTransition) { try { document.startViewTransition(apply); return; } catch (e) { } }
   if (!instant && !RM.on) { document.body.classList.add('xfade'); setTimeout(function () { document.body.classList.remove('xfade'); }, 700); }
   apply();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halden Row Partners · CFO Command Centre (fictional data)</title>
-<meta name="claude:search" content="An interactive CFO command centre for an invented alternative asset manager. One driver-based model feeds headline metrics, a profit bridge, a cash-flow river with moving particles, a 13-week cash forecast, scenario sliders, a Monte Carlo cash fan and a variance heatmap. Dark theme with a light Board paper option, command palette and keyboard navigation. Similar to a finance operations dashboard.">
+<meta name="claude:search" content="An interactive CFO command centre for an invented alternative asset manager. One driver-based model feeds headline metrics, a profit bridge, a cash-flow river with moving particles, a 13-week cash forecast, scenario sliders, a Monte Carlo cash fan and a variance heatmap. Dark theme with a light option, command palette and keyboard navigation. Similar to a finance operations dashboard.">
 <style>
 /* ===== SECTION 6 · TOKENS ===== */
 :root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;--d-fast:140ms;--d-base:260ms;--d-slow:520ms}
@@ -199,7 +199,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
   </div>
   <div class="ctrl">
     <button id="integrity" class="badge ok" aria-expanded="false" aria-controls="chk"><span class="bg-i">✓</span><span class="bg-t">Integrity</span></button>
-    <button id="themeBtn" class="btn" aria-pressed="false" aria-label="Switch theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="themeLbl">Board paper</span></button>
+    <button id="themeBtn" class="btn" aria-pressed="false" aria-label="Switch theme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="themeLbl">Light</span></button>
     <button id="kBtn" class="btn" aria-label="Open command palette"><kbd>⌘K</kbd><span class="kbd-l">Commands</span></button>
   </div>
   <div id="chk" hidden role="region" aria-label="Integrity checks"></div>
@@ -840,7 +840,7 @@ function readColors() {
   return { ink: g('--ink'), mut: g('--mut'), gold: g('--gold-f'), mint: g('--mint-f'), coral: g('--coral-f'), peri: g('--peri-f'), panel: g('--panel-solid'), grid: g('--grid') };
 }
 function setTheme(name, instant) {
-  var apply = function () { THEME.cur = name; document.body.setAttribute('data-theme', name); document.documentElement.style.colorScheme = name === 'dark' ? 'dark' : 'light'; $('#themeBtn') && ($('#themeBtn').setAttribute('aria-pressed', name !== 'dark'), $('#themeLbl').textContent = name === 'dark' ? 'Board paper' : 'Night desk'); window.dispatchEvent(new Event('themechange')); };
+  var apply = function () { THEME.cur = name; document.body.setAttribute('data-theme', name); document.documentElement.style.colorScheme = name === 'dark' ? 'dark' : 'light'; $('#themeBtn') && ($('#themeBtn').setAttribute('aria-pressed', name !== 'dark'), $('#themeLbl').textContent = name === 'dark' ? 'Light' : 'Dark'); window.dispatchEvent(new Event('themechange')); };
   if (!instant && !RM.on && document.startViewTransition) { try { document.startViewTransition(apply); return; } catch (e) { } }
   if (!instant && !RM.on) { document.body.classList.add('xfade'); setTimeout(function () { document.body.classList.remove('xfade'); }, 700); }
   apply();
@@ -1627,7 +1627,7 @@ function cmds() {
   var c = [];
   [['hero', 'Headline metrics'], ['bridge', 'Profit bridge'], ['river', 'Cash river'], ['wk', '13-week cash forecast'], ['scn', 'Scenario cockpit'], ['mc', 'Monte Carlo fan'], ['heat', 'Variance heatmap'], ['story', 'CFO narrative']].forEach(function (x) { c.push({ g: 'Go to', t: x[1], run: function () { goto(x[0]); } }); });
   Object.keys(CCM.PERIODS).forEach(function (k) { c.push({ g: 'Period', t: CCM.PERIODS[k].name + ' · ' + CCM.PERIODS[k].sub, kw: k, run: function () { setPeriod(k); } }); });
-  c.push({ g: 'Theme', t: 'Board paper (light)', kw: 'light paper', run: function () { setTheme('paper'); } }, { g: 'Theme', t: 'Night desk (dark)', kw: 'dark night', run: function () { setTheme('dark'); } }, { g: 'Theme', t: 'Toggle theme', run: function () { setTheme(THEME.cur === 'dark' ? 'paper' : 'dark'); } });
+  c.push({ g: 'Theme', t: 'Light theme', kw: 'light paper', run: function () { setTheme('paper'); } }, { g: 'Theme', t: 'Dark theme', kw: 'dark night', run: function () { setTheme('dark'); } }, { g: 'Theme', t: 'Toggle theme', run: function () { setTheme(THEME.cur === 'dark' ? 'paper' : 'dark'); } });
   c.push({ g: 'Scenario', t: 'Reset all sliders', kw: 'reset base', run: function () { P.scn.reset(); } }, { g: 'Scenario', t: 'Save current scenario', kw: 'save compare', run: function () { P.scn.save(); } }, { g: 'Scenario', t: 'Re-run Monte Carlo', kw: 'simulate rerun', run: function () { P.mc.start(); goto('mc'); } });
   c.push({ g: 'Scenario', t: 'Stress: price −3%, volume −15%, DSO +10', kw: 'stress downside', run: function () { P.scn.setAll({ vol: -0.15, price: -0.03, fx: 0, hire: 0, dso: 10 }); goto('scn'); } });
   c.push({ g: 'View', t: RM.on ? 'Restore motion' : 'Reduce motion', kw: 'animation', run: function () { setMotion(!RM.manual); P.river.draw(P.river.tw.get()); } }, { g: 'View', t: 'Show integrity checks', kw: 'badge', run: function () { toggleChk(true); } });

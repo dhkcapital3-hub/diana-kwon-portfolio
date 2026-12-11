@@ -48,6 +48,7 @@ h1 em{font-style:italic;font-weight:300;color:var(--gold);white-space:nowrap}
 .lede strong{display:block;color:var(--ink);font:400 clamp(21px,2vw,26px)/1.35 var(--serif);letter-spacing:-.01em;max-width:34ch}
 .lede+.lede{margin-top:16px}
 .lede.first{color:var(--ink)}.lede.go{margin-top:28px;color:var(--ink);font-weight:500}
+.lede.note{margin-top:8px;font-size:15px}
 .rise{opacity:0;transform:translateY(14px);animation:rise 1s var(--ease) forwards}
 .rise:nth-child(2){animation-delay:.08s}.rise:nth-child(3){animation-delay:.18s}.rise:nth-child(4){animation-delay:.28s}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -141,17 +142,18 @@ body.viewing{overflow:hidden}
     <nav class="nav" aria-label="Site">
       <a class="btn li" href="https://www.linkedin.com/in/diana-k-b6a6501/" target="_blank" rel="noopener">My LinkedIn<span aria-hidden="true"> &#8599;</span></a>
       <a class="btn li" href="https://github.com/dhkcapital3-hub" target="_blank" rel="noopener">My GitHub<span aria-hidden="true"> &#8599;</span></a>
-      <button class="btn" id="theme" type="button" aria-pressed="false">Board paper</button>
+      <button class="btn" id="theme" type="button" aria-pressed="false">Light</button>
     </nav>
   </header>
 
   <main>
   <section class="hero" aria-labelledby="h">
-    <p class="eyebrow rise">Finance &middot; AI &middot; Decision Systems</p>
+    <p class="eyebrow rise">Enterprise Finance &amp; Applied AI</p>
     <h1 id="h" class="rise">Hi, I&rsquo;m <em>Diana.</em></h1>
     <p class="lede first rise">I&rsquo;m an enterprise finance professional exploring how AI can make financial analysis, planning, and business decision-making more effective through practical, AI-powered tools.</p>
     <p class="lede rise">My work combines financial expertise with hands-on experimentation in AI, automation, and analytics, with an emphasis on practical utility, transparency, and auditability.</p>
     <p class="lede go rise">Explore some of my builds below</p>
+    <p class="lede note rise">Projects are independent demonstrations and use illustrative data</p>
     <ol class="strip" aria-label="Builds">
       <li><a href="#b-command-centre"><figure><span class="pic"><img src="thumb-command-centre.webp" width="1200" height="750" alt=""></span><figcaption><span>01</span>CFO command centre</figcaption></figure></a></li>
       <li><a href="#b-evaluator"><figure><span class="pic"><img src="thumb-evaluator.webp" width="1200" height="750" alt=""></span><figcaption><span>02</span>Strategic Investment Analysis</figcaption></figure></a></li>
@@ -177,7 +179,7 @@ body.viewing{overflow:hidden}
         </ul>
         <ul class="tags" aria-label="Techniques"><li>Driver model</li><li>Monte Carlo</li><li>13-week cash</li><li>Scenarios</li><li>Cmd/Ctrl + K</li></ul>
         <a class="btn pri" href="#command-centre">Open the build <span aria-hidden="true">&rarr;</span></a>
-        <p class="fic"><b>Fictional data.</b> Halden Row Partners is an invented firm. No real fund, firm or figure is shown.</p>
+        <p class="fic"><b>Fictional data.</b></p>
       </div>
     </article>
 
@@ -212,7 +214,7 @@ body.viewing{overflow:hidden}
         </ul>
         <ul class="tags" aria-label="Techniques"><li>Headcount vs plan</li><li>Attrition</li><li>Multi-entity</li><li>Table view</li></ul>
         <a class="btn pri" href="#headcount">Open the build <span aria-hidden="true">&rarr;</span></a>
-        <p class="fic"><b>Illustrative data.</b> Every figure is synthetic sample data, not company data.</p>
+        <p class="fic"><b>Illustrative data.</b></p>
       </div>
     </article>
 
@@ -230,7 +232,7 @@ body.viewing{overflow:hidden}
         </ul>
         <ul class="tags" aria-label="Techniques"><li>Agent design</li><li>Controls &amp; audit</li><li>Policy gate</li><li>Human in the loop</li><li>Hash chain</li></ul>
         <a class="btn pri" href="#agent-workflow">Open the build <span aria-hidden="true">&rarr;</span></a>
-        <p class="fic"><b>Illustrative data.</b> Every figure is synthetic sample data, not company data.</p>
+        <p class="fic"><b>Illustrative data.</b></p>
       </div>
     </article>
   </section>
@@ -281,7 +283,7 @@ body.viewing{overflow:hidden}
   var th=$('#theme');
   th.addEventListener('click',function(){
     var next=document.body.dataset.theme==='dark'?'paper':'dark';
-    var apply=function(){document.body.dataset.theme=next;th.textContent=next==='dark'?'Board paper':'Night desk';th.setAttribute('aria-pressed',next==='paper');};
+    var apply=function(){document.body.dataset.theme=next;th.textContent=next==='dark'?'Light':'Dark';th.setAttribute('aria-pressed',next==='paper');};
     if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(apply);else apply();
   });
 })();
