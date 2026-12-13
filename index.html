@@ -273,8 +273,18 @@ main>section~section{border-top:1px solid var(--rule)}
 .tool{padding:0;gap:0;overflow:hidden;background:var(--card);border-radius:6px}
 .tool:hover{box-shadow:0 14px 32px -18px rgba(41,51,45,.35)}
 .tool .th{border-radius:0;min-height:180px;padding:24px;background:var(--panel)}
-.tool:nth-child(2) .th{background:var(--sand)}
-.tool:nth-child(3) .th{background:var(--mist)}
+.tool:nth-child(3) .th{background:var(--sand)}
+.tool:nth-child(4) .th{background:var(--mist)}
+.tool.feat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.tool.feat .th{min-height:0;justify-content:center;gap:12px}
+.feat .ft{display:flex;flex-direction:column;gap:0;padding:22px 24px}
+.feat .ft h3{margin-top:8px;font-size:24px}.feat .ft p{margin-top:10px}.feat .ft p.ask{margin-top:14px;font-size:16.5px}
+.feat .ft .go{margin:auto 0 0;padding:18px 0 0}
+.mv{display:grid;gap:7px}.mv div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;align-items:center;gap:10px}
+.mv i{display:block;height:10px;width:var(--w);background:var(--c);border-radius:2px}
+.mv em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.th .ok{font-size:12.5px}
+@media(max-width:900px){.tool.feat{grid-template-columns:minmax(0,1fr)}}
 .tool .stk i{border-right-color:transparent}
 .tool>.tag{margin:22px 24px 0}
 .tool>h3{margin:8px 24px 0;font-size:24px}
@@ -603,6 +613,25 @@ details.sx-tv summary{display:flex;align-items:center;min-height:44px;cursor:poi
 <section class="band" id="tools"><div class="wrap">
   <div class="head"><div><div class="label">Interactive demonstrations</div><h2>Tools for everyday money decisions</h2><p>Practical prototypes for common owner decisions. Explore the sample inputs, then open each tool to try it.</p></div></div>
  <div class="tools">
+  <a class="tool feat" href="month-end/">
+   <div class="th" aria-hidden="true">
+    <div class="t"><span>November net income vs budget</span><b>$9,659</b></div>
+    <div class="mv">
+     <div><span>Sponsorships</span><i style="--w:100%;--c:var(--slate)"></i><em>$4,500 ahead</em></div>
+     <div><span>Contractors</span><i style="--w:48%;--c:#b0603e"></i><em>$2,150 over</em></div>
+     <div><span>Equipment</span><i style="--w:38%;--c:#b0603e"></i><em>$1,729 over</em></div>
+     <div><span>Advertising</span><i style="--w:28%;--c:#b0603e"></i><em>$1,240 over</em></div>
+    </div>
+    <div class="ok">Bank balance ties to the cent &middot; 5 rows waiting for the owner</div>
+   </div>
+   <div class="ft">
+    <span class="tag">New &middot; Month-end &middot; Reporting</span>
+    <h3>Month-End Report from Bank Exports</h3>
+    <p>Turns the bank and card files an owner already downloads into a budget vs actual report, a draft note to the owner and a short list of rows that need a decision. ChatGPT handles the judgment calls and never changes a number.</p>
+    <p class="ask">"Which costs ran over budget last month, and why?"</p>
+    <span class="go">Open sample report →</span>
+   </div>
+  </a>
   <a class="tool" href="https://claude.ai/artifact/KbcMPA5GKaU2iSQxab3Aef">
    <div class="th" id="thHire" aria-hidden="true"></div>
    <span class="tag">Hiring · Payroll</span>
